@@ -1,0 +1,6 @@
+assets/
+generated/
+real/photos/
+real/cards.pdf
+__pycache__/
+.pytest_cache/
