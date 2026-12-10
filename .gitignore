@@ -1,0 +1,10 @@
+.vscode
+.env
+.venv
+*.toml
+.python-version
+
+
+*_weights
+*_doc*
+benchmarks

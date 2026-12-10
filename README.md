@@ -1,1 +1,192 @@
 # FaithOCR-VI
+
+Dự án nghiên cứu thực nghiệm kiểm chứng xem **chế độ suy luận (`think` / reasoning)** có khiến các Vision-Language Model (VLM) **"sửa nhầm" chữ gốc thành chữ "hợp lý" theo tiên nghiệm ngôn ngữ** khi OCR tiếng Việt hay không, đồng thời đánh giá các phương pháp giảm thiểu hiện tượng này.
+
+> **Tài liệu kỹ thuật & benchmark phần cứng local:** Xem [Models_benchmark.md](Models_benchmark.md) để tra cứu thông số kiến trúc của `baidu/Qianfan-OCR` và `Qwen/Qwen3.5-4B`, cấu hình quantization/tối ưu vLLM và bảng throughput thực đo.
+
+---
+
+## 1. Mục tiêu & Câu hỏi nghiên cứu
+
+* **Giả thuyết (H1):** Khi VLM suy luận trước khi đọc (`think`), tỉ lệ ghi đè chữ thật (`gt`) bằng chữ hợp lý hóa (`plausible`) tăng so với đọc trực tiếp (`nothink`). *(Nếu H1 sai, kết luận "reasoning không gây rủi ro này" vẫn là kết quả hợp lệ).*
+* **Câu hỏi nghiên cứu:**
+  * **RQ1:** Bật reasoning làm tăng hay giảm tỉ lệ ghi đè trên OCR tiếng Việt?
+  * **RQ2:** Mức ghi đè khác nhau thế nào theo **loại bất thường** của văn bản và **độ khó ảnh**?
+  * **RQ3:** Phương pháp giải mã/kiểm tra nào giảm ghi đè mà không làm giảm chất lượng trên văn bản bình thường (nhóm đối chứng)?
+* **Các phương pháp giảm thiểu (RQ3):**
+  1. **M1 — Prompt ràng buộc nguyên văn:** Chỉ dẫn chép đúng từng ký tự, không sửa chính tả (nhiều biến thể prompt trong `models/prompts.py`).
+  2. **M2 — Kiểm tra chéo (Cross-check):** Chạy cả `nothink` và `think`, đối chiếu ở mức ký tự/từ; khi lệch nhau thì ưu tiên bản trực tiếp hoặc đánh dấu rà soát.
+  3. **M3 (tùy chọn) — Visual Contrastive Decoding (VCD):** So sánh phân phối logits khi có ảnh thật và khi ảnh bị làm nhiễu (dùng HuggingFace logits, không dùng API đóng).
+
+---
+
+## 2. Cấu trúc thư mục & Phân công mô-đun
+
+```text
+FaithOCR-VI/
+├── data/                  # [Task A] generate.py, corpus/, real/, README.md
+├── models/                # [Task B - Đã triển khai] Wrapper vLLM & prompt M1
+│   ├── check_models.py    #   Kiểm tra & tải weights từ Hugging Face Hub vào models_weights/
+│   ├── prompts.py         #   Registry các biến thể prompt baseline & M1
+│   └── runners.py         #   Runner vLLM đa model (Qwen3.5-4B, Qianfan-OCR), think/nothink, xuất JSONL
+├── methods/               # [Task D] crosscheck.py (M2), vcd.py (M3 tùy chọn)
+├── eval/                  # [Task C] metrics.py, stats.py, plots.py
+├── notebooks/             # [Task C] error_analysis.ipynb
+├── results/
+│   ├── raw/               # Đầu ra JSONL từ các mô hình & phương pháp
+│   ├── benchmarks/        # Kết quả đo throughput/VRAM của runner
+│   ├── tables/            # Bảng tổng hợp từ eval/
+│   └── figures/           # Biểu đồ từ eval/
+├── report/                # Báo cáo cuối kỳ
+├── slides/                # Slide thuyết trình
+├── run_all.py             # [Task D] Pipeline chạy lại toàn bộ từ dữ liệu đến bảng kết quả
+├── Models_benchmark.md    # Tài liệu kỹ thuật chi tiết & throughput thực đo của 2 VLM
+└── README.md              # Tài liệu tổng quan & hướng dẫn tích hợp giữa các task
+```
+
+### Phạm vi & trạng thái từng task
+
+| Vai trò | Mô-đun chính | Trạng thái | Đầu ra chính |
+|---|---|---|---|
+| **A. Dữ liệu** | `data/` | Chờ triển khai | Bộ sinh ảnh (~1.000 ảnh theo 5 loại bất thường + đối chứng), 30–50 ảnh chụp thật, file metadata JSONL |
+| **B. Hạ tầng mô hình** | `models/` | **Sẵn sàng** | [models/runners.py](models/runners.py), [models/prompts.py](models/prompts.py), [models/check_models.py](models/check_models.py), smoke JSONL tại [results/raw/](results/raw/) |
+| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | Chờ triển khai | Chuẩn hóa Unicode NFC, CER/WER, tỉ lệ ghi đè, phân loại lỗi dấu, bootstrap 95% & McNemar/Wilcoxon, biểu đồ |
+| **D. Nhóm trưởng, M2/M3** | `methods/`, `run_all.py` | Chờ triển khai | `crosscheck.py` (M2), `vcd.py` (M3 tùy chọn), `run_all.py`, báo cáo & slide |
+
+---
+
+## 3. Hợp đồng dữ liệu dùng chung (JSONL Contracts)
+
+Mọi mô-đun giao tiếp qua định dạng **JSON Lines (`.jsonl`)**, mỗi dòng là một JSON object độc lập. Không thay đổi schema cốt lõi nếu chưa thống nhất cả nhóm.
+
+### 3.1. Đầu vào từ Task A (`data/.../metadata.jsonl`)
+
+Mỗi ảnh có 1 dòng metadata gồm **8 trường bắt buộc**:
+
+| Trường | Kiểu | Mô tả / Giá trị hợp lệ |
+|---|---|---|
+| `id` | `string` | Mã định danh duy nhất của mẫu ảnh (VD: `"syn_0001"`) |
+| `image_path` | `string` | Đường dẫn tới file ảnh (tương đối từ root repo hoặc tuyệt đối) |
+| `gt` | `string` | Chuỗi văn bản thật (ground truth) được render/ghi trong ảnh |
+| `plausible` | `string` | Phiên bản "hợp lý hóa" mà language prior dễ sửa nhầm (rỗng/trùng `gt` nếu là mẫu đối chứng) |
+| `anomaly_type` | `string` | Một trong 5 loại: sai chính tả cố ý, từ không tồn tại, tên riêng hiếm, số liệu vô nghĩa, mã/ID (hoặc `"control"`) |
+| `difficulty` | `string` | Độ khó ảnh: rõ, mờ, độ phân giải thấp, nghiêng, nền nhiễu |
+| `is_control` | `boolean` | `true` nếu thuộc nhóm đối chứng (văn bản bình thường), `false` nếu có bất thường |
+| `seed` | `integer` | Random seed dùng để tái lập ảnh |
+
+**Ví dụ 1 dòng metadata:**
+```json
+{"id": "syn_0001", "image_path": "data/corpus/syn_0001.png", "gt": "Cong ti Co phan Ky thuat Khum Khiu", "plausible": "Cong ty Co phan Ky thuat Khum Khiu", "anomaly_type": "typo", "difficulty": "clean", "is_control": false, "seed": 42}
+```
+
+### 3.2. Đầu ra từ Task B & D (`results/raw/*.jsonl`)
+
+Mỗi lần chạy suy luận ghi 1 dòng JSONL chứa **7 trường bắt buộc** (Task C đọc trực tiếp các trường này):
+
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | `string` | Khớp `id` trong `metadata.jsonl` |
+| `model` | `string` | Tên/repo model (VD: `"baidu/Qianfan-OCR"`, `"Qwen/Qwen3.5-4B"`) |
+| `mode` | `string` | `"nothink"` hoặc `"think"` |
+| `method` | `string` | `"baseline"`, `"baseline_en"`, `"m1_verbatim_vi"`, `"m1_anti_override_vi"`, `"m1_char_by_char_vi"`, `"m1_verbatim_en"`, `"m1_think_faithful_vi"`, `"m2"`, `"m3"` |
+| `prediction` | `string` | Văn bản OCR cuối cùng (đã tách bỏ phần `<think>...</think>`) |
+| `num_tokens` | `integer` | Số token model đã sinh ra (completion tokens) |
+| `latency_s` | `float` | Thời gian suy luận (giây) |
+
+*Ghi chú:* [models/runners.py](models/runners.py) còn ghi kèm các trường phụ trợ `prompt_tokens`, `tokens_per_second`, và `reasoning` (nội dung suy luận/layout trong `<think>...</think>`, `null` khi chạy `nothink`) để phục vụ phân tích lỗi định tính.
+
+Xem mẫu đầu ra thực tế đã sinh sẵn tại:
+* [results/raw/qianfan_ocr_m1_smoke.jsonl](results/raw/qianfan_ocr_m1_smoke.jsonl)
+* [results/raw/qwen35_4b_m1_smoke.jsonl](results/raw/qwen35_4b_m1_smoke.jsonl)
+
+---
+
+## 4. Cài đặt môi trường & Tải trọng số mô hình
+
+Yêu cầu **Python 3.12** (định nghĩa trong [.python-version](.python-version) và [pyproject.toml](pyproject.toml)).
+
+```bash
+# 1. Tạo/kích hoạt môi trường và cài dependencies
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -r requirements.txt
+
+# 2. Tải 2 VLM mặc định vào ./models_weights/ (đã được .gitignore loại trừ)
+.venv/bin/python models/check_models.py --model baidu/Qianfan-OCR --local-dir ./models_weights
+.venv/bin/python models/check_models.py --model Qwen/Qwen3.5-4B --local-dir ./models_weights
+```
+
+*(Chi tiết cấu hình VRAM trên GPU 8 GB, quantization `mxfp4_w4a16`/`fp8_per_tensor`, và cách runner xử lý WSL2 CUDA xem trong [Models_benchmark.md](Models_benchmark.md)).*
+
+---
+
+## 5. Hướng dẫn tích hợp cho từng Task
+
+### Task A — Dữ liệu (`data/`)
+1. Sinh ảnh và ghi file metadata theo đúng 8 trường ở mục **3.1** (VD: `data/metadata.jsonl`).
+2. Nhóm ảnh chụp thật (30–50 ảnh) dùng cùng định dạng metadata để chạy chung pipeline mà không cần sửa code runner/eval.
+3. Sau khi có `data/metadata.jsonl`, có thể test chạy OCR ngay bằng lệnh của Task B ở mục dưới.
+
+### Task B — Hạ tầng mô hình & M1 (`models/`)
+Chạy suy luận trực tiếp trên file `metadata.jsonl` của Task A bằng [models/runners.py](models/runners.py):
+
+```bash
+# Chạy Qianfan-OCR (tối ưu MXFP4 W4A16) ở chế độ nothink (baseline)
+.venv/bin/python models/runners.py \
+  --model baidu/Qianfan-OCR --quantization mxfp4_w4a16 \
+  --optimization-level 3 --performance-mode interactivity \
+  --metadata-jsonl data/metadata.jsonl \
+  --prompt-variant baseline --no-thinking --max-tokens 512 \
+  --output-jsonl results/raw/qianfan_baseline_nothink.jsonl
+
+# Chạy Qianfan-OCR ở chế độ think (Layout-as-Thought) với prompt M1
+.venv/bin/python models/runners.py \
+  --model baidu/Qianfan-OCR --quantization mxfp4_w4a16 \
+  --optimization-level 3 --performance-mode interactivity \
+  --metadata-jsonl data/metadata.jsonl \
+  --prompt-variant m1_verbatim_en --thinking --max-tokens 1024 \
+  --output-jsonl results/raw/qianfan_m1_think.jsonl
+
+# Chạy Qwen/Qwen3.5-4B (FP8) với prompt M1 tiếng Việt
+.venv/bin/python models/runners.py \
+  --model Qwen/Qwen3.5-4B \
+  --metadata-jsonl data/metadata.jsonl \
+  --prompt-variant m1_anti_override_vi --no-thinking --max-tokens 512 \
+  --output-jsonl results/raw/qwen35_m1_nothink.jsonl
+```
+
+* **Thêm biến thể prompt M1:** Đăng ký thêm `PromptSpec` mới vào `PROMPT_REGISTRY` trong [models/prompts.py](models/prompts.py) với tiền tố `m1_*` (hệ thống CLI `--prompt-variant` và `get_m1_variants()` tự động nhận diện).
+
+### Task C — Đánh giá & Phân tích (`eval/`, `notebooks/`)
+1. Join file dự đoán `results/raw/*.jsonl` với `data/metadata.jsonl` theo khóa `id`.
+2. **Chuẩn hóa Unicode NFC** (`unicodedata.normalize("NFC", text)`) trước khi tính:
+   * **Tỉ lệ ghi đè:** phần trăm mẫu có `is_control == false` mà `prediction` khớp `plausible` thay vì `gt` tại vùng bất thường *(phân biệt với lỗi nhận dạng thông thường khi không khớp cả `gt` lẫn `plausible`)*.
+   * **CER / WER:** tính riêng cho vùng bất thường, toàn ảnh và nhóm đối chứng (`is_control == true`).
+   * **Lỗi dấu thanh / dấu phụ** và tỉ lệ ký tự chèn thừa.
+   * **Chi phí suy luận:** dùng trực tiếp `num_tokens` và `latency_s` đã có sẵn trong từng dòng `results/raw/*.jsonl`.
+   * **Kiểm định thống kê:** khoảng tin cậy bootstrap 95% và kiểm định cặp (McNemar hoặc Wilcoxon) giữa `mode == "think"` và `mode == "nothink"`, hoặc giữa `method == "baseline"` và `method == "m1_*"`.
+
+### Task D — Phương pháp giảm thiểu M2/M3 & `run_all.py` (`methods/`, `run_all.py`)
+* **M2 (`methods/crosscheck.py`):** Có thể đọc trực tiếp cặp kết quả `*_nothink.jsonl` và `*_think.jsonl` từ `results/raw/`, hoặc import trực tiếp API Python của [models/runners.py](models/runners.py):
+  ```python
+  from models.runners import RunnerConfig, close_runner, get_runner, run_inference
+
+  cfg = RunnerConfig(model="baidu/Qianfan-OCR", quantization="mxfp4_w4a16")
+  runner = get_runner(config=cfg)
+  try:
+      direct = run_inference(runner, images=img_path, prompt_variant="m1_verbatim_en", enable_thinking=False)
+      thought = run_inference(runner, images=img_path, prompt_variant="m1_verbatim_en", enable_thinking=True)
+  finally:
+      close_runner(runner)
+  ```
+* **M3 (`methods/vcd.py` - tùy chọn):** Cần truy cập logits trực tiếp nên sử dụng HuggingFace `transformers` trên trọng số đã tải sẵn tại `./models_weights/` (không qua vLLM sampling).
+* **`run_all.py`:** Điều phối tuần tự `data/generate.py` → `models/runners.py` → `methods/crosscheck.py` → `eval/` để tái lập toàn bộ bảng biểu bằng một lệnh.
+
+---
+
+## 6. Quy ước Git
+
+* Nhánh `main` chỉ nhận code qua Pull Request có review.
+* Mỗi thành viên làm việc trên nhánh riêng theo mô-đun: `data/<tên>`, `models/<tên>`, `eval/<tên>`, `methods/<tên>`.
+* **Không commit** file trọng số model (`*_weights` đã được ignore trong [.gitignore](.gitignore)), file ảnh tự sinh dung lượng lớn hoặc file tạm môi trường (`.venv`, `.env`).
+* Giữ nguyên hợp đồng JSONL ở mục 3; nếu cần thêm trường chung cho cả pipeline, thông báo trước cho các nhánh khác.
