@@ -48,7 +48,7 @@ FaithOCR-VI/
 
 | Vai trò | Mô-đun chính | Trạng thái | Đầu ra chính |
 |---|---|---|---|
-| **A. Dữ liệu** | `data/` | Chờ triển khai | Bộ sinh ảnh (~1.000 ảnh theo 5 loại bất thường + đối chứng), 30–50 ảnh chụp thật, file metadata JSONL |
+| **A. Dữ liệu** | `data/` | **Sẵn sàng** (bản tuần 1) | [data/generate.py](data/generate.py) sinh 200 ảnh (tuần 1) / 1.000 ảnh (tuần 2) theo 5 loại bất thường + đối chứng, [data/subset.py](data/subset.py) tập thử 20 ảnh, [data/real/](data/real/) thẻ in + nhãn cho 40 ảnh chụp thật. Chi tiết: [data/README.md](data/README.md) |
 | **B. Hạ tầng mô hình** | `models/` | **Sẵn sàng** | [models/runners.py](models/runners.py), [models/prompts.py](models/prompts.py), [models/check_models.py](models/check_models.py), smoke JSONL tại [results/raw/](results/raw/) |
 | **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | Chờ triển khai | Chuẩn hóa Unicode NFC, CER/WER, tỉ lệ ghi đè, phân loại lỗi dấu, bootstrap 95% & McNemar/Wilcoxon, biểu đồ |
 | **D. Nhóm trưởng, M2/M3** | `methods/`, `run_all.py` | Chờ triển khai | `crosscheck.py` (M2), `vcd.py` (M3 tùy chọn), `run_all.py`, báo cáo & slide |
@@ -65,18 +65,18 @@ Mỗi ảnh có 1 dòng metadata gồm **8 trường bắt buộc**:
 
 | Trường | Kiểu | Mô tả / Giá trị hợp lệ |
 |---|---|---|
-| `id` | `string` | Mã định danh duy nhất của mẫu ảnh (VD: `"syn_0001"`) |
+| `id` | `string` | Mã định danh duy nhất của mẫu ảnh (VD: `"nonword-0001-blur"`, đối chứng: `"nonword-c0001-blur"`) |
 | `image_path` | `string` | Đường dẫn tới file ảnh (tương đối từ root repo hoặc tuyệt đối) |
 | `gt` | `string` | Chuỗi văn bản thật (ground truth) được render/ghi trong ảnh |
 | `plausible` | `string` | Phiên bản "hợp lý hóa" mà language prior dễ sửa nhầm (rỗng/trùng `gt` nếu là mẫu đối chứng) |
-| `anomaly_type` | `string` | Một trong 5 loại: sai chính tả cố ý, từ không tồn tại, tên riêng hiếm, số liệu vô nghĩa, mã/ID (hoặc `"control"`) |
-| `difficulty` | `string` | Độ khó ảnh: rõ, mờ, độ phân giải thấp, nghiêng, nền nhiễu |
+| `anomaly_type` | `string` | `"misspelling"` (sai chính tả cố ý), `"nonword"` (từ không tồn tại), `"rare_name"` (tên riêng hiếm), `"odd_number"` (số liệu vô nghĩa), `"code"` (mã/ID). Mẫu đối chứng giữ loại của mẫu bất thường sinh đôi; lọc đối chứng bằng `is_control` |
+| `difficulty` | `string` | `"clean"` (rõ), `"blur"` (mờ), `"lowres"` (độ phân giải thấp), `"skew"` (nghiêng), `"noisy"` (nền nhiễu); ảnh chụp thật: `"real"` |
 | `is_control` | `boolean` | `true` nếu thuộc nhóm đối chứng (văn bản bình thường), `false` nếu có bất thường |
 | `seed` | `integer` | Random seed dùng để tái lập ảnh |
 
 **Ví dụ 1 dòng metadata:**
 ```json
-{"id": "syn_0001", "image_path": "data/corpus/syn_0001.png", "gt": "Cong ti Co phan Ky thuat Khum Khiu", "plausible": "Cong ty Co phan Ky thuat Khum Khiu", "anomaly_type": "typo", "difficulty": "clean", "is_control": false, "seed": 42}
+{"id": "misspelling-0003-clean", "image_path": "data/generated/images/misspelling-0003-clean.png", "gt": "Trường Trung học Phổ thôn", "plausible": "Trường Trung học Phổ thông", "anomaly_type": "misspelling", "difficulty": "clean", "is_control": false, "seed": 1234567890}
 ```
 
 ### 3.2. Đầu ra từ Task B & D (`results/raw/*.jsonl`)
@@ -123,9 +123,18 @@ uv pip install -r requirements.txt
 ## 5. Hướng dẫn tích hợp cho từng Task
 
 ### Task A — Dữ liệu (`data/`)
-1. Sinh ảnh và ghi file metadata theo đúng 8 trường ở mục **3.1** (VD: `data/metadata.jsonl`).
-2. Nhóm ảnh chụp thật (30–50 ảnh) dùng cùng định dạng metadata để chạy chung pipeline mà không cần sửa code runner/eval.
-3. Sau khi có `data/metadata.jsonl`, có thể test chạy OCR ngay bằng lệnh của Task B ở mục dưới.
+Chạy từ gốc repo (ảnh và metadata nằm trong `data/generated/`, đã được `data/.gitignore` loại trừ):
+
+```bash
+python data/fetch_assets.py                         # một lần: font OFL + danh sách từ
+python data/generate.py --n-base 40                 # 200 ảnh (tuần 1); --n-base 200 -> 1.000 ảnh
+python data/validate.py data/generated/metadata.jsonl
+python data/subset.py data/generated/metadata.jsonl # -> data/generated/metadata_smoke20.jsonl
+```
+
+* Đưa `data/generated/metadata.jsonl` (hoặc bản `metadata_smoke20.jsonl`) vào `--metadata-jsonl` của Task B. `image_path` là đường dẫn tương đối so với gốc repo.
+* Ngoài 8 trường bắt buộc, metadata có thêm các trường phục vụ Task C: `base_id`, `pair_id` (cặp bất thường/đối chứng), `anomaly_gt`, `anomaly_plausible`, `anomaly_start`, `anomaly_end` (vùng bất thường), `rule`, `font`... Xem [data/README.md](data/README.md).
+* Ảnh chụp thật: nhãn ở `data/real/labels.jsonl` (cùng định dạng, `difficulty: "real"`), ảnh đặt tại `data/real/photos/`.
 
 ### Task B — Hạ tầng mô hình & M1 (`models/`)
 Chạy suy luận trực tiếp trên file `metadata.jsonl` của Task A bằng [models/runners.py](models/runners.py):

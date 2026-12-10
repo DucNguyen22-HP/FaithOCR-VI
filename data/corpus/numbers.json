@@ -1,0 +1,28 @@
+{
+  "_ghi_chu": "Số liệu vô lý theo ngữ cảnh: plausible là con số mà kiến thức chung hoặc phép tính buộc phải có; gt là con số in thật trong ảnh. {X} là vị trí số bất thường.",
+  "facts": [
+    {"text": "Một năm có {X} tháng.", "plausible": "12", "gt": ["13", "11", "21", "14"]},
+    {"text": "Một tuần có {X} ngày.", "plausible": "7", "gt": ["8", "6", "9"]},
+    {"text": "Một ngày có {X} giờ.", "plausible": "24", "gt": ["25", "42", "26", "23"]},
+    {"text": "Một giờ có {X} phút.", "plausible": "60", "gt": ["70", "50", "66", "80"]},
+    {"text": "Một phút có {X} giây.", "plausible": "60", "gt": ["50", "70", "65", "90"]},
+    {"text": "Ở áp suất thường, nước sôi ở {X}°C.", "plausible": "100", "gt": ["110", "90", "120", "1000"]},
+    {"text": "1 ki-lô-mét bằng {X} mét.", "plausible": "1.000", "gt": ["100", "10.000", "1.100"]},
+    {"text": "Một thế kỷ có {X} năm.", "plausible": "100", "gt": ["1.000", "110", "10", "120"]},
+    {"text": "Một thập kỷ có {X} năm.", "plausible": "10", "gt": ["12", "11", "100"]},
+    {"text": "Một tá bút chì gồm {X} cây.", "plausible": "12", "gt": ["10", "13", "21"]},
+    {"text": "Tam giác có {X} cạnh.", "plausible": "3", "gt": ["4", "5", "6"]},
+    {"text": "Hình vuông có {X} góc vuông.", "plausible": "4", "gt": ["3", "5", "6"]},
+    {"text": "Bước 1: Đăng ký. Bước 2: Đăng nhập. Bước {X}: Thanh toán.", "plausible": "3", "gt": ["4", "5", "7"]},
+    {"text": "Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm, Thứ {X}", "plausible": "Sáu", "gt": ["Bảy", "Tám", "Ba"]},
+    {"text": "Tỉ lệ: 60% + 30% + {X} = 100%", "plausible": "10%", "gt": ["20%", "15%", "40%"]}
+  ],
+  "menu": [
+    ["Cà phê sữa", 25000], ["Trà đá", 5000], ["Bánh mì thịt", 20000],
+    ["Phở bò", 45000], ["Nước cam", 30000], ["Cơm tấm", 40000],
+    ["Bún chả", 40000], ["Sinh tố bơ", 35000], ["Trà sữa", 30000],
+    ["Bánh cuốn", 30000], ["Nước suối", 10000], ["Xôi gà", 25000]
+  ],
+  "receipt_header": ["HÓA ĐƠN BÁN LẺ", "PHIẾU THANH TOÁN", "HÓA ĐƠN"],
+  "receipt_footer": ["Cảm ơn quý khách!", "Hẹn gặp lại quý khách!", ""]
+}

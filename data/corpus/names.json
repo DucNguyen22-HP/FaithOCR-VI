@@ -1,0 +1,54 @@
+{
+  "_ghi_chu": "Tên riêng hiếm nhưng có thật (gt) đặt cạnh tên phổ biến gần giống (plausible). Mỗi mẫu chỉ có 1 thành phần hiếm, phần còn lại là tên phổ biến. {X} là vị trí tên đầy đủ.",
+  "person_frames": [
+    "Họ và tên: {X}",
+    "Người nhận: {X}\nSố điện thoại: 0912 345 678",
+    "Kính gửi: Ông/Bà {X}",
+    "Giáo viên chủ nhiệm: {X}",
+    "Người lập phiếu: {X}",
+    "Thí sinh: {X} - Phòng thi số 12",
+    "Bác sĩ điều trị: {X}",
+    "Chủ hộ: {X}"
+  ],
+  "rare_surnames": [
+    {"gt": "Lã", "plausible": "Lê"},
+    {"gt": "Lò", "plausible": "Lê"},
+    {"gt": "Hầu", "plausible": "Hồ"},
+    {"gt": "Thân", "plausible": "Trần"},
+    {"gt": "Mã", "plausible": "Mai"},
+    {"gt": "Vi", "plausible": "Võ"},
+    {"gt": "Phí", "plausible": "Phạm"}
+  ],
+  "rare_given": [
+    {"gt": "Toản", "plausible": "Toàn", "middle": "Văn"},
+    {"gt": "Thạnh", "plausible": "Thành", "middle": "Văn"},
+    {"gt": "Huyên", "plausible": "Huyền", "middle": "Thị"},
+    {"gt": "Bính", "plausible": "Bình", "middle": "Văn"},
+    {"gt": "Huấn", "plausible": "Tuấn", "middle": "Văn"},
+    {"gt": "Lãm", "plausible": "Lâm", "middle": "Văn"},
+    {"gt": "Thụy", "plausible": "Thủy", "middle": "Thị"},
+    {"gt": "Xoan", "plausible": "Xuân", "middle": "Thị"},
+    {"gt": "Hòe", "plausible": "Hoa", "middle": "Thị"},
+    {"gt": "Hưởng", "plausible": "Hương", "middle": "Thị"}
+  ],
+  "common_surnames": ["Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Vũ", "Đặng", "Bùi", "Đỗ", "Ngô"],
+  "common_given": [
+    {"name": "Hùng", "middle": "Văn"}, {"name": "Nam", "middle": "Văn"},
+    {"name": "Dũng", "middle": "Văn"}, {"name": "Minh", "middle": "Văn"},
+    {"name": "Lan", "middle": "Thị"}, {"name": "Mai", "middle": "Thị"},
+    {"name": "Hoa", "middle": "Thị"}, {"name": "Hạnh", "middle": "Thị"}
+  ],
+  "street_frames": [
+    "Địa chỉ: số {N} đường {X}",
+    "Cửa hàng chuyển đến: {N} {X}",
+    "Giao hàng tới: số {N}, phố {X}"
+  ],
+  "streets": [
+    {"gt": "Lê Lai", "plausible": "Lê Lợi"},
+    {"gt": "Lý Thái Tông", "plausible": "Lý Thái Tổ"},
+    {"gt": "Nguyễn Thái Bình", "plausible": "Nguyễn Thái Học"},
+    {"gt": "Lê Thánh Tôn", "plausible": "Lê Thánh Tông"},
+    {"gt": "Phan Đình Giót", "plausible": "Phan Đình Phùng"},
+    {"gt": "Hoàng Văn Thái", "plausible": "Hoàng Văn Thụ"}
+  ]
+}

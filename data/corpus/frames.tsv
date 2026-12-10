@@ -1,0 +1,81 @@
+# Khung câu có ngữ cảnh mạnh, dùng cho loại "misspelling" và "nonword".
+# Cột: frame_id <TAB> nguồn <TAB> câu. Từ đặt trong {ngoặc nhọn} là vị trí có thể
+# bị làm bất thường (mỗi mẫu chọn 1 vị trí). Chọn những từ mà ngữ cảnh gần như
+# "đoán trước" được, để tiên nghiệm ngôn ngữ đủ mạnh.
+# Dòng bắt đầu bằng # bị bỏ qua.
+tn01	tuc_ngu	Có công mài {sắt}, có ngày nên {kim}.
+tn02	tuc_ngu	Ăn quả nhớ kẻ {trồng} cây.
+tn03	tuc_ngu	Uống nước nhớ {nguồn}.
+tn04	tuc_ngu	Gần mực thì đen, gần đèn thì {sáng}.
+tn05	tuc_ngu	Một cây làm chẳng nên {non}, ba cây chụm lại nên hòn núi {cao}.
+tn06	tuc_ngu	Đi một ngày đàng, học một sàng {khôn}.
+tn07	tuc_ngu	Tốt gỗ hơn tốt {nước} {sơn}.
+tn08	tuc_ngu	Không thầy đố mày làm {nên}.
+tn09	tuc_ngu	Lá lành đùm lá {rách}.
+tn10	tuc_ngu	Nước chảy đá {mòn}.
+tn11	tuc_ngu	Thương người như thể thương {thân}.
+tn12	tuc_ngu	Học thầy không tày học {bạn}.
+tn13	tuc_ngu	Ăn cây nào {rào} cây {nấy}.
+tn14	tuc_ngu	Cái răng cái {tóc} là góc con người.
+tn15	tuc_ngu	Một con ngựa đau, cả tàu bỏ {cỏ}.
+tn16	tuc_ngu	Tiên học {lễ}, hậu học {văn}.
+tn17	tuc_ngu	Đói cho {sạch}, rách cho {thơm}.
+tn18	tuc_ngu	Ăn {chắc} mặc {bền}.
+tn19	ca_dao	Công cha như núi Thái Sơn, nghĩa mẹ như nước trong {nguồn} chảy ra.
+tn20	ca_dao	Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng {chung} một {giàn}.
+tn21	ca_dao	Nhiễu điều phủ lấy giá {gương}, người trong một nước phải thương nhau {cùng}.
+tn22	tuc_ngu	Ở hiền gặp {lành}.
+tn23	tuc_ngu	Kiến tha lâu cũng đầy {tổ}.
+tn24	tuc_ngu	Uốn cây từ thuở còn {non}, dạy con từ thuở con còn bi bô.
+tn25	tuc_ngu	Một miếng khi đói bằng một {gói} khi {no}.
+tn26	tuc_ngu	Thất bại là mẹ thành {công}.
+tn27	tuc_ngu	Chớ thấy sóng cả mà ngã tay {chèo}.
+tn28	tuc_ngu	Lời nói chẳng mất tiền mua, lựa lời mà nói cho vừa {lòng} {nhau}.
+tn29	tuc_ngu	Có chí thì {nên}.
+tn30	tuc_ngu	Một điều nhịn chín điều {lành}.
+tn31	tuc_ngu	Môi hở răng {lạnh}.
+tn32	tuc_ngu	Nhập gia tùy {tục}.
+tn33	tuc_ngu	Có mới nới {cũ}.
+tn34	tuc_ngu	Chị ngã em {nâng}.
+tn35	tuc_ngu	Ăn {vóc} học {hay}.
+tn36	tuc_ngu	Cẩn tắc vô áy {náy}.
+tn37	tuc_ngu	Tre già măng {mọc}.
+tn38	tuc_ngu	Mưa dầm thấm {lâu}.
+tn39	tuc_ngu	Sai một ly, đi một {dặm}.
+tn40	tuc_ngu	Nói có sách, mách có {chứng}.
+bh01	bien_hieu	Vui lòng {giữ} {gìn} vệ sinh chung.
+bh02	bien_hieu	Cấm hút {thuốc} lá trong khu vực này.
+bh03	bien_hieu	Lối thoát {hiểm}
+bh04	bien_hieu	Xin {cảm} ơn quý {khách}!
+bh05	bien_hieu	Chúc mừng {năm} {mới}
+bh06	bien_hieu	Kính chúc quý khách thượng lộ bình {an}.
+bh07	bien_hieu	Đang {sửa} chữa. Xin lỗi vì sự bất {tiện}.
+bh08	bien_hieu	Chúc mừng {sinh} {nhật}
+bh09	bien_hieu	Trân trọng {kính} mời quý vị đến dự.
+bh10	bien_hieu	Bảo quản nơi khô {ráo}, thoáng mát, tránh ánh nắng trực tiếp.
+bh11	bien_hieu	Để xa tầm tay {trẻ} {em}.
+bh12	bien_hieu	Đọc kỹ hướng dẫn sử dụng trước khi {dùng}.
+bh13	bien_hieu	Tắt máy khi đổ {xăng}.
+bh14	bien_hieu	Xin vui lòng {xếp} hàng.
+bh15	bien_hieu	Miễn phí {giao} hàng toàn quốc.
+bh16	bien_hieu	Không phận sự miễn {vào}.
+bh17	bien_hieu	Đi chậm, trường {học}.
+bh18	bien_hieu	Cẩn thận sàn {trơn}.
+bh19	bien_hieu	Nhà vệ {sinh} nam
+bh20	bien_hieu	Cấm đổ {rác} nơi công cộng.
+bh21	bien_hieu	Hàng {chính} hãng, bảo hành 12 tháng.
+bh22	bien_hieu	Giờ mở {cửa}: 7:30 - 21:00
+bh23	bien_hieu	Vui lòng tắt {chuông} điện {thoại}.
+bh24	bien_hieu	Khu vực đang thi {công}, cấm vào.
+hc01	hanh_chinh	Trường Trung học Phổ {thông}
+hc02	hanh_chinh	Sở Giáo {dục} và Đào {tạo}
+hc03	hanh_chinh	Bệnh viện Đa {khoa} {tỉnh}
+hc04	hanh_chinh	Công ty Trách nhiệm Hữu {hạn}
+hc05	hanh_chinh	Ngân hàng Thương mại Cổ {phần}
+hc06	hanh_chinh	Ủy ban nhân dân {phường}
+hc07	hanh_chinh	Thư viện Quốc {gia}
+hc08	hanh_chinh	Giấy chứng nhận {tốt} nghiệp
+hc09	hanh_chinh	Đơn xin {nghỉ} {phép}
+hc10	hanh_chinh	Biên bản {họp} phụ huynh {học} sinh
+hc11	hanh_chinh	Thời khóa {biểu} học kỳ I
+hc12	hanh_chinh	Phiếu {báo} {điểm}

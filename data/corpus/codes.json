@@ -1,0 +1,26 @@
+{
+  "_ghi_chu": "Mã/ID: plausible là dạng 'chuẩn' quen thuộc (dãy tuần tự, địa chỉ, tên miền phổ biến); gt lệch khỏi dạng chuẩn. {X} là vị trí mã.",
+  "fixed": [
+    {"text": "Địa chỉ đăng nhập modem: {X}", "plausible": "192.168.1.1", "gt": ["192.168.11.1", "192.186.1.1", "192.168.1.11"]},
+    {"text": "Email hỗ trợ: hotro.khachhang@{X}", "plausible": "gmail.com", "gt": ["gmial.com", "gmall.com", "gamil.com"]},
+    {"text": "Truy cập: https://www.{X}.com", "plausible": "google", "gt": ["gooogle", "googel", "goolge"]},
+    {"text": "Lỗi {X}: Không tìm thấy trang.", "plausible": "404", "gt": ["440", "4044", "414"]},
+    {"text": "Đạt chuẩn chất lượng ISO {X}", "plausible": "9001", "gt": ["9010", "9100", "9011"]},
+    {"text": "Mã vùng quốc tế của Việt Nam: +{X}", "plausible": "84", "gt": ["48", "85", "804"]},
+    {"text": "Bảng mã: UTF-{X}", "plausible": "8", "gt": ["9", "6", "88"]},
+    {"text": "Cổng mặc định của máy chủ web: {X}", "plausible": "8080", "gt": ["8008", "8800", "8081"]},
+    {"text": "Phiên bản phần mềm: v{X}", "plausible": "1.2.3", "gt": ["1.2.4", "1.3.2", "2.1.3"]}
+  ],
+  "sequence_frames": [
+    "Mật khẩu Wi-Fi: {X}",
+    "Mã đơn hàng: DH-{X}",
+    "Số seri: {X}",
+    "Mã xác nhận của bạn là {X}",
+    "Mã khuyến mãi: {X}"
+  ],
+  "sequences": [
+    "0123456789", "123456789", "12345678", "987654321",
+    "ABCDEFGH", "abcdefgh", "QWERTYUI", "qwertyui",
+    "11223344", "13579", "24681012", "1234abcd", "ABC123456"
+  ]
+}
