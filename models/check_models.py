@@ -1,5 +1,6 @@
-import huggingface_hub
+import argparse
 import os
+import huggingface_hub
 
 def check_model_exists(model_name: str) -> bool:
     """
@@ -52,10 +53,17 @@ def check_model_local(model_name: str, local_dir: str) -> bool:
     # Check if the model directory exists
     return os.path.exists(model_path) and os.path.isdir(model_path)
 
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Check and download Hugging Face models locally.")
+    parser.add_argument("--model", default="Qwen/Qwen3.5-4B", help="Hugging Face repo_id")
+    parser.add_argument("--local-dir", default="./models_weights", help="Root local weights directory")
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    # Example usage
-    model_name = "Qwen/Qwen3.5-4B"
-    local_dir = "./models_weights"
+    args = _parse_args()
+    model_name = args.model
+    local_dir = args.local_dir
 
     if check_model_exists(model_name):
         print(f"Model '{model_name}' exists on Hugging Face Hub.")
