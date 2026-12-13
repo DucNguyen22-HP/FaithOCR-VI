@@ -1,0 +1,43 @@
+"""Mô-đun đánh giá và phân tích cho dự án FaithOCR-VI (Task C)."""
+
+from .metrics import (
+    AnomalySpan,
+    EditStats,
+    SampleEvaluation,
+    aggregate_evaluations,
+    cer,
+    cer_stats,
+    classify_override,
+    evaluate_predictions,
+    evaluate_sample,
+    extract_aligned_span,
+    levenshtein_stats,
+    load_jsonl,
+    normalize_nfc,
+    normalize_text,
+    resolve_anomaly_span,
+    tokenize_words,
+    wer,
+    wer_stats,
+)
+
+__all__ = [
+    "AnomalySpan",
+    "EditStats",
+    "SampleEvaluation",
+    "aggregate_evaluations",
+    "cer",
+    "cer_stats",
+    "classify_override",
+    "evaluate_predictions",
+    "evaluate_sample",
+    "extract_aligned_span",
+    "levenshtein_stats",
+    "load_jsonl",
+    "normalize_nfc",
+    "normalize_text",
+    "resolve_anomaly_span",
+    "tokenize_words",
+    "wer",
+    "wer_stats",
+]
