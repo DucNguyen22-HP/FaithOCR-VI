@@ -50,8 +50,8 @@ FaithOCR-VI/
 |---|---|---|---|
 | **A. Dữ liệu** | `data/` | **Sẵn sàng** (bản tuần 1) | [data/generate.py](data/generate.py) sinh 200 ảnh (tuần 1) / 1.000 ảnh (tuần 2) theo 5 loại bất thường + đối chứng, [data/subset.py](data/subset.py) tập thử 20 ảnh, [data/real/](data/real/) thẻ in + nhãn cho 40 ảnh chụp thật. Chi tiết: [data/README.md](data/README.md) |
 | **B. Hạ tầng mô hình** | `models/` | **Sẵn sàng** | [models/runners.py](models/runners.py), [models/prompts.py](models/prompts.py), [models/check_models.py](models/check_models.py), smoke JSONL tại [results/raw/](results/raw/) |
-| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | Chờ triển khai | Chuẩn hóa Unicode NFC, CER/WER, tỉ lệ ghi đè, phân loại lỗi dấu, bootstrap 95% & McNemar/Wilcoxon, biểu đồ |
-| **D. Nhóm trưởng, M2/M3** | `methods/`, `run_all.py` | Chờ triển khai | `crosscheck.py` (M2), `vcd.py` (M3 tùy chọn), `run_all.py`, báo cáo & slide |
+| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | **Sẵn sàng** (bản tuần 1) | [eval/metrics.py](eval/metrics.py) (chuẩn hóa NFC, CER/WER, tỉ lệ ghi đè, unit tests); chờ `stats.py`, `plots.py`, `error_analysis.ipynb` ở tuần 2 |
+| **D. Nhóm trưởng, M2/M3** | `methods/`, `run_all.py` | **Sẵn sàng** (M2, M3 & pipeline) | [methods/crosscheck.py](methods/crosscheck.py) (M2), [methods/vcd.py](methods/vcd.py) (M3 VCD), [run_all.py](run_all.py), [report/lit_review_vcd.md](report/lit_review_vcd.md) |
 
 ---
 
@@ -176,20 +176,30 @@ Chạy suy luận trực tiếp trên file `metadata.jsonl` của Task A bằng 
    * **Kiểm định thống kê:** khoảng tin cậy bootstrap 95% và kiểm định cặp (McNemar hoặc Wilcoxon) giữa `mode == "think"` và `mode == "nothink"`, hoặc giữa `method == "baseline"` và `method == "m1_*"`.
 
 ### Task D — Phương pháp giảm thiểu M2/M3 & `run_all.py` (`methods/`, `run_all.py`)
-* **M2 (`methods/crosscheck.py`):** Có thể đọc trực tiếp cặp kết quả `*_nothink.jsonl` và `*_think.jsonl` từ `results/raw/`, hoặc import trực tiếp API Python của [models/runners.py](models/runners.py):
-  ```python
-  from models.runners import RunnerConfig, close_runner, get_runner, run_inference
-
-  cfg = RunnerConfig(model="baidu/Qianfan-OCR", quantization="mxfp4_w4a16")
-  runner = get_runner(config=cfg)
-  try:
-      direct = run_inference(runner, images=img_path, prompt_variant="m1_verbatim_en", enable_thinking=False)
-      thought = run_inference(runner, images=img_path, prompt_variant="m1_verbatim_en", enable_thinking=True)
-  finally:
-      close_runner(runner)
+* **M2 ([methods/crosscheck.py](methods/crosscheck.py)):** Đối chiếu cặp kết quả `*_nothink.jsonl` và `*_think.jsonl` với 4 chiến lược trọng tài (`prefer_direct`, `anti_override`, `char_guard`, `prefer_think`), hoặc gọi trực tuyến qua `run_crosscheck_online()`:
+  ```bash
+  python -m methods.crosscheck \
+    --direct-jsonl results/raw/qwen35_baseline_nothink_smoke20.jsonl \
+    --think-jsonl  results/raw/qwen35_baseline_think_smoke20.jsonl \
+    --strategy anti_override \
+    --output-jsonl results/raw/qwen35_m2_anti_override_smoke20.jsonl
   ```
-* **M3 (`methods/vcd.py` - tùy chọn):** Cần truy cập logits trực tiếp nên sử dụng HuggingFace `transformers` trên trọng số đã tải sẵn tại `./models_weights/` (không qua vLLM sampling).
-* **`run_all.py`:** Điều phối tuần tự `data/generate.py` → `models/runners.py` → `methods/crosscheck.py` → `eval/` để tái lập toàn bộ bảng biểu bằng một lệnh.
+* **M3 ([methods/vcd.py](methods/vcd.py) - tùy chọn):** Giải mã tương phản theo ảnh (Visual Contrastive Decoding) kèm mặt nạ APC trên logits HuggingFace `transformers` (`diffusion_noise`, `glyph_blur`, `blank`):
+  ```bash
+  python -m methods.vcd \
+    --model Qwen/Qwen3.5-4B \
+    --metadata-jsonl data/generated/metadata_smoke20.jsonl \
+    --perturbation diffusion_noise --alpha 1.0 --beta 0.1 --no-thinking \
+    --output-jsonl results/raw/qwen35_baseline_m3_diffusion_noise_nothink_smoke20.jsonl
+  ```
+* **Điều phối toàn bộ pipeline ([run_all.py](run_all.py)):**
+  ```bash
+  # Tái lập dữ liệu + chạy M2 ablation + xuất bảng chấm điểm smoke20 (không cần GPU)
+  python run_all.py --profile smoke20 --skip-inference
+
+  # Xem trước toàn bộ lệnh chạy full 1.000 ảnh
+  python run_all.py --profile full1000 --dry-run
+  ```
 
 ---
 
