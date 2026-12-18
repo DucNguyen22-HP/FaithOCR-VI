@@ -4,7 +4,7 @@
 *.toml
 .python-version
 
-
 *_weights
 *_doc*
+*.docx
 benchmarks
