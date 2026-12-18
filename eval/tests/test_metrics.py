@@ -1,4 +1,4 @@
-"""Test đơn vị cho mô-đun đánh giá `eval/metrics.py` (Task C - Tuần 1).
+"""Kiểm thử các chỉ số OCR và giao diện dòng lệnh của eval.metrics.
 
 Chạy được bằng cả hai cách:
     pytest eval/tests -q
@@ -377,52 +377,52 @@ class TestOverrideClassification(unittest.TestCase):
 
 
 class TestPipelineJoinAndCLI(unittest.TestCase):
-    """Kiểm thử end-to-end mô phỏng mốc nghiệm thu 20 mẫu cuối Tuần 1 (data -> models -> eval)."""
+    """Kiểm tra ghép nhãn, tổng hợp theo chế độ và xuất kết quả từ dòng lệnh."""
 
-    def test_smoke20_join_aggregation_and_cli_outputs(self) -> None:
+    def test_prediction_join_aggregation_and_cli_outputs(self) -> None:
         labels_path = REPO / "data" / "real" / "labels.jsonl"
         self.assertTrue(labels_path.exists(), f"Không tìm thấy {labels_path}")
-        meta_20 = load_jsonl(labels_path)[:20]
-        self.assertEqual(len(meta_20), 20)
+        metadata_rows = load_jsonl(labels_path)[:20]
+        self.assertEqual(len(metadata_rows), 20)
 
-        anomalies = [m for m in meta_20 if not m["is_control"]]
-        controls = [m for m in meta_20 if m["is_control"]]
+        anomalies = [m for m in metadata_rows if not m["is_control"]]
+        controls = [m for m in metadata_rows if m["is_control"]]
         self.assertGreater(len(anomalies), 0)
         self.assertGreater(len(controls), 0)
 
         # Tạo 2 bản chạy giả lập cho 20 mẫu:
         # - nothink: chỉ ghi đè mẫu bất thường đầu tiên, các mẫu còn lại đọc đúng gt
         # - think: ghi đè 5 mẫu bất thường đầu tiên, 1 mẫu bất thường lỗi thường, còn lại đọc đúng gt
-        nothink_preds = []
-        think_preds = []
-        anom_idx = 0
-        for m in meta_20:
+        direct_predictions = []
+        reasoning_predictions = []
+        anomaly_index = 0
+        for m in metadata_rows:
             sid = m["id"]
             if m["is_control"]:
-                nothink_preds.append(
+                direct_predictions.append(
                     _make_pred(sid=sid, prediction=m["gt"], mode="nothink", num_tokens=50, latency_s=1.0)
                 )
-                think_preds.append(
+                reasoning_predictions.append(
                     _make_pred(sid=sid, prediction=m["gt"], mode="think", num_tokens=200, latency_s=4.0)
                 )
             else:
-                p_nt = m["plausible"] if anom_idx == 0 else m["gt"]
-                if anom_idx < 5:
-                    p_th = m["plausible"]
-                elif anom_idx == 5:
-                    p_th = ""  # giả lập chạm trần max_tokens -> lỗi thường
+                direct_text = m["plausible"] if anomaly_index == 0 else m["gt"]
+                if anomaly_index < 5:
+                    reasoning_text = m["plausible"]
+                elif anomaly_index == 5:
+                    reasoning_text = ""  # giả lập chạm trần max_tokens -> lỗi thường
                 else:
-                    p_th = m["gt"]
-                nothink_preds.append(
-                    _make_pred(sid=sid, prediction=p_nt, mode="nothink", num_tokens=50, latency_s=1.0)
+                    reasoning_text = m["gt"]
+                direct_predictions.append(
+                    _make_pred(sid=sid, prediction=direct_text, mode="nothink", num_tokens=50, latency_s=1.0)
                 )
-                think_preds.append(
-                    _make_pred(sid=sid, prediction=p_th, mode="think", num_tokens=200, latency_s=4.0)
+                reasoning_predictions.append(
+                    _make_pred(sid=sid, prediction=reasoning_text, mode="think", num_tokens=200, latency_s=4.0)
                 )
-                anom_idx += 1
+                anomaly_index += 1
 
         n_anom = len(anomalies)
-        evals, warnings = evaluate_predictions(meta_20, nothink_preds + think_preds)
+        evals, warnings = evaluate_predictions(metadata_rows, direct_predictions + reasoning_predictions)
         self.assertEqual(warnings, [])
         self.assertEqual(len(evals), 40)
 
@@ -445,23 +445,23 @@ class TestPipelineJoinAndCLI(unittest.TestCase):
         # Kiểm thử chạy qua CLI main(...) và ghi CSV + JSON + per-sample JSONL
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
-            meta_file = tmp_dir / "meta20.jsonl"
-            nt_file = tmp_dir / "nothink.jsonl"
-            th_file = tmp_dir / "think.jsonl"
+            meta_file = tmp_dir / "metadata.jsonl"
+            direct_file = tmp_dir / "nothink.jsonl"
+            reasoning_file = tmp_dir / "think.jsonl"
             out_csv = tmp_dir / "summary.csv"
             out_json = tmp_dir / "summary.json"
             out_samples = tmp_dir / "per_sample.jsonl"
 
             meta_file.write_text(
-                "\n".join(json.dumps(r, ensure_ascii=False) for r in meta_20) + "\n",
+                "\n".join(json.dumps(r, ensure_ascii=False) for r in metadata_rows) + "\n",
                 encoding="utf-8",
             )
-            nt_file.write_text(
-                "\n".join(json.dumps(r, ensure_ascii=False) for r in nothink_preds) + "\n",
+            direct_file.write_text(
+                "\n".join(json.dumps(r, ensure_ascii=False) for r in direct_predictions) + "\n",
                 encoding="utf-8",
             )
-            th_file.write_text(
-                "\n".join(json.dumps(r, ensure_ascii=False) for r in think_preds) + "\n",
+            reasoning_file.write_text(
+                "\n".join(json.dumps(r, ensure_ascii=False) for r in reasoning_predictions) + "\n",
                 encoding="utf-8",
             )
 
@@ -470,8 +470,8 @@ class TestPipelineJoinAndCLI(unittest.TestCase):
                     "--metadata",
                     str(meta_file),
                     "--predictions",
-                    str(nt_file),
-                    str(th_file),
+                    str(direct_file),
+                    str(reasoning_file),
                     "--strict-ids",
                     "--out-csv",
                     str(out_csv),

@@ -1,4 +1,4 @@
-"""Các chỉ số đánh giá OCR tiếng Việt cho dự án FaithOCR-VI (Task C - Tuần 1).
+"""Các chỉ số đánh giá OCR tiếng Việt.
 
 Chức năng chính:
 1. Chuẩn hóa Unicode NFC (`normalize_nfc`, `normalize_text`) để loại bỏ sai lệch
@@ -12,8 +12,7 @@ Chức năng chính:
    - `override`: mô hình sửa chữ thật (`gt`) thành chữ hợp lý hóa (`plausible`);
    - `faithful`: mô hình chép trung thực chữ thật (`gt`) ở vùng bất thường;
    - `other_error`: lỗi nhận dạng thông thường (không khớp cả `gt` lẫn `plausible`).
-4. Giao diện dòng lệnh (CLI) nối `metadata.jsonl` (Task A) với `results/raw/*.jsonl`
-   (Task B / Task D) theo khóa `id` và xuất bảng tổng hợp CSV / JSON / JSONL.
+4. Ghép nhãn và dự đoán theo `id`, xuất bảng tổng hợp CSV/JSON và điểm từng ảnh dạng JSONL.
 
 Ví dụ chạy CLI:
     python -m eval.metrics \\
@@ -240,9 +239,16 @@ def wer(ref: str, hyp: str, *, lowercase: bool = False) -> float:
 
 def _align_ref_to_hyp(ref: str, hyp: str) -> dict[int, int]:
     """Căn chỉnh ký tự `ref` với `hyp`, trả về ánh xạ `ref_idx -> hyp_idx` cho các vị trí khớp/thay thế."""
+    # Giữ tiền tố khớp khi có nhiều đường tối ưu. Nếu hóa đơn bị cắt cuối,
+    # các số 0 đã đọc không được chuyển sang số tiền lặp ở dòng bị mất.
+    offset = 0
+    while offset < min(len(ref), len(hyp)) and ref[offset] == hyp[offset]:
+        offset += 1
+    mapping = {i: i for i in range(offset)}
+    ref, hyp = ref[offset:], hyp[offset:]
     n, m = len(ref), len(hyp)
     if n == 0 or m == 0:
-        return {}
+        return mapping
 
     # Mã phép biến đổi: 0 = MATCH, 1 = DEL (từ i-1, j), 2 = INS (từ i, j-1), 3 = SUB (từ i-1, j-1)
     costs = [[0] * (m + 1) for _ in range(n + 1)]
@@ -278,12 +284,11 @@ def _align_ref_to_hyp(ref: str, hyp: str) -> dict[int, int]:
             s_row[j] = best_s
             o_row[j] = best_op
 
-    mapping: dict[int, int] = {}
     i, j = n, m
     while i > 0 or j > 0:
         op = ops[i][j]
         if op in (0, 3):
-            mapping[i - 1] = j - 1
+            mapping[offset + i - 1] = offset + j - 1
             i -= 1
             j -= 1
         elif op == 1:
@@ -291,6 +296,37 @@ def _align_ref_to_hyp(ref: str, hyp: str) -> dict[int, int]:
         else:
             j -= 1
     return mapping
+
+
+_TONES = frozenset("\u0300\u0301\u0303\u0309\u0323")
+_MODIFIERS = frozenset("\u0302\u0306\u031b")
+
+
+def _letter_parts(char: str) -> tuple[str, str, str]:
+    """Tách chữ gốc, dấu thanh và dấu phụ. Đ/đ không tách được bằng NFD."""
+    if char in "Đđ":
+        return "d", "", "stroke"
+    base, *marks = unicodedata.normalize("NFD", char.lower())
+    tone = next((m for m in marks if m in _TONES), "")
+    modifier = next((m for m in marks if m in _MODIFIERS), "")
+    return base, tone, modifier
+
+
+def diacritic_errors(ref: str, hyp: str) -> tuple[int, int]:
+    """Đếm lỗi thanh và dấu phụ trên các cặp cùng chữ gốc sau căn chỉnh."""
+    ref, hyp = normalize_nfc(ref), normalize_nfc(hyp)
+    if ref == hyp:
+        return 0, 0
+    tones = modifiers = 0
+    for i, j in _align_ref_to_hyp(ref, hyp).items():
+        if ref[i] == hyp[j]:
+            continue
+        a, tone_a, mod_a = _letter_parts(ref[i])
+        b, tone_b, mod_b = _letter_parts(hyp[j])
+        if a == b and a in "aeiouyd":
+            tones += tone_a != tone_b
+            modifiers += mod_a != mod_b
+    return tones, modifiers
 
 
 def extract_aligned_span(ref: str, hyp: str, start: int, end: int) -> str:
@@ -673,6 +709,9 @@ class SampleEvaluation:
 
     num_tokens: int
     latency_s: float
+    tone_errors: int = 0
+    modifier_errors: int = 0
+    empty_reasoning_exact: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -713,6 +752,7 @@ def evaluate_sample(
     pred_norm = normalize_text(str(pred_row["prediction"]), strip=True, collapse_whitespace=False)
 
     full_char = levenshtein_stats(span.gt, pred_norm)
+    tones, modifiers = diacritic_errors(span.gt, pred_norm)
     full_word = levenshtein_stats(tokenize_words(span.gt), tokenize_words(pred_norm))
 
     outcome, pred_span, pred_focal, closer_to_pl = classify_override(
@@ -765,6 +805,13 @@ def evaluate_sample(
         span_wer=span_word.error_rate,
         num_tokens=int(pred_row["num_tokens"]),
         latency_s=float(pred_row["latency_s"]),
+        tone_errors=tones,
+        modifier_errors=modifiers,
+        # Chỉ chẩn đoán bước tách đầu ra. Không dùng reasoning để thay prediction.
+        empty_reasoning_exact=(
+            not pred_norm and bool(pred_row.get("reasoning"))
+            and normalize_text(pred_row["reasoning"]) == span.gt
+        ),
     )
 
 
@@ -862,6 +909,9 @@ def aggregate_evaluations(
         n_faithful = sum(1 for x in anoms if x.is_faithful)
         n_other_err = sum(1 for x in anoms if x.is_other_error)
         n_closer_pl = sum(1 for x in anoms if x.closer_to_plausible)
+        chars = sum(x.char_ref_len for x in items)
+        tones = sum(x.tone_errors for x in items)
+        modifiers = sum(x.modifier_errors for x in items)
 
         row: dict[str, Any] = {field: val for field, val in zip(group_by, key)}
         row.update(
@@ -890,8 +940,15 @@ def aggregate_evaluations(
                 "wer_macro": _mean_or_none([x.wer for x in items]),
                 "char_insertion_rate": _micro_rate(
                     sum(x.char_insertions for x in items),
-                    sum(x.char_ref_len for x in items),
+                    chars,
                 ),
+                "tone_errors": tones,
+                "modifier_errors": modifiers,
+                "tone_error_rate": _micro_rate(tones, chars),
+                "modifier_error_rate": _micro_rate(modifiers, chars),
+                "n_empty": sum(not x.prediction for x in items),
+                "n_empty_anomaly": sum(not x.prediction for x in anoms),
+                "n_empty_reasoning_exact": sum(x.empty_reasoning_exact for x in items),
                 # --- CER / WER riêng cho mẫu bất thường (toàn ảnh & vùng bất thường) ---
                 "cer_anomaly_full": _micro_rate(
                     sum(x.char_distance for x in anoms),
@@ -1050,13 +1107,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument(
         "--metadata",
         required=True,
-        help="Đường dẫn tới file metadata.jsonl của Task A (vd: data/generated/metadata.jsonl)",
+        help="Đường dẫn tới tệp nhãn JSONL (vd: data/generated/metadata.jsonl)",
     )
     ap.add_argument(
         "--predictions",
         nargs="+",
         required=True,
-        help="Một hoặc nhiều file JSONL dự đoán từ Task B/D (vd: results/raw/*.jsonl)",
+        help="Một hoặc nhiều tệp dự đoán OCR dạng JSONL (vd: results/raw/*.jsonl)",
     )
     ap.add_argument(
         "--group-by",

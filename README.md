@@ -30,8 +30,8 @@ FaithOCR-VI/
 │   ├── prompts.py         #   Registry các biến thể prompt baseline & M1
 │   └── runners.py         #   Runner vLLM đa model (Qwen3.5-4B, Qianfan-OCR), think/nothink, xuất JSONL
 ├── methods/               # [Task D] crosscheck.py (M2), vcd.py (M3 tùy chọn)
-├── eval/                  # [Task C] metrics.py, stats.py, plots.py
-├── notebooks/             # [Task C] error_analysis.ipynb
+├── eval/                  # Chấm điểm OCR, thống kê và trực quan hóa
+├── notebooks/             # Phân tích lỗi OCR theo từng ảnh
 ├── results/
 │   ├── raw/               # Đầu ra JSONL từ các mô hình & phương pháp
 │   ├── benchmarks/        # Kết quả đo throughput/VRAM của runner
@@ -50,7 +50,7 @@ FaithOCR-VI/
 |---|---|---|---|
 | **A. Dữ liệu** | `data/` | **Sẵn sàng** (bản tuần 1) | [data/generate.py](data/generate.py) sinh 200 ảnh (tuần 1) / 1.000 ảnh (tuần 2) theo 5 loại bất thường + đối chứng, [data/subset.py](data/subset.py) tập thử 20 ảnh, [data/real/](data/real/) thẻ in + nhãn cho 40 ảnh chụp thật. Chi tiết: [data/README.md](data/README.md) |
 | **B. Hạ tầng mô hình** | `models/` | **Sẵn sàng** | [models/runners.py](models/runners.py), [models/prompts.py](models/prompts.py), [models/check_models.py](models/check_models.py), smoke JSONL tại [results/raw/](results/raw/) |
-| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | **Sẵn sàng** (bản tuần 1) | [eval/metrics.py](eval/metrics.py) (chuẩn hóa NFC, CER/WER, tỉ lệ ghi đè, unit tests); chờ `stats.py`, `plots.py`, `error_analysis.ipynb` ở tuần 2 |
+| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | **Đã tích hợp vào pipeline** | [Chỉ số và lỗi dấu](eval/metrics.py), [kiểm định cặp và bootstrap](eval/stats.py), [biểu đồ RQ1–RQ3](eval/plots.py), [notebook phân tích lỗi](notebooks/error_analysis.ipynb), [kết quả thử nghiệm](report/ocr_evaluation.md) |
 | **D. Nhóm trưởng, M2/M3** | `methods/`, `run_all.py` | **Sẵn sàng** (M2, M3 & pipeline) | [methods/crosscheck.py](methods/crosscheck.py) (M2), [methods/vcd.py](methods/vcd.py) (M3 VCD), [run_all.py](run_all.py), [report/lit_review_vcd.md](report/lit_review_vcd.md) |
 
 ---
@@ -81,7 +81,7 @@ Mỗi ảnh có 1 dòng metadata gồm **8 trường bắt buộc**:
 
 ### 3.2. Đầu ra từ Task B & D (`results/raw/*.jsonl`)
 
-Mỗi lần chạy suy luận ghi 1 dòng JSONL chứa **7 trường bắt buộc** (Task C đọc trực tiếp các trường này):
+Mỗi lần chạy suy luận ghi 1 dòng JSONL chứa **7 trường bắt buộc** cho mô-đun đánh giá:
 
 | Trường | Kiểu | Mô tả |
 |---|---|---|
@@ -133,7 +133,7 @@ python data/subset.py data/generated/metadata.jsonl # -> data/generated/metadata
 ```
 
 * Đưa `data/generated/metadata.jsonl` (hoặc bản `metadata_smoke20.jsonl`) vào `--metadata-jsonl` của Task B. `image_path` là đường dẫn tương đối so với gốc repo.
-* Ngoài 8 trường bắt buộc, metadata có thêm các trường phục vụ Task C: `base_id`, `pair_id` (cặp bất thường/đối chứng), `anomaly_gt`, `anomaly_plausible`, `anomaly_start`, `anomaly_end` (vùng bất thường), `rule`, `font`... Xem [data/README.md](data/README.md).
+* Ngoài 8 trường bắt buộc, metadata có thêm các trường phục vụ phân tích lỗi: `base_id`, `pair_id` (cặp bất thường/đối chứng), `anomaly_gt`, `anomaly_plausible`, `anomaly_start`, `anomaly_end` (vùng bất thường), `rule`, `font`... Xem [data/README.md](data/README.md).
 * Ảnh chụp thật: nhãn ở `data/real/labels.jsonl` (cùng định dạng, `difficulty: "real"`), ảnh đặt tại `data/real/photos/`.
 
 ### Task B — Hạ tầng mô hình & M1 (`models/`)
@@ -166,14 +166,16 @@ Chạy suy luận trực tiếp trên file `metadata.jsonl` của Task A bằng 
 
 * **Thêm biến thể prompt M1:** Đăng ký thêm `PromptSpec` mới vào `PROMPT_REGISTRY` trong [models/prompts.py](models/prompts.py) với tiền tố `m1_*` (hệ thống CLI `--prompt-variant` và `get_m1_variants()` tự động nhận diện).
 
-### Task C — Đánh giá & Phân tích (`eval/`, `notebooks/`)
-1. Join file dự đoán `results/raw/*.jsonl` với `data/metadata.jsonl` theo khóa `id`.
+### Đánh giá và phân tích OCR (`eval/`, `notebooks/`)
+Chạy `python run_all.py --profile smoke20 --steps eval` khi đã có metadata và dự đoán. Bảng CSV nằm trong `results/tables/`, hình PNG trong `results/figures/`. Xem [hướng dẫn đánh giá](eval/README.md) để chạy lại từ bảng đã chấm, kiểm thử và đọc kết quả.
+
+1. Ghép file dự đoán cùng tập với `data/generated/metadata_smoke20.jsonl` hoặc `data/generated/metadata.jsonl` theo khóa `id`.
 2. **Chuẩn hóa Unicode NFC** (`unicodedata.normalize("NFC", text)`) trước khi tính:
    * **Tỉ lệ ghi đè:** phần trăm mẫu có `is_control == false` mà `prediction` khớp `plausible` thay vì `gt` tại vùng bất thường *(phân biệt với lỗi nhận dạng thông thường khi không khớp cả `gt` lẫn `plausible`)*.
    * **CER / WER:** tính riêng cho vùng bất thường, toàn ảnh và nhóm đối chứng (`is_control == true`).
    * **Lỗi dấu thanh / dấu phụ** và tỉ lệ ký tự chèn thừa.
    * **Chi phí suy luận:** dùng trực tiếp `num_tokens` và `latency_s` đã có sẵn trong từng dòng `results/raw/*.jsonl`.
-   * **Kiểm định thống kê:** khoảng tin cậy bootstrap 95% và kiểm định cặp (McNemar hoặc Wilcoxon) giữa `mode == "think"` và `mode == "nothink"`, hoặc giữa `method == "baseline"` và `method == "m1_*"`.
+   * **Kiểm định thống kê:** khoảng tin cậy bootstrap 95% theo cụm văn bản gốc, McNemar cho ghi đè và Wilcoxon cho CER. So sánh hai chế độ trong từng prompt và đối chiếu các phương pháp với baseline.
 
 ### Task D — Phương pháp giảm thiểu M2/M3 & `run_all.py` (`methods/`, `run_all.py`)
 * **M2 ([methods/crosscheck.py](methods/crosscheck.py)):** Đối chiếu cặp kết quả `*_nothink.jsonl` và `*_think.jsonl` với 4 chiến lược trọng tài (`prefer_direct`, `anti_override`, `char_guard`, `prefer_think`), hoặc gọi trực tuyến qua `run_crosscheck_online()`:

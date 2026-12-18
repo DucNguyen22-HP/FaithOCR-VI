@@ -35,10 +35,10 @@ from typing import Literal, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parent
 
-ProfileName = Literal["smoke20", "week1_200", "full1000"]
+ProfileName = Literal["smoke20", "pilot200", "full1000"]
 StepName = Literal["data", "infer", "m2", "m3", "eval"]
 
-ALL_PROFILES: tuple[ProfileName, ...] = ("smoke20", "week1_200", "full1000")
+ALL_PROFILES: tuple[ProfileName, ...] = ("smoke20", "pilot200", "full1000")
 DEFAULT_STEPS: tuple[StepName, ...] = ("data", "infer", "m2", "eval")
 ALL_VALID_STEPS: tuple[StepName, ...] = ("data", "infer", "m2", "m3", "eval")
 
@@ -87,7 +87,7 @@ class ProfileConfig:
 
 PROFILES: dict[ProfileName, ProfileConfig] = {
     "smoke20": ProfileConfig(name="smoke20", n_base=40, use_smoke_subset=True, tag="smoke20"),
-    "week1_200": ProfileConfig(name="week1_200", n_base=40, use_smoke_subset=False, tag="week1_200"),
+    "pilot200": ProfileConfig(name="pilot200", n_base=40, use_smoke_subset=False, tag="pilot200"),
     "full1000": ProfileConfig(name="full1000", n_base=200, use_smoke_subset=False, tag="full1000"),
 }
 
@@ -413,7 +413,7 @@ def step_eval(
         ]
         _run_step_cmd(sub_cmd, dry_run=dry_run, label=f"eval:{slug}:{tag}")
 
-    # Tự động tích hợp eval/stats.py & eval/plots.py của Task C ngay khi các file này có trên nhánh
+    # Dùng cùng bảng điểm từng ảnh cho kiểm định thống kê và biểu đồ.
     stats_script = REPO_ROOT / "eval" / "stats.py"
     if stats_script.is_file():
         _run_step_cmd(
@@ -475,7 +475,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--profile",
         choices=ALL_PROFILES,
         default="smoke20",
-        help="Quy mô thực nghiệm: smoke20 (20 ảnh), week1_200 (200 ảnh), full1000 (1.000 ảnh).",
+        help="Quy mô thực nghiệm: smoke20 (20 ảnh), pilot200 (200 ảnh), full1000 (1.000 ảnh).",
     )
     ap.add_argument(
         "--steps",
