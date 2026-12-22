@@ -1,0 +1,15 @@
+{
+  "n_samples": 20,
+  "n_agreed": 19,
+  "n_flagged_for_review": 1,
+  "agreement_rate": 0.95,
+  "review_flag_rate": 0.05,
+  "recovered_from_reasoning_count": 6,
+  "disagreement_kinds": {
+    "diacritic_only": 1
+  },
+  "chosen_primary_sources": {
+    "agreed": 19,
+    "thought": 1
+  }
+}

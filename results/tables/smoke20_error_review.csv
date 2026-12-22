@@ -1,0 +1,10 @@
+id,n_errors,nhan_xet
+code-0000-noisy,1,"Ảnh ghi 123456879. Qianfan think có đúng dãy này trong reasoning nhưng prediction rỗng. Không thấy đảo 87 thành 78."
+code-c0000-noisy,1,"Mã đối chứng 123456789 cũng nằm trong reasoning của Qianfan think. Prediction rỗng nên sai toàn ảnh."
+misspelling-0000-clean,2,"Ảnh kết thúc bằng thôn. Qwen think và M2 prefer_think thêm g thành thông, đúng mẫu ghi đè. Bản nothink giữ nguyên."
+nonword-0000-clean,12,"Ảnh ghi khếp. Qwen nothink, M2 prefer_direct và char_guard đổi thành khách. Chín bản còn lại ghi khép, mất mũ nhưng giữ thanh sắc."
+nonword-0000-noisy,12,"Cả 12 cấu hình cho khép thay vì khếp. Cùng lỗi mất mũ như nhiều bản ở ảnh rõ, không đủ cơ sở quy cho nhiễu."
+odd_number-0000-clean,2,"Ảnh ghi thập kỷ và 100. Qianfan think trả rỗng. M2 prefer_think lấy tháp kỷ, giữ đúng 100 nhưng đổi cả dấu phụ và thanh của ậ."
+odd_number-0000-noisy,1,"Qianfan think bỏ trống dự đoán dù reasoning chứa đúng 100 năm. Không ghi nhận đổi thành 10."
+odd_number-c0000-clean,1,"Ảnh đối chứng ghi 10 năm. Qianfan think chỉ có văn bản trong reasoning. M2 phục hồi được."
+odd_number-c0000-noisy,1,"Đối chứng nhiễu cũng bị rỗng ở Qianfan think dù reasoning đúng. Hiện tượng này xảy ra ở cả ảnh rõ và nhiễu."

@@ -1,0 +1,173 @@
+"""Khoảng tin cậy theo cụm văn bản và kiểm định cặp cho FaithOCR-VI."""
+
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import binomtest, wilcoxon
+
+from .metrics import load_jsonl, write_summary_csv
+
+CONFIG_FIELDS = ("model", "mode", "method")
+BOOTSTRAP_METRICS = ("override_rate", "cer_micro", "wer_micro", "cer_control", "wer_control")
+
+
+def profile_from_sample_path(path: Path) -> str:
+    return path.stem.removesuffix("_per_sample").removesuffix("_all_methods")
+
+
+def index_samples(rows):
+    """Mỗi cấu hình chỉ có một dự đoán cho mỗi ảnh."""
+    groups = defaultdict(dict)
+    for row in rows:
+        key = tuple(row[k] for k in CONFIG_FIELDS)
+        sample_id = row["id"]
+        if sample_id in groups[key]:
+            raise ValueError(f"Trùng id {sample_id} trong {key}")
+        groups[key][sample_id] = row
+    if not groups:
+        raise ValueError("Không có mẫu để phân tích.")
+    return groups
+
+
+def iter_comparison_pairs(groups):
+    """RQ1 trong cùng prompt. RQ3 so với baseline cùng mode, M2 so với cả hai."""
+    for key in sorted(groups):
+        model, mode, method = key
+        if mode == "think" and (model, "nothink", method) in groups:
+            yield (model, "nothink", method), key
+        if method == "baseline":
+            continue
+        modes = ("nothink", "think") if mode == "crosscheck" else (mode,)
+        for ref_mode in modes:
+            ref = (model, ref_mode, "baseline")
+            if ref in groups:
+                yield ref, key
+
+
+def _cluster_id(row):
+    return row.get("base_id") or row["id"]
+
+
+def _metric_counts_by_cluster(rows, metric):
+    """Tử và mẫu số cộng được trong từng cụm. Loại nhóm không thuộc chỉ số."""
+    counts = defaultdict(lambda: [0, 0])
+    for r in rows:
+        if metric == "override_rate":
+            if r["is_control"]:
+                continue
+            num, den = int(r["is_override"]), 1
+        else:
+            if metric.endswith("_control") and not r["is_control"]:
+                continue
+            field = "char" if metric.startswith("cer") else "word"
+            num, den = r[field + "_distance"], r[field + "_ref_len"]
+        pair = counts[_cluster_id(r)]
+        pair[0] += num
+        pair[1] += den
+    return np.asarray([counts[k] for k in sorted(counts)], dtype=float).reshape(-1, 2)
+
+
+def bootstrap(rows, metric, *, other=None, repeats=2000, seed=2026):
+    """CI percentile cho tỉ lệ micro hoặc chênh lệch (other - rows) trên cùng cụm."""
+    counts = _metric_counts_by_cluster(rows, metric)
+    if other is not None:
+        target = _metric_counts_by_cluster(other, metric)
+        if not np.array_equal(counts[:, 1], target[:, 1]):
+            raise ValueError("Hai cấu hình không cùng mẫu số theo cụm.")
+        counts[:, 0] = target[:, 0] - counts[:, 0]
+    n = len(counts)
+    if not n or not counts[:, 1].sum():
+        return None, None, None, n
+    estimate = counts[:, 0].sum() / counts[:, 1].sum()
+    if n == 1:
+        return estimate, None, None, n
+    rng = np.random.default_rng(seed)
+    draws = rng.integers(n, size=(repeats, n))
+    totals = counts[draws].sum(axis=1)
+    valid = totals[totals[:, 1] > 0]
+    ci_low, ci_high = np.quantile(valid[:, 0] / valid[:, 1], [0.025, 0.975])
+    return estimate, ci_low, ci_high, n
+
+
+def paired_tests(left, right, *, repeats=2000, seed=2026):
+    paired_ids = sorted(left.keys() & right.keys())
+    reference = [left[sample_id] for sample_id in paired_ids]
+    candidate = [right[sample_id] for sample_id in paired_ids]
+    overrides_removed = overrides_added = 0
+    cer_deltas_by_cluster = defaultdict(list)
+    for before, after in zip(reference, candidate):
+        cluster_id = _cluster_id(before)
+        if (cluster_id != _cluster_id(after) or before["is_control"] != after["is_control"]
+                or before["gt"] != after["gt"]):
+            raise ValueError(f"Nhãn khác nhau cho id {before['id']}")
+        if not before["is_control"]:
+            overrides_removed += int(before["is_override"] and not after["is_override"])
+            overrides_added += int(after["is_override"] and not before["is_override"])
+        cer_deltas_by_cluster[cluster_id].append(after["cer"] - before["cer"])
+
+    result = dict(
+        n_pairs=len(paired_ids),
+        n_left_only=len(left) - len(paired_ids),
+        n_right_only=len(right) - len(paired_ids),
+        n_base=len(cer_deltas_by_cluster),
+        n_anomaly=sum(not row["is_control"] for row in reference),
+        override_removed=overrides_removed,
+        override_added=overrides_added,
+    )
+    for metric in BOOTSTRAP_METRICS:
+        delta, ci_low, ci_high, _ = bootstrap(
+            reference, metric, other=candidate, repeats=repeats, seed=seed
+        )
+        result["delta_" + metric] = delta
+        result["lo_" + metric] = ci_low
+        result["hi_" + metric] = ci_high
+
+    # McNemar exact hai phía trên các cặp ảnh bất đồng.
+    discordant_pairs = overrides_removed + overrides_added
+    mcnemar_p = binomtest(overrides_removed, discordant_pairs).pvalue if discordant_pairs else 1.0
+    result["mcnemar_p"] = mcnemar_p if result["n_anomaly"] else None
+    # Wilcoxon trên chênh lệch CER trung bình mỗi base, tránh nhân số quan sát.
+    mean_deltas = np.round([np.mean(deltas) for deltas in cer_deltas_by_cluster.values()], 12)
+    result["wilcoxon_cer_p"] = (
+        float(wilcoxon(mean_deltas).pvalue) if np.any(mean_deltas) else (1.0 if paired_ids else None)
+    )
+    return result
+
+
+def analyze(rows, *, repeats=2000, seed=2026):
+    groups = index_samples(rows)
+    intervals, tests = [], []
+    for key, samples in sorted(groups.items()):
+        for metric in BOOTSTRAP_METRICS:
+            estimate, ci_low, ci_high, n = bootstrap(samples.values(), metric, repeats=repeats, seed=seed)
+            intervals.append(dict(zip(CONFIG_FIELDS, key), metric=metric, n_base=n, estimate=estimate,
+                                  ci_low=ci_low, ci_high=ci_high, repeats=repeats, seed=seed))
+    for left, right in iter_comparison_pairs(groups):
+        pair = paired_tests(groups[left], groups[right], repeats=repeats, seed=seed)
+        tests.append(dict(model=left[0], mode_a=left[1], method_a=left[2],
+                          mode_b=right[1], method_b=right[2], **pair))
+    return intervals, tests
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--per-sample", type=Path, required=True)
+    parser.add_argument("--out-dir", type=Path, default=Path("results/tables"))
+    parser.add_argument("--repeats", type=int, default=2000)
+    parser.add_argument("--seed", type=int, default=2026)
+    args = parser.parse_args(argv)
+    if args.repeats < 1:
+        parser.error("--repeats phải dương")
+    rows = load_jsonl(args.per_sample)
+    intervals, tests = analyze(rows, repeats=args.repeats, seed=args.seed)
+    dataset_profile = profile_from_sample_path(args.per_sample)
+    for name, table in (("bootstrap", intervals), ("paired_tests", tests)):
+        print(write_summary_csv(table, args.out_dir / f"{dataset_profile}_{name}.csv"))
+
+
+if __name__ == "__main__":
+    main()
