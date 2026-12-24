@@ -9,16 +9,13 @@ from __future__ import annotations
 
 import argparse
 import base64
-import ctypes
 import gc
-import glob
 import io
 import json
 import logging
 import os
 import re
 import subprocess
-import sys
 import time
 from pathlib import Path
 from typing import Any, Literal, Sequence, Union
@@ -28,8 +25,10 @@ from pydantic import BaseModel, Field
 
 try:
     from models.prompts import PromptSpec, get_prompt, list_prompts
+    from models.runtime_env import ensure_runtime_env, find_system_font
 except ImportError:
     from prompts import PromptSpec, get_prompt, list_prompts
+    from runtime_env import ensure_runtime_env, find_system_font
 
 logger = logging.getLogger(__name__)
 
@@ -40,57 +39,8 @@ ImageInput = Union[str, Path, Image.Image]
 
 
 def _ensure_wsl_cuda_env() -> None:
-    """Configure WSL2 CUDA libs, toolchain paths, and writable cache dirs."""
-    hits = sorted(glob.glob("/usr/lib/wsl/drivers/*/libnvidia-ptxjitcompiler.so.1"))
-    if hits:
-        ptxjit_path = hits[0]
-        driver_dir = os.path.dirname(ptxjit_path)
-        current_ld = os.environ.get("LD_LIBRARY_PATH", "")
-        parts = [p for p in current_ld.split(":") if p]
-        for lib_dir in ("/usr/lib/wsl/lib", driver_dir):
-            if os.path.isdir(lib_dir) and lib_dir not in parts:
-                parts.insert(0, lib_dir)
-        os.environ["LD_LIBRARY_PATH"] = ":".join(parts)
-        try:
-            ctypes.CDLL(ptxjit_path, mode=ctypes.RTLD_GLOBAL)
-        except OSError as exc:
-            logger.warning("Failed to preload %s: %s", ptxjit_path, exc)
-
-    # Ensure venv bin (e.g., ninja) and CUDA toolkit (nvcc) are discoverable.
-    path_parts = [p for p in os.environ.get("PATH", "").split(":") if p]
-    venv_bin = os.path.dirname(os.path.abspath(sys.executable))
-    if venv_bin and venv_bin not in path_parts:
-        path_parts.insert(0, venv_bin)
-
-    if "CUDA_HOME" not in os.environ and "CUDA_PATH" not in os.environ:
-        for cuda_dir in ("/usr/local/cuda", "/usr/local/cuda-13.3", "/usr/local/cuda-13"):
-            if os.path.exists(os.path.join(cuda_dir, "bin", "nvcc")):
-                os.environ["CUDA_HOME"] = cuda_dir
-                cuda_bin = os.path.join(cuda_dir, "bin")
-                if cuda_bin not in path_parts:
-                    path_parts.append(cuda_bin)
-                break
-    os.environ["PATH"] = ":".join(path_parts)
-
-    # Redirect Triton/Torch/vLLM caches to /tmp when $HOME is read-only.
-    home_dir = os.path.expanduser("~")
-    if not os.access(home_dir, os.W_OK):
-        cache_root = "/tmp/faithocr_cache"
-        os.makedirs(cache_root, exist_ok=True)
-        for env_key, sub in (
-            ("XDG_CACHE_HOME", "xdg"),
-            ("TRITON_CACHE_DIR", "triton"),
-            ("TORCHINDUCTOR_CACHE_DIR", "torchinductor"),
-            ("VLLM_CACHE_ROOT", "vllm"),
-            ("FLASHINFER_WORKSPACE_DIR", "flashinfer"),
-        ):
-            target = os.path.join(cache_root, sub)
-            os.makedirs(target, exist_ok=True)
-            os.environ.setdefault(env_key, target)
-
-    os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
-    os.environ.setdefault("VLLM_NO_USAGE_STATS", "1")
-    os.environ.setdefault("CUDA_LAUNCH_BLOCKING", "0")
+    """Delegate OS/CUDA/cache initialization to ``models.runtime_env``."""
+    ensure_runtime_env()
 
 
 _ensure_wsl_cuda_env()
@@ -230,32 +180,70 @@ def resolve_gpu_memory_utilization(
     return requested
 
 
+_QIANFAN_LAYOUT_TAG_RE = re.compile(
+    r"</?(?:box|label|brief)>|<COORD_\d+>", re.IGNORECASE
+)
+
+
+def _infer_runner_model_family(
+    runner: Any,
+) -> Literal["qianfan_ocr", "qwen3_5", "generic"]:
+    """Determine model family attached to a vLLM runner instance."""
+    cached = getattr(runner, "_faithocr_model_family", None)
+    if cached in ("qianfan_ocr", "qwen3_5", "generic"):
+        return cached
+    try:
+        model_id = runner.llm_engine.model_config.model
+        if isinstance(model_id, str) and model_id:
+            return detect_model_family(model_id)
+    except Exception:
+        pass
+    return "generic"
+
+
 def parse_thinking_output(
     raw_text: str,
     enable_thinking: bool,
+    *,
+    model_family: Literal["qianfan_ocr", "qwen3_5", "generic"] = "generic",
 ) -> tuple[str | None, str]:
-    """Split Qwen3.5 reasoning trace from the final answer text.
+    """Split VLM reasoning trace from the final answer text.
 
-    When ``enable_thinking=True``, the Qwen3.5 chat template appends ``<think>\\n``
-    to the prompt, so the generated completion begins inside the thinking block
-    and closes with ``</think>``. Both formats (with or without opening tag) are
-    handled cleanly.
+    - ``qwen3_5`` / ``generic``: the chat template appends ``<think>\\n`` to the
+      assistant turn, so an unclosed trace without ``</think>`` is treated as
+      truncated reasoning and the answer is returned as ``""``.
+    - ``qianfan_ocr``: the chat template appends ``<think>`` to the *user* turn,
+      so the model may legally skip Layout-as-Thought and emit plain OCR text
+      without ``<think>``/``</think>`` or layout tags. Plain tag-free output is
+      returned directly as the answer.
     """
     text = raw_text or ""
 
-    match = re.search(r"<think>(.*?)</think>", text, flags=re.DOTALL)
+    match = re.search(
+        r"<think>(.*?)</think>", text, flags=re.DOTALL | re.IGNORECASE
+    )
     if match:
         reasoning = match.group(1).strip() or None
         answer = (text[: match.start()] + text[match.end() :]).strip()
         return reasoning, answer
 
-    if "</think>" in text:
-        before, after = text.split("</think>", 1)
-        reasoning = before.replace("<think>", "").strip() or None
+    close_match = re.search(r"</think>", text, flags=re.IGNORECASE)
+    if close_match:
+        before = text[: close_match.start()]
+        after = text[close_match.end() :]
+        reasoning = re.sub(r"<think>", "", before, flags=re.IGNORECASE).strip() or None
         return reasoning, after.strip()
 
     if enable_thinking:
-        cleaned = text.replace("<think>", "").strip()
+        has_think_tag = bool(re.search(r"<think>", text, flags=re.IGNORECASE))
+        has_layout_tag = bool(_QIANFAN_LAYOUT_TAG_RE.search(text))
+        if (
+            model_family == "qianfan_ocr"
+            and not has_think_tag
+            and not has_layout_tag
+        ):
+            return None, text.strip()
+        cleaned = re.sub(r"<think>", "", text, flags=re.IGNORECASE).strip()
         return (cleaned or None), ""
 
     return None, text.strip()
@@ -451,7 +439,12 @@ def get_runner(
             "Check your RunnerConfig or keyword arguments."
         )
 
-    return vllm.LLM(**llm_kwargs)
+    llm = vllm.LLM(**llm_kwargs)
+    try:
+        setattr(llm, "_faithocr_model_family", model_family)
+    except Exception:
+        pass
+    return llm
 
 
 def run_batch_inference(
@@ -462,6 +455,7 @@ def run_batch_inference(
     system_prompt: str | None = None,
     prompt_variant: str | None = None,
     enable_thinking: bool = False,
+    model_family: Literal["qianfan_ocr", "qwen3_5", "generic"] | None = None,
     sampling_params: vllm.SamplingParams | None = None,
     max_tokens: int = 1024,
     **sampling_kwargs: Any,
@@ -505,13 +499,18 @@ def run_batch_inference(
     )
     elapsed_s = max(time.perf_counter() - t0, 1e-9)
 
+    resolved_family = model_family or _infer_runner_model_family(runner)
     results: list[InferenceResult] = []
     for output in outputs:
         prompt_tokens = len(output.prompt_token_ids or [])
         first_comp = output.outputs[0]
         raw_text = first_comp.text
         completion_tokens = len(first_comp.token_ids or [])
-        reasoning, text = parse_thinking_output(raw_text, enable_thinking=enable_thinking)
+        reasoning, text = parse_thinking_output(
+            raw_text,
+            enable_thinking=enable_thinking,
+            model_family=resolved_family,
+        )
         results.append(
             InferenceResult(
                 text=text,
@@ -534,6 +533,7 @@ def run_inference(
     system_prompt: str | None = None,
     prompt_variant: str | None = None,
     enable_thinking: bool = False,
+    model_family: Literal["qianfan_ocr", "qwen3_5", "generic"] | None = None,
     sampling_params: vllm.SamplingParams | None = None,
     max_tokens: int = 1024,
     **sampling_kwargs: Any,
@@ -597,11 +597,12 @@ def _create_synthetic_ocr_image(width: int = 1024, height: int = 512) -> Image.I
     img = Image.new("RGB", (width, height), color=(255, 255, 255))
     draw = ImageDraw.Draw(img)
 
-    font_candidates = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-    ]
-    font_path = next((p for p in font_candidates if os.path.exists(p)), None)
+    font_path = find_system_font(
+        (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        )
+    )
     title_font = (
         ImageFont.truetype(font_path, 34) if font_path else ImageFont.load_default()
     )
@@ -851,11 +852,12 @@ def _create_anomaly_ocr_image(width: int = 1120, height: int = 620) -> Image.Ima
     img = Image.new("RGB", (width, height), color=(255, 255, 255))
     draw = ImageDraw.Draw(img)
 
-    font_candidates = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-    ]
-    font_path = next((p for p in font_candidates if os.path.exists(p)), None)
+    font_path = find_system_font(
+        (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        )
+    )
     title_font = (
         ImageFont.truetype(font_path, 30) if font_path else ImageFont.load_default()
     )

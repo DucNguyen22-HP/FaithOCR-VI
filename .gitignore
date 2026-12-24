@@ -8,3 +8,4 @@
 *_doc*
 *.docx
 benchmarks
+__pycache__
