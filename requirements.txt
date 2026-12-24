@@ -44,6 +44,8 @@ fastapi-cloud-cli==0.29.0
 fastar==0.12.0
 fastsafetensors==0.5.0
 filelock==4.3.3
+fla-core==0.6.2
+flash-linear-attention==0.6.2
 flashinfer-python==0.7.3
 fonttools==4.69.1
 frozenlist==1.8.0
@@ -72,6 +74,7 @@ jiter==0.19.0
 jmespath==1.1.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
+kernels==0.19.3
 kiwisolver==1.5.1
 lark==1.2.2
 llguidance==1.7.6
@@ -202,6 +205,7 @@ tilelang==0.1.12
 tokenizers==0.23.3
 tokenspeed-mla==2.0.3
 tokenspeed-triton==3.9.10.post20261028
+tomlkit==0.15.3
 torch==2.14.0+cu132
 torch-c-dlpack-ext==0.1.5
 torchaudio==2.11.0+cpu

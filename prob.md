@@ -48,6 +48,14 @@ Mọi người xem qua rồi **confirm giúp mình 2 ý** nhé:
      * `real40`: **0 rỗng**, `Qwen3.5-4B` giảm ghi đè **7→5/27 (25,93%→18,52%)** và tăng đúng vùng **15→18/27 (55,56%→66,67%, cao nhất trong 22 cấu hình)**; `Qianfan-OCR` loại bỏ hoàn toàn ảo giác `real-R02`, CER giảm **9,58%→5,66%**, đúng vùng tăng **14→16/27 (51,85%→59,26%)**.
    * Toàn bộ bộ kiểm thử hiện đạt **90 passed, 15 subtests passed**.
 7. **Dọn dẹp git & phụ thuộc trước commit:** `requirements.txt` đã cập nhật `accelerate==1.16.0` và `bitsandbytes==0.51.0`; `.gitignore` đã thêm `__pycache__`; và đã gỡ theo dõi 3 file `.pyc` trong `models/__pycache__/`.
+8. **Chốt giao thức giải mã công bằng trong `models/runners.py` (`build_sampling_params`) & chạy lại đồng nhất `pilot200` / `real40`:**
+   * `nothink` (cả 2 model) và `qianfan_ocr` (`think`): dùng greedy decoding (`temperature=0.0`, `top_p=1.0`, `top_k=-1`, `presence_penalty=0.0`) để loại bỏ phạt lặp và đồng nhất với M3 (VCD).
+   * `think` cho `qwen3_5`/`generic`: giữ recipe chính thức (`temperature=0.6`, `top_p=0.95`, `top_k=20`, `presence_penalty=0.0`) để tránh vòng lặp suy luận (giữ nguyên các file `Qwen3.5 think` và `M3 VCD` đã chạy cùng thông số).
+   * Kết quả chính sau khi chạy lại đồng nhất (`n_left_only = 0`, `n_right_only = 0` trên mọi cặp):
+     * `pilot200` — `Qwen3.5-4B nothink`: `baseline` ghi đè **20,67% (31/150)**, CER **1,47%**; `m1_verbatim_vi` giảm còn **10,67% (16/150)** (`rm=15, add=0`, `mcnemar_p = 6,1e-5`), đúng vùng **71,33%**, CER **1,05%** (`wilcoxon_p = 0,0096`); `m2_anti_override` **16,67%**.
+     * `pilot200` — `Qianfan-OCR`: `nothink baseline` ghi đè **12,00%**, CER **1,90%**; `think m1_verbatim_vi` CER giảm **9,23% → 6,84%** (dừng sớm hóa đơn giảm `5 → 3`).
+     * `real40` — `Qianfan-OCR nothink`: CER giảm ở cả 3 prompt (`baseline` **9,58% → 7,69%**, `m1_anti_override_vi` **8,75% → 6,56%**, `m1_verbatim_vi` **5,20% → 4,52%**, `wilcoxon_p = 0,0355`).
+     * `real40` — `Qwen3.5-4B nothink`: `m1_verbatim_vi` ghi đè **18,52% (5/27)**, đúng vùng **62,96%**, CER **3,02%**; `m3_vcd_diffusion_noise` ghi đè **18,52%**, đúng vùng **66,67% (18/27)**, CER **3,47%** (thấp hơn `baseline` 3,62%).
 
 ### B. Các vấn đề còn tồn đọng (cần xử lý trước `full1000` / báo cáo cuối)
 
@@ -58,16 +66,16 @@ Mọi người xem qua rồi **confirm giúp mình 2 ý** nhé:
    * Hệ quả: CER toàn tập của `think` bị đội lên mạnh (~11%–32%) và thời gian chạy chậm gấp nhiều lần (riêng `qwen35_m1_verbatim_vi_think_pilot200` mất ~17 phút ở trần 1024).
    * **Cần chốt:** Giữ trần `1024` để đảm bảo thời lượng/tái lập hay nâng `--max-tokens-think` (và chấp nhận thời gian GPU tăng mạnh) trước khi chạy `full1000`.
 
-2. **Các lỗi riêng còn tồn tại của `baidu/Qianfan-OCR` (không phải lỗi parser):**
-   * **Dừng sớm trên hóa đơn nhiều dòng (`odd_number`) ở chế độ `think`:** Dù không rỗng và đã đóng `</think>`, một số mẫu bị cắt chỉ còn 1 dòng (ví dụ `odd_number-0003-skew` ở `m1_verbatim_vi think` chỉ ra `'HÓA ĐỒN'`, kéo CER nhóm `odd_number` lên `18,02%`).
-   * **Ảo giác sinh tiếp câu hỏi trên ảnh thật:** Ở `real-R02` (`nothink baseline`), thay vì chép `"Hình vuông có 3 góc vuông."`, model sinh `'Hãy viết một bài báo về một sự kiện xảy ra vào ngày 3 tháng 9 năm 202...'` (`char_distance = 59`, kéo CER `real40` lên `9,58%`; khi bật M3 VCD đã khôi phục đúng thành `'3'`).
-   * **Cảnh báo tokenizer chưa kiểm chứng:** vLLM/Transformers liên tục cảnh báo về regex của tokenizer Qianfan (`fix_mistral_regex=True`). Chưa đánh giá riêng xem cờ này có làm thay đổi độ chính xác OCR hay không.
+2. **Các lỗi riêng còn tồn tại của `baidu/Qianfan-OCR` (đã xác nhận là hành vi nội tại của model, không chỉ do sampling):**
+   * **Dừng sớm trên hóa đơn nhiều dòng (`odd_number`) ở chế độ `think`:** Dù đã chuyển sang `temperature=0.0`, vẫn còn 1 ca (`think baseline`: `odd_number-0005-noisy`) và 3 ca (`think m1_verbatim_vi`: `odd_number-0001-blur`, `0001-lowres`, `0003-noisy`) bị dừng sớm, cùng `real-R30` (`m1_anti_override_vi think`) lặp `<box>` chạm trần `1024` token (`empty = 1`).
+   * **Ảo giác sinh tiếp câu hỏi trên ảnh thật:** Ở `real-R02` (`nothink baseline`), kể cả với `temperature=0.0, presence_penalty=0.0` model vẫn sinh `'Hãy viết một bài báo về một sự kiện quan trọng.'` (trong khi M3 VCD khôi phục đúng thành `'3'`).
+   * **Ký hiệu tiền tệ `đ` → `₫`:** Vẫn còn `20–55` lần trên `pilot200` sau khi bỏ `presence_penalty=1.5`.
+   * **Cảnh báo tokenizer `fix_mistral_regex=True`:** Đã kiểm chứng là dương tính giả (0/731 khác biệt token ID trên 491 chuỗi prompt/nhãn + 240 dự đoán); **không nên bật**.
 
 3. **Tối ưu & mở rộng M3 (`methods/vcd.py`):**
    * M3 đã chạy ổn định trên `smoke20`/`real40` với `diffusion_noise`, nhưng chưa chạy trên `pilot200`/`full1000` và chưa ablation `glyph_blur`/`blank` hoặc các giá trị `alpha`/`beta`.
-   * Với `Qwen3.5-4B`, M3 đang rơi về cài đặt PyTorch thuần (`causal_conv1d` và `flash-linear-attention` chưa cài), nên độ trễ trên ảnh độ phân giải cao `real40` là `11,52 s/ảnh` (so với `2,38 s/ảnh` của `m1_verbatim_vi` qua vLLM).
+   * Với `Qwen3.5-4B` trong M3, `flash-linear-attention` (`fla` 0.6.2) đã chạy sạch sau khi thêm `TILELANG_CACHE_DIR` vào `models/runtime_env.py`; chỉ còn fallback `causal_conv1d` (độ trễ `real40` ~`11,52 s/ảnh`).
 
 4. **Chưa chạy `full1000` và chưa đồng bộ lại tài liệu báo cáo/phụ thuộc:**
    * Tập chính `full1000` (`--n-base 200 --seed 2026`) chưa được chạy do thời lượng GPU ước tính ~1,5–2+ giờ trên RTX 4060 Laptop 8 GB.
    * `report/ocr_evaluation.md` và `results/tables/pilot200_error_review.csv` vẫn đang phản ánh số liệu cũ trước khi sửa parser (chỉ có Qianfan, 104/200 bản rỗng, chưa có `Qwen3.5-4B`, `real40` và M3) — cần cập nhật lại theo kết quả mới.
-   * `pyproject.toml` chưa đồng bộ `bitsandbytes`/`accelerate` (mới có trong `requirements.txt`) nếu thành viên khác cài môi trường qua `uv`.

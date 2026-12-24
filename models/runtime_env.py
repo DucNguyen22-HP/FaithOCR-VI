@@ -139,6 +139,8 @@ def _configure_writable_caches() -> None:
         ("TORCHINDUCTOR_CACHE_DIR", "torchinductor"),
         ("VLLM_CACHE_ROOT", "vllm"),
         ("FLASHINFER_WORKSPACE_DIR", "flashinfer"),
+        ("TILELANG_CACHE_DIR", "tilelang"),
+        ("TILELANG_TMP_DIR", "tilelang_tmp"),
         ("MPLCONFIGDIR", "matplotlib"),
     ):
         target = cache_root / sub
