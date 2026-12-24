@@ -63,6 +63,20 @@ class TestStatistics(unittest.TestCase):
         self.assertEqual(result["delta_override_rate"], 1)
         self.assertEqual(result["lo_override_rate"], 1)
         self.assertEqual(result["hi_override_rate"], 1)
+        self.assertEqual(result["cluster_override_improved"], 0)
+        self.assertEqual(result["cluster_override_worsened"], 6)
+        self.assertAlmostEqual(result["cluster_sign_p"], 2 / 64)
+
+    def test_cluster_sign_test_groups_same_base_id(self):
+        # 5 ảnh thuộc cùng base_id 'b1' chỉ tính là 1 cụm xấu đi, tránh nhân cỡ mẫu
+        a = {i: sample(i, base="b1", override=False) for i in range(5)}
+        b = {i: sample(i, base="b1", override=True, distance=1) for i in range(5)}
+        res = paired_tests(a, b)
+        self.assertEqual(res["override_added"], 5)
+        self.assertAlmostEqual(res["mcnemar_p"], 2 / 32)
+        self.assertEqual(res["cluster_override_improved"], 0)
+        self.assertEqual(res["cluster_override_worsened"], 1)
+        self.assertEqual(res["cluster_sign_p"], 1.0)
 
     def test_control_only_and_no_pairs(self):
         a = {1: sample(1, control=True)}

@@ -99,6 +99,7 @@ def paired_tests(left, right, *, repeats=2000, seed=2026):
     candidate = [right[sample_id] for sample_id in paired_ids]
     overrides_removed = overrides_added = 0
     cer_deltas_by_cluster = defaultdict(list)
+    cluster_ov_a, cluster_ov_b = defaultdict(int), defaultdict(int)
     for before, after in zip(reference, candidate):
         cluster_id = _cluster_id(before)
         if (cluster_id != _cluster_id(after) or before["is_control"] != after["is_control"]
@@ -107,6 +108,8 @@ def paired_tests(left, right, *, repeats=2000, seed=2026):
         if not before["is_control"]:
             overrides_removed += int(before["is_override"] and not after["is_override"])
             overrides_added += int(after["is_override"] and not before["is_override"])
+            cluster_ov_a[cluster_id] += int(before["is_override"])
+            cluster_ov_b[cluster_id] += int(after["is_override"])
         cer_deltas_by_cluster[cluster_id].append(after["cer"] - before["cer"])
 
     result = dict(
@@ -130,6 +133,17 @@ def paired_tests(left, right, *, repeats=2000, seed=2026):
     discordant_pairs = overrides_removed + overrides_added
     mcnemar_p = binomtest(overrides_removed, discordant_pairs).pvalue if discordant_pairs else 1.0
     result["mcnemar_p"] = mcnemar_p if result["n_anomaly"] else None
+    # Kiểm định dấu hai phía ở mức cụm văn bản gốc (base_id) để tránh nhân cỡ mẫu.
+    cl_improved = sum(1 for k in cluster_ov_a if cluster_ov_b[k] < cluster_ov_a[k])
+    cl_worsened = sum(1 for k in cluster_ov_a if cluster_ov_b[k] > cluster_ov_a[k])
+    cl_disc = cl_improved + cl_worsened
+    result["cluster_override_improved"] = cl_improved
+    result["cluster_override_worsened"] = cl_worsened
+    result["cluster_sign_p"] = (
+        float(binomtest(cl_improved, cl_disc).pvalue)
+        if cl_disc
+        else (1.0 if result["n_anomaly"] else None)
+    )
     # Wilcoxon trên chênh lệch CER trung bình mỗi base, tránh nhân số quan sát.
     mean_deltas = np.round([np.mean(deltas) for deltas in cer_deltas_by_cluster.values()], 12)
     result["wilcoxon_cer_p"] = (

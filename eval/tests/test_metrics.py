@@ -119,6 +119,73 @@ class TestUnicodeNFCNormalization(unittest.TestCase):
         self.assertEqual(cer(ref, hyp), 0.0)
         self.assertEqual(wer(ref, hyp), 0.0)
 
+    def test_curly_quotes_and_boundary_trailing_spaces(self) -> None:
+        meta = _make_meta(
+            sid="misspelling-curly-0001",
+            gt="Tiêu đề:  \nHậu học “dăn”",
+            plausible="Tiêu đề:  \nHậu học “văn”",
+            anomaly_gt="dăn",
+            anomaly_plausible="văn",
+            anomaly_start=20,
+        )
+        span = resolve_anomaly_span(meta)
+        self.assertEqual(span.gt, "Tiêu đề:\nHậu học “dăn”")
+        self.assertEqual(span.gt[span.start : span.end], "dăn")
+        ev = evaluate_sample(
+            meta,
+            _make_pred(
+                sid="misspelling-curly-0001",
+                prediction="Tiêu đề:\nHậu học “dăn”",
+            ),
+        )
+        self.assertEqual(ev.outcome, "faithful")
+
+        # Dấu ngoặc cong quanh từ đích không chặn phân loại override
+        meta_plain = _make_meta(
+            sid="misspelling-curly-0002",
+            gt="Hậu học dăn.",
+            plausible="Hậu học văn.",
+            anomaly_gt="dăn",
+            anomaly_plausible="văn",
+            anomaly_start=8,
+        )
+        outcome, _s, _f, _c = classify_override(meta_plain, "Hậu học “văn”.")
+        self.assertEqual(outcome, "override")
+
+    def test_nonempty_and_currency_norm_summary_metrics(self) -> None:
+        meta_bill = _make_meta(
+            sid="odd_number-bill-0001",
+            gt="Cơm: 40.000 đ",
+            plausible="Cơm: 49.000 đ",
+            anomaly_type="odd_number",
+            anomaly_gt="40.000",
+            anomaly_plausible="49.000",
+            anomaly_start=5,
+        )
+        meta_empty = _make_meta(
+            sid="odd_number-bill-0002",
+            gt="Phở: 50.000 đ",
+            plausible="Phở: 55.000 đ",
+            anomaly_type="odd_number",
+            anomaly_gt="50.000",
+            anomaly_plausible="55.000",
+            anomaly_start=5,
+        )
+        ev1 = evaluate_sample(
+            meta_bill, _make_pred(sid="odd_number-bill-0001", prediction="Cơm: 40.000 ₫")
+        )
+        ev2 = evaluate_sample(
+            meta_empty, _make_pred(sid="odd_number-bill-0002", prediction="")
+        )
+        summary = aggregate_evaluations([ev1, ev2])[0]
+        self.assertEqual(summary["n_empty"], 1)
+        self.assertAlmostEqual(summary["faithful_rate"], 0.5)
+        self.assertAlmostEqual(summary["faithful_rate_nonempty"], 1.0)
+        self.assertAlmostEqual(summary["override_rate_nonempty"], 0.0)
+        self.assertAlmostEqual(summary["cer_micro_nonempty"], 1 / len("Cơm: 40.000 đ"))
+        self.assertLess(summary["cer_currency_norm"], summary["cer_micro"])
+        self.assertLess(summary["wer_currency_norm"], summary["wer_micro"])
+
 
 class TestCERAndWER(unittest.TestCase):
     """Kiểm tra độ chính xác của CER, WER và phân tách phép biến đổi (S, I, D)."""
