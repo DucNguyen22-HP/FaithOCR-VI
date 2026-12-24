@@ -25,9 +25,11 @@ Ví dụ sử dụng:
 from __future__ import annotations
 
 import argparse
+import os
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,10 +37,10 @@ from typing import Literal, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parent
 
-ProfileName = Literal["smoke20", "pilot200", "full1000"]
+ProfileName = Literal["smoke20", "pilot200", "full1000", "real40"]
 StepName = Literal["data", "infer", "m2", "m3", "eval"]
 
-ALL_PROFILES: tuple[ProfileName, ...] = ("smoke20", "pilot200", "full1000")
+ALL_PROFILES: tuple[ProfileName, ...] = ("smoke20", "pilot200", "full1000", "real40")
 DEFAULT_STEPS: tuple[StepName, ...] = ("data", "infer", "m2", "eval")
 ALL_VALID_STEPS: tuple[StepName, ...] = ("data", "infer", "m2", "m3", "eval")
 
@@ -83,12 +85,20 @@ class ProfileConfig:
     n_base: int
     use_smoke_subset: bool
     tag: str
+    fixed_metadata: Path | None = None
 
 
 PROFILES: dict[ProfileName, ProfileConfig] = {
     "smoke20": ProfileConfig(name="smoke20", n_base=40, use_smoke_subset=True, tag="smoke20"),
     "pilot200": ProfileConfig(name="pilot200", n_base=40, use_smoke_subset=False, tag="pilot200"),
     "full1000": ProfileConfig(name="full1000", n_base=200, use_smoke_subset=False, tag="full1000"),
+    "real40": ProfileConfig(
+        name="real40",
+        n_base=40,
+        use_smoke_subset=False,
+        tag="real40",
+        fixed_metadata=REPO_ROOT / "data" / "real" / "labels.jsonl",
+    ),
 }
 
 
@@ -103,8 +113,13 @@ def _run_step_cmd(cmd: Sequence[str], *, dry_run: bool, label: str) -> None:
         return
 
     print(f"\n>>> [{label}] {printable}")
+    env = os.environ.copy()
+    if "MPLCONFIGDIR" not in env and not os.access(os.path.expanduser("~"), os.W_OK):
+        mpl_dir = Path(tempfile.gettempdir()) / "faithocr_mpl"
+        mpl_dir.mkdir(parents=True, exist_ok=True)
+        env["MPLCONFIGDIR"] = str(mpl_dir)
     t0 = time.perf_counter()
-    completed = subprocess.run(list(cmd), cwd=str(REPO_ROOT), check=False)
+    completed = subprocess.run(list(cmd), cwd=str(REPO_ROOT), env=env, check=False)
     elapsed = time.perf_counter() - t0
     if completed.returncode != 0:
         raise RuntimeError(
@@ -115,6 +130,8 @@ def _run_step_cmd(cmd: Sequence[str], *, dry_run: bool, label: str) -> None:
 
 def resolve_metadata_path(profile_cfg: ProfileConfig, data_out_dir: Path) -> Path:
     """Trả về đường dẫn file `metadata*.jsonl` tương ứng với profile."""
+    if profile_cfg.fixed_metadata is not None:
+        return profile_cfg.fixed_metadata
     if profile_cfg.use_smoke_subset:
         return data_out_dir / "metadata_smoke20.jsonl"
     return data_out_dir / "metadata.jsonl"
@@ -146,7 +163,15 @@ def step_data(
     force_regenerate: bool,
     dry_run: bool,
 ) -> Path:
-    """Bước 1: Sinh và kiểm định dữ liệu ảnh tiếng Việt tự sinh."""
+    """Bước 1: Sinh và kiểm định dữ liệu ảnh tiếng Việt tự sinh (hoặc kiểm định ảnh thật)."""
+    if profile_cfg.fixed_metadata is not None:
+        _run_step_cmd(
+            [py_exe, "data/validate.py", str(profile_cfg.fixed_metadata)],
+            dry_run=dry_run,
+            label="data:validate_real",
+        )
+        return profile_cfg.fixed_metadata
+
     target_meta = resolve_metadata_path(profile_cfg, data_out_dir)
     if target_meta.is_file() and not force_regenerate and not dry_run:
         print(f"[data] Đã có sẵn {target_meta.relative_to(REPO_ROOT)} (dùng --force-data để sinh lại).")
@@ -198,6 +223,7 @@ def step_infer(
     tag: str,
     max_tokens_direct: int,
     max_tokens_think: int,
+    skip_existing: bool = False,
     dry_run: bool,
 ) -> list[Path]:
     """Bước 2: Chạy suy luận vLLM cho `nothink` và `think` trên các model & biến thể prompt."""
@@ -209,6 +235,10 @@ def step_infer(
                 ("think", "--thinking", max_tokens_think),
             ):
                 out_jsonl = raw_output_path(raw_dir, m.slug, variant, mode_str, tag)
+                if skip_existing and not dry_run and out_jsonl.is_file() and out_jsonl.stat().st_size > 0:
+                    print(f"[infer] Đã có sẵn {out_jsonl.relative_to(REPO_ROOT)}, bỏ qua.")
+                    produced.append(out_jsonl)
+                    continue
                 cmd = [
                     py_exe,
                     "models/runners.py",
@@ -475,7 +505,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--profile",
         choices=ALL_PROFILES,
         default="smoke20",
-        help="Quy mô thực nghiệm: smoke20 (20 ảnh), pilot200 (200 ảnh), full1000 (1.000 ảnh).",
+        help="Quy mô thực nghiệm: smoke20 (20 ảnh), pilot200 (200 ảnh), full1000 (1.000 ảnh), real40 (40 ảnh chụp thật).",
     )
     ap.add_argument(
         "--steps",
@@ -486,6 +516,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--skip-inference",
         action="store_true",
         help="Bỏ qua các bước cần GPU (infer, m3); dùng file JSONL có sẵn trong results/raw/ để chạy M2 & chấm điểm.",
+    )
+    ap.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Bỏ qua các lượt suy luận đã có sẵn file JSONL đầu ra khác rỗng trong results/raw/.",
     )
     ap.add_argument(
         "--with-m3",
@@ -575,6 +610,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             tag=profile_cfg.tag,
             max_tokens_direct=args.max_tokens_direct,
             max_tokens_think=args.max_tokens_think,
+            skip_existing=args.skip_existing,
             dry_run=args.dry_run,
         )
 

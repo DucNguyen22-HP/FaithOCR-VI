@@ -29,6 +29,8 @@ Lưu ý hạ tầng:
 from __future__ import annotations
 
 import argparse
+import gc
+import inspect
 import json
 import math
 import re
@@ -42,6 +44,13 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from methods.crosscheck import clean_prediction, load_jsonl, recover_think_prediction
+from models.runtime_env import (
+    detect_hardware_profile,
+    ensure_runtime_env,
+    recommend_hf_load_config,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 PerturbationMode = Literal[
     "diffusion_noise",
@@ -56,6 +65,7 @@ VALID_PERTURBATIONS: tuple[PerturbationMode, ...] = (
 )
 
 _THINK_BLOCK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL | re.IGNORECASE)
+_LAYOUT_TAG_RE = re.compile(r"</?(?:box|label|brief)>|<COORD_\d+>", re.IGNORECASE)
 
 
 # ==========================================================================
@@ -217,6 +227,7 @@ def compute_vcd_logits_torch(
     beta: float = 0.1,
 ) -> Any:
     """Phiên bản PyTorch trên GPU/CPU của `compute_vcd_logits_numpy`."""
+    ensure_runtime_env()
     import torch
     import torch.nn.functional as F
 
@@ -265,14 +276,48 @@ def select_next_token_numpy(
     return int(gen.choice(len(probs), p=probs))
 
 
-def split_thinking_output(raw_text: str) -> tuple[str, str | None]:
-    """Tách văn bản đầu ra của VLM thành `(prediction, reasoning)` và khôi phục nếu thiếu `</think>`."""
+def _detect_model_family_light(model_path_or_name: str) -> Literal["qianfan_ocr", "qwen3_5", "generic"]:
+    """Phát hiện họ mô hình từ config.json local hoặc tên repo mà không import torch/vllm."""
+    cfg_path = Path(model_path_or_name) / "config.json"
+    if cfg_path.is_file():
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            model_type = str(cfg.get("model_type", "")).lower()
+            archs = [str(a).lower() for a in cfg.get("architectures", [])]
+            if model_type == "qianfan_ocr" or any("qianfanocr" in a for a in archs):
+                return "qianfan_ocr"
+            if model_type == "qwen3_5" or any("qwen3_5" in a for a in archs):
+                return "qwen3_5"
+        except Exception:
+            pass
+    lowered = model_path_or_name.lower()
+    if "qianfan-ocr" in lowered or "qianfan_ocr" in lowered:
+        return "qianfan_ocr"
+    if "qwen3.5" in lowered or "qwen3_5" in lowered:
+        return "qwen3_5"
+    return "generic"
+
+
+def split_thinking_output(
+    raw_text: str,
+    *,
+    enable_thinking: bool = True,
+    model_family: str = "generic",
+) -> tuple[str, str | None]:
+    """Tách văn bản đầu ra của VLM thành `(prediction, reasoning)` theo họ mô hình."""
     norm = unicodedata.normalize("NFC", raw_text).replace("\r\n", "\n").replace("\r", "\n")
 
     match = _THINK_BLOCK_RE.search(norm)
     if match:
         reasoning = match.group(1).strip()
         remainder = (norm[: match.start()] + norm[match.end() :]).strip()
+        pred, _ = recover_think_prediction(remainder, reasoning)
+        return pred, (reasoning or None)
+
+    close_match = re.search(r"</think>", norm, re.IGNORECASE)
+    if close_match:
+        reasoning = re.sub(r"<think>", "", norm[: close_match.start()], flags=re.IGNORECASE).strip()
+        remainder = norm[close_match.end() :].strip()
         pred, _ = recover_think_prediction(remainder, reasoning)
         return pred, (reasoning or None)
 
@@ -283,7 +328,42 @@ def split_thinking_output(raw_text: str) -> tuple[str, str | None]:
         pred, _ = recover_think_prediction(prefix, reasoning)
         return pred, (reasoning or None)
 
+    if not enable_thinking:
+        return clean_prediction(norm), None
+
+    if model_family == "qianfan_ocr" and not _LAYOUT_TAG_RE.search(norm):
+        return clean_prediction(norm), None
+
     return clean_prediction(norm), None
+
+
+def _resolve_image_path(image_path: str | Path) -> Path:
+    """Ưu tiên đường dẫn tương đối theo CWD; nếu không thấy thì tìm theo gốc repo."""
+    p = Path(image_path)
+    if p.is_absolute() or p.exists():
+        return p
+    candidate = REPO_ROOT / p
+    return candidate if candidate.exists() else p
+
+
+def _cap_processor_vision_budget(processor: Any, model_family: str) -> None:
+    """Giới hạn số patch/pixel ảnh để tránh OOM trên GPU 8 GB khi chạy ảnh độ phân giải cao."""
+    img_proc = getattr(processor, "image_processor", None)
+    if img_proc is None:
+        return
+    if model_family == "qwen3_5":
+        size = getattr(img_proc, "size", None)
+        if isinstance(size, dict) and "longest_edge" in size:
+            size["shortest_edge"] = min(int(size.get("shortest_edge", 65536)), 65536)
+            size["longest_edge"] = min(int(size.get("longest_edge", 1003520)), 1003520)
+        if hasattr(img_proc, "max_pixels"):
+            img_proc.max_pixels = min(int(getattr(img_proc, "max_pixels", 1003520)), 1003520)
+    elif model_family == "qianfan_ocr":
+        for attr in ("max_dynamic_patch", "max_num"):
+            if hasattr(img_proc, attr):
+                setattr(img_proc, attr, min(int(getattr(img_proc, attr, 4) or 4), 4))
+            if hasattr(processor, attr):
+                setattr(processor, attr, min(int(getattr(processor, attr, 4) or 4), 4))
 
 
 # ==========================================================================
@@ -328,170 +408,290 @@ def run_vcd_hf_dataset(
     prompt_variant: str = "baseline",
     enable_thinking: bool = False,
     vcd_config: VCDConfig | None = None,
-    load_in_4bit: bool = True,
+    load_in_4bit: bool | None = None,
     method_name: str | None = None,
 ) -> Path:
     """Chạy giải mã VCD (M3) qua HuggingFace `transformers` trên tập `metadata.jsonl`.
 
-    Sử dụng KV-cache song song (`past_key_values`) cho nhánh ảnh gốc `v` và nhánh ảnh nhiễu `v'`
-    để mỗi bước sinh token chỉ tốn 1 bước forward incremental O(1) thay vì mã hóa lại ảnh.
+    Tự động nhận diện hệ điều hành (Windows / Linux / WSL) và phần cứng (CUDA / MPS / CPU)
+    qua `models.runtime_env`, tự bật 4-bit bitsandbytes trên GPU < 14 GiB VRAM nếu đã cài.
+    Sử dụng KV-cache song song (`past_key_values`) kèm `cache_position` và cô lập
+    `rope_deltas` theo từng nhánh (`v`, `v'`) cho các mô hình lai / M-RoPE.
     """
+    ensure_runtime_env()
+    hw = detect_hardware_profile()
+    load_cfg = recommend_hf_load_config(hw, load_in_4bit=load_in_4bit)
+
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor
 
     cfg = vcd_config or VCDConfig()
     resolved_path = resolve_local_or_hub_model_path(model_name, weights_dir=weights_dir)
+    model_family = _detect_model_family_light(resolved_path)
     mode_str = "think" if enable_thinking else "nothink"
     resolved_method = method_name or f"m3_vcd_{cfg.perturbation}"
+    compute_dtype = getattr(torch, load_cfg["dtype_name"])
+
+    print(
+        f"[M3 VCD Env] os={hw['os_env']} | device={load_cfg['device']} | "
+        f"gpu={hw.get('gpu_name') or 'none'} | vram={hw.get('vram_total_gib')} GiB | "
+        f"dtype={load_cfg['dtype_name']} | 4bit={load_cfg['use_4bit']} | "
+        f"device_map={load_cfg['device_map']} | family={model_family}",
+        flush=True,
+    )
 
     model_kwargs: dict[str, Any] = {
         "trust_remote_code": True,
-        "device_map": "auto",
     }
-    if load_in_4bit and torch.cuda.is_available():
+    if load_cfg["device_map"] is not None:
+        model_kwargs["device_map"] = load_cfg["device_map"]
+
+    if load_cfg["use_4bit"]:
         from transformers import BitsAndBytesConfig
 
         model_kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
-            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_compute_dtype=compute_dtype,
             bnb_4bit_quant_type="nf4",
+            bnb_4bit_use_double_quant=True,
         )
+        model_kwargs["dtype"] = compute_dtype
     else:
-        model_kwargs["torch_dtype"] = torch.bfloat16 if torch.cuda.is_available() else torch.float32
+        model_kwargs["dtype"] = compute_dtype
 
     processor = AutoProcessor.from_pretrained(resolved_path, trust_remote_code=True)
-    model = AutoModelForImageTextToText.from_pretrained(resolved_path, **model_kwargs)
+    _cap_processor_vision_budget(processor, model_family)
+
+    try:
+        model = AutoModelForImageTextToText.from_pretrained(resolved_path, **model_kwargs)
+    except TypeError:
+        dtype_val = model_kwargs.pop("dtype", compute_dtype)
+        model_kwargs["torch_dtype"] = dtype_val
+        model = AutoModelForImageTextToText.from_pretrained(resolved_path, **model_kwargs)
+
+    if load_cfg["device_map"] is None:
+        model = model.to(load_cfg["device"])
+
     model.eval()
+    if hasattr(model, "config"):
+        model.config.use_cache = True
+        if getattr(model.config, "text_config", None) is not None:
+            model.config.text_config.use_cache = True
+
+    fwd_params = set(inspect.signature(model.forward).parameters.keys())
+    supports_logits_to_keep = "logits_to_keep" in fwd_params
+    supports_cache_position = "cache_position" in fwd_params
 
     tokenizer = getattr(processor, "tokenizer", processor)
     eos_ids: set[int] = set()
-    raw_eos = getattr(model.generation_config, "eos_token_id", None) or getattr(
-        tokenizer, "eos_token_id", None
-    )
-    if isinstance(raw_eos, int):
-        eos_ids.add(raw_eos)
-    elif isinstance(raw_eos, (list, tuple, set)):
-        eos_ids.update(int(x) for x in raw_eos)
+    for raw_eos in (
+        getattr(getattr(model, "generation_config", None), "eos_token_id", None),
+        getattr(getattr(model, "config", None), "eos_token_id", None),
+        getattr(getattr(getattr(model, "config", None), "text_config", None), "eos_token_id", None),
+        getattr(tokenizer, "eos_token_id", None),
+    ):
+        if isinstance(raw_eos, int):
+            eos_ids.add(raw_eos)
+        elif isinstance(raw_eos, (list, tuple, set)):
+            eos_ids.update(int(x) for x in raw_eos)
 
     meta_rows = load_jsonl(metadata_jsonl)
     out_path = Path(output_jsonl)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-
     device = next(model.parameters()).device
 
-    with out_path.open("w", encoding="utf-8") as out_f:
-        for meta in meta_rows:
-            sample_id = str(meta["id"])
-            img_path = Path(str(meta["image_path"]))
-            sample_seed = int(meta.get("seed", cfg.seed))
+    def _get_rope_deltas() -> Any:
+        inner = getattr(model, "model", None)
+        val = getattr(inner, "rope_deltas", None) if inner is not None else None
+        return val.clone() if val is not None and hasattr(val, "clone") else None
 
-            with Image.open(img_path) as raw_im:
-                clean_im = raw_im.convert("RGB")
-            noisy_im = perturb_image_for_vcd(
-                clean_im,
-                mode=cfg.perturbation,
-                noise_step=cfg.noise_step,
-                blur_radius=cfg.blur_radius,
-                seed=sample_seed,
-            )
+    def _set_rope_deltas(val: Any) -> None:
+        inner = getattr(model, "model", None)
+        if inner is not None and hasattr(inner, "rope_deltas"):
+            inner.rope_deltas = val
 
-            msgs_clean = _build_chat_messages(clean_im, prompt_variant)
-            msgs_noisy = _build_chat_messages(noisy_im, prompt_variant)
+    def _build_decode_position_ids(attn_mask: Any, rope_deltas: Any) -> Any:
+        if attn_mask is None or rope_deltas is None:
+            return None
+        batch_size = attn_mask.shape[0]
+        pos_1d = attn_mask.long().cumsum(-1) - 1
+        pos_1d = pos_1d.masked_fill(attn_mask == 0, 0)[:, -1:]
+        pos_3d = pos_1d.view(1, batch_size, 1).repeat(3, 1, 1).to(device)
+        delta = rope_deltas.repeat_interleave(
+            batch_size // rope_deltas.shape[0], dim=0
+        ).to(device=device)
+        return pos_3d + delta
 
-            tpl_kwargs: dict[str, Any] = {
-                "tokenize": False,
-                "add_generation_prompt": True,
-            }
-            try:
-                prompt_text = processor.apply_chat_template(
-                    msgs_clean, enable_thinking=enable_thinking, **tpl_kwargs
+    def _prepare_branch_inputs(image: Image.Image, prompt_text: str) -> dict[str, Any]:
+        batch = processor(text=[prompt_text], images=[image], return_tensors="pt")
+        moved: dict[str, Any] = {}
+        for k, v in batch.items():
+            if hasattr(v, "to"):
+                if getattr(v, "is_floating_point", lambda: False)():
+                    moved[k] = v.to(device=device, dtype=compute_dtype)
+                else:
+                    moved[k] = v.to(device=device)
+            else:
+                moved[k] = v
+        return moved
+
+    try:
+        with out_path.open("w", encoding="utf-8") as out_f:
+            for meta in meta_rows:
+                sample_id = str(meta["id"])
+                img_path = _resolve_image_path(str(meta["image_path"]))
+                sample_seed = int(meta.get("seed", cfg.seed))
+
+                with Image.open(img_path) as raw_im:
+                    clean_im = raw_im.convert("RGB")
+                noisy_im = perturb_image_for_vcd(
+                    clean_im,
+                    mode=cfg.perturbation,
+                    noise_step=cfg.noise_step,
+                    blur_radius=cfg.blur_radius,
+                    seed=sample_seed,
                 )
-            except TypeError:
-                prompt_text = processor.apply_chat_template(msgs_clean, **tpl_kwargs)
 
-            inputs_clean = processor(text=[prompt_text], images=[clean_im], return_tensors="pt").to(device)
-            inputs_noisy = processor(text=[prompt_text], images=[noisy_im], return_tensors="pt").to(device)
-            _ = msgs_noisy  # cùng cấu trúc prompt, khác tensor pixel ảnh
-
-            generated_ids: list[int] = []
-            t0 = time.perf_counter()
-
-            with torch.inference_mode():
-                out_c = model(**inputs_clean, use_cache=True)
-                out_n = model(**inputs_noisy, use_cache=True)
-                past_c = out_c.past_key_values
-                past_n = out_n.past_key_values
-                next_logits_c = out_c.logits[:, -1, :]
-                next_logits_n = out_n.logits[:, -1, :]
-
-                attn_c = inputs_clean.get("attention_mask")
-                attn_n = inputs_noisy.get("attention_mask")
-
-                for _step in range(cfg.max_new_tokens):
-                    vcd_scores = compute_vcd_logits_torch(
-                        next_logits_c,
-                        next_logits_n,
-                        alpha=cfg.alpha,
-                        beta=cfg.beta,
+                msgs_clean = _build_chat_messages(clean_im, prompt_variant)
+                tpl_kwargs: dict[str, Any] = {
+                    "tokenize": False,
+                    "add_generation_prompt": True,
+                }
+                try:
+                    prompt_text = processor.apply_chat_template(
+                        msgs_clean, enable_thinking=enable_thinking, **tpl_kwargs
                     )
-                    if cfg.temperature <= 0.0:
-                        next_token = torch.argmax(vcd_scores, dim=-1, keepdim=True)
-                    else:
-                        probs = torch.softmax(vcd_scores / cfg.temperature, dim=-1)
-                        next_token = torch.multinomial(probs, num_samples=1)
+                except TypeError:
+                    prompt_text = processor.apply_chat_template(msgs_clean, **tpl_kwargs)
 
-                    tok_id = int(next_token.item())
-                    if tok_id in eos_ids:
-                        break
-                    generated_ids.append(tok_id)
+                inputs_clean = _prepare_branch_inputs(clean_im, prompt_text)
+                inputs_noisy = _prepare_branch_inputs(noisy_im, prompt_text)
 
-                    step_kwargs_c: dict[str, Any] = {
-                        "input_ids": next_token,
-                        "past_key_values": past_c,
-                        "use_cache": True,
-                    }
-                    step_kwargs_n: dict[str, Any] = {
-                        "input_ids": next_token,
-                        "past_key_values": past_n,
-                        "use_cache": True,
-                    }
-                    if attn_c is not None:
-                        ones_c = torch.ones((attn_c.shape[0], 1), dtype=attn_c.dtype, device=device)
-                        attn_c = torch.cat([attn_c, ones_c], dim=-1)
-                        step_kwargs_c["attention_mask"] = attn_c
-                    if attn_n is not None:
-                        ones_n = torch.ones((attn_n.shape[0], 1), dtype=attn_n.dtype, device=device)
-                        attn_n = torch.cat([attn_n, ones_n], dim=-1)
-                        step_kwargs_n["attention_mask"] = attn_n
+                seq_len_c = int(inputs_clean["input_ids"].shape[1])
+                seq_len_n = int(inputs_noisy["input_ids"].shape[1])
 
-                    out_c = model(**step_kwargs_c)
-                    out_n = model(**step_kwargs_n)
+                if supports_logits_to_keep:
+                    inputs_clean["logits_to_keep"] = 1
+                    inputs_noisy["logits_to_keep"] = 1
+                if supports_cache_position:
+                    inputs_clean["cache_position"] = torch.arange(seq_len_c, device=device, dtype=torch.long)
+                    inputs_noisy["cache_position"] = torch.arange(seq_len_n, device=device, dtype=torch.long)
+
+                generated_ids: list[int] = []
+                t0 = time.perf_counter()
+
+                with torch.inference_mode():
+                    _set_rope_deltas(None)
+                    out_c = model(**inputs_clean, use_cache=True)
+                    rope_c = _get_rope_deltas()
                     past_c = out_c.past_key_values
-                    past_n = out_n.past_key_values
                     next_logits_c = out_c.logits[:, -1, :]
+
+                    _set_rope_deltas(None)
+                    out_n = model(**inputs_noisy, use_cache=True)
+                    rope_n = _get_rope_deltas()
+                    past_n = out_n.past_key_values
                     next_logits_n = out_n.logits[:, -1, :]
 
-            latency_s = time.perf_counter() - t0
-            raw_decoded = tokenizer.decode(generated_ids, skip_special_tokens=True)
-            pred_text, reasoning_text = split_thinking_output(raw_decoded)
+                    attn_c = inputs_clean.get("attention_mask")
+                    attn_n = inputs_noisy.get("attention_mask")
 
-            record = {
-                "id": sample_id,
-                "model": model_name,
-                "mode": mode_str,
-                "method": resolved_method,
-                "prediction": pred_text,
-                "num_tokens": len(generated_ids),
-                "latency_s": round(latency_s, 6),
-                "vcd_alpha": cfg.alpha,
-                "vcd_beta": cfg.beta,
-                "vcd_perturbation": cfg.perturbation,
-                "reasoning": reasoning_text,
-            }
-            out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            out_f.flush()
+                    for step in range(cfg.max_new_tokens):
+                        vcd_scores = compute_vcd_logits_torch(
+                            next_logits_c,
+                            next_logits_n,
+                            alpha=cfg.alpha,
+                            beta=cfg.beta,
+                        )
+                        if cfg.temperature <= 0.0:
+                            next_token = torch.argmax(vcd_scores, dim=-1, keepdim=True)
+                        else:
+                            probs = torch.softmax(vcd_scores / cfg.temperature, dim=-1)
+                            next_token = torch.multinomial(probs, num_samples=1)
 
-    return out_path
+                        tok_id = int(next_token.item())
+                        if tok_id in eos_ids:
+                            break
+                        generated_ids.append(tok_id)
+
+                        step_kwargs_c: dict[str, Any] = {
+                            "input_ids": next_token,
+                            "past_key_values": past_c,
+                            "use_cache": True,
+                        }
+                        step_kwargs_n: dict[str, Any] = {
+                            "input_ids": next_token,
+                            "past_key_values": past_n,
+                            "use_cache": True,
+                        }
+                        if supports_logits_to_keep:
+                            step_kwargs_c["logits_to_keep"] = 1
+                            step_kwargs_n["logits_to_keep"] = 1
+                        if supports_cache_position:
+                            step_kwargs_c["cache_position"] = torch.tensor(
+                                [seq_len_c + step], device=device, dtype=torch.long
+                            )
+                            step_kwargs_n["cache_position"] = torch.tensor(
+                                [seq_len_n + step], device=device, dtype=torch.long
+                            )
+                        if attn_c is not None:
+                            ones_c = torch.ones((attn_c.shape[0], 1), dtype=attn_c.dtype, device=device)
+                            attn_c = torch.cat([attn_c, ones_c], dim=-1)
+                            step_kwargs_c["attention_mask"] = attn_c
+                        if attn_n is not None:
+                            ones_n = torch.ones((attn_n.shape[0], 1), dtype=attn_n.dtype, device=device)
+                            attn_n = torch.cat([attn_n, ones_n], dim=-1)
+                            step_kwargs_n["attention_mask"] = attn_n
+
+                        pos_c = _build_decode_position_ids(attn_c, rope_c)
+                        if pos_c is not None:
+                            step_kwargs_c["position_ids"] = pos_c
+                        pos_n = _build_decode_position_ids(attn_n, rope_n)
+                        if pos_n is not None:
+                            step_kwargs_n["position_ids"] = pos_n
+
+                        _set_rope_deltas(rope_c)
+                        out_c = model(**step_kwargs_c)
+                        rope_c = _get_rope_deltas()
+                        past_c = out_c.past_key_values
+                        next_logits_c = out_c.logits[:, -1, :]
+
+                        _set_rope_deltas(rope_n)
+                        out_n = model(**step_kwargs_n)
+                        rope_n = _get_rope_deltas()
+                        past_n = out_n.past_key_values
+                        next_logits_n = out_n.logits[:, -1, :]
+
+                latency_s = time.perf_counter() - t0
+                raw_decoded = tokenizer.decode(generated_ids, skip_special_tokens=True)
+                pred_text, reasoning_text = split_thinking_output(
+                    raw_decoded,
+                    enable_thinking=enable_thinking,
+                    model_family=model_family,
+                )
+
+                record = {
+                    "id": sample_id,
+                    "model": model_name,
+                    "mode": mode_str,
+                    "method": resolved_method,
+                    "prediction": pred_text,
+                    "num_tokens": len(generated_ids),
+                    "latency_s": round(latency_s, 6),
+                    "vcd_alpha": cfg.alpha,
+                    "vcd_beta": cfg.beta,
+                    "vcd_perturbation": cfg.perturbation,
+                    "reasoning": reasoning_text,
+                }
+                out_f.write(json.dumps(record, ensure_ascii=False) + "\n")
+                out_f.flush()
+
+        return out_path
+    finally:
+        del model
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
 
 # ==========================================================================
@@ -542,7 +742,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--blur-radius", type=float, default=14.0, help="Bán kính làm mờ cho glyph_blur (mặc định: 14.0).")
     ap.add_argument("--temperature", type=float, default=0.0, help="Nhiệt độ lấy mẫu (0 = greedy, mặc định: 0.0).")
     ap.add_argument("--max-tokens", type=int, default=512, help="Số token sinh tối đa (mặc định: 512).")
-    ap.add_argument("--no-4bit", action="store_true", help="Tắt lượng tử hóa 4-bit bitsandbytes, nạp BF16/FP32.")
+    quant_group = ap.add_mutually_exclusive_group()
+    quant_group.add_argument(
+        "--4bit",
+        dest="force_4bit",
+        action="store_true",
+        default=None,
+        help="Bắt buộc bật lượng tử hóa 4-bit bitsandbytes.",
+    )
+    quant_group.add_argument(
+        "--no-4bit",
+        dest="force_4bit",
+        action="store_false",
+        help="Tắt lượng tử hóa 4-bit bitsandbytes, nạp BF16/FP16/FP32.",
+    )
     ap.add_argument("--method-name", default=None, help="Ghi đè nhãn trường `method` trong JSONL.")
 
     # Tiện ích xuất riêng ảnh nhiễu v' để minh họa trong báo cáo / slide mà không cần GPU
@@ -592,6 +805,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.metadata_jsonl or not args.output_jsonl:
         ap.error("Cần truyền --metadata-jsonl và --output-jsonl để chạy suy luận VCD.")
 
+    ensure_runtime_env()
     out_path = run_vcd_hf_dataset(
         args.metadata_jsonl,
         args.output_jsonl,
@@ -600,7 +814,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         prompt_variant=args.prompt_variant,
         enable_thinking=bool(args.thinking),
         vcd_config=cfg,
-        load_in_4bit=not args.no_4bit,
+        load_in_4bit=args.force_4bit,
         method_name=args.method_name,
     )
     print(f"[M3 VCD | alpha={cfg.alpha} beta={cfg.beta} mode={cfg.perturbation}] Hoàn tất -> {out_path}")
