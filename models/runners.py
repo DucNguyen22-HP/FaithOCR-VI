@@ -252,10 +252,20 @@ def parse_thinking_output(
 def build_sampling_params(
     enable_thinking: bool = False,
     max_tokens: int = 1024,
+    *,
+    model_family: Literal["qianfan_ocr", "qwen3_5", "generic"] = "generic",
     **overrides: Any,
 ) -> vllm.SamplingParams:
-    """Build SamplingParams using Qwen3.5 recommended defaults per mode."""
-    if enable_thinking:
+    """Build SamplingParams using the unified OCR decoding protocol.
+
+    - ``nothink`` (all models) and ``qianfan_ocr`` (both modes): greedy decoding
+      (``temperature=0.0``, ``presence_penalty=0.0``) for deterministic verbatim
+      OCR and fair parity with M3 (VCD).
+    - ``think`` for ``qwen3_5`` / ``generic``: official reasoning recipe
+      (``temperature=0.6``, ``top_p=0.95``, ``top_k=20``, ``presence_penalty=0.0``)
+      to avoid greedy reasoning loops.
+    """
+    if enable_thinking and model_family != "qianfan_ocr":
         defaults: dict[str, Any] = {
             "temperature": 0.6,
             "top_p": 0.95,
@@ -267,11 +277,11 @@ def build_sampling_params(
         }
     else:
         defaults = {
-            "temperature": 0.7,
-            "top_p": 0.8,
-            "top_k": 20,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "top_k": -1,
             "min_p": 0.0,
-            "presence_penalty": 1.5,
+            "presence_penalty": 0.0,
             "repetition_penalty": 1.0,
             "max_tokens": max_tokens,
         }
@@ -475,9 +485,11 @@ def run_batch_inference(
     if images_list is not None and len(images_list) != len(prompts):
         raise ValueError("images_list must match prompts length.")
 
+    resolved_family = model_family or _infer_runner_model_family(runner)
     sp = sampling_params or build_sampling_params(
         enable_thinking=enable_thinking,
         max_tokens=max_tokens,
+        model_family=resolved_family,
         **sampling_kwargs,
     )
 
@@ -499,7 +511,6 @@ def run_batch_inference(
     )
     elapsed_s = max(time.perf_counter() - t0, 1e-9)
 
-    resolved_family = model_family or _infer_runner_model_family(runner)
     results: list[InferenceResult] = []
     for output in outputs:
         prompt_tokens = len(output.prompt_token_ids or [])

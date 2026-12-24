@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from models.runners import _infer_runner_model_family, parse_thinking_output
+from models.runners import (
+    _infer_runner_model_family,
+    build_sampling_params,
+    parse_thinking_output,
+)
 
 
 def test_qianfan_plain_text_in_think_mode() -> None:
@@ -109,3 +113,35 @@ def test_infer_runner_model_family() -> None:
     assert _infer_runner_model_family(DummyFallbackRunner()) == "qwen3_5"
 
     assert _infer_runner_model_family(object()) == "generic"
+
+
+def test_build_sampling_params_nothink_greedy_all_models() -> None:
+    for family in ("qianfan_ocr", "qwen3_5", "generic"):
+        sp = build_sampling_params(enable_thinking=False, max_tokens=512, model_family=family)
+        assert sp.temperature == 0.0
+        assert sp.top_p == 1.0
+        assert sp.presence_penalty == 0.0
+        assert sp.max_tokens == 512
+
+
+def test_build_sampling_params_think_per_family() -> None:
+    sp_qf = build_sampling_params(enable_thinking=True, max_tokens=1024, model_family="qianfan_ocr")
+    assert sp_qf.temperature == 0.0
+    assert sp_qf.presence_penalty == 0.0
+
+    for family in ("qwen3_5", "generic"):
+        sp = build_sampling_params(enable_thinking=True, max_tokens=1024, model_family=family)
+        assert sp.temperature == 0.6
+        assert sp.top_p == 0.95
+        assert sp.presence_penalty == 0.0
+
+
+def test_build_sampling_params_respects_overrides() -> None:
+    sp = build_sampling_params(
+        enable_thinking=False,
+        max_tokens=256,
+        model_family="qianfan_ocr",
+        temperature=0.3,
+    )
+    assert sp.temperature == 0.3
+    assert sp.max_tokens == 256
