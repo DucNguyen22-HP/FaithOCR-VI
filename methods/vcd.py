@@ -331,8 +331,14 @@ def split_thinking_output(
     if not enable_thinking:
         return clean_prediction(norm), None
 
-    if model_family == "qianfan_ocr" and not _LAYOUT_TAG_RE.search(norm):
-        return clean_prediction(norm), None
+    if model_family == "qwen3_5":
+        cleaned = clean_prediction(norm)
+        return "", (cleaned or None)
+
+    if model_family == "qianfan_ocr" and _LAYOUT_TAG_RE.search(norm):
+        cleaned = clean_prediction(norm)
+        pred, _ = recover_think_prediction("", cleaned)
+        return pred, (cleaned or None)
 
     return clean_prediction(norm), None
 
