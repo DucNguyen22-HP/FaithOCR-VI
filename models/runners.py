@@ -345,13 +345,16 @@ def build_chat_messages(
 
 
 def get_runner(
-    model_name: str = DEFAULT_MODEL,
+    model_name: str | None = None,
     config: RunnerConfig | None = None,
     **kwargs: Any,
 ) -> vllm.LLM:
     """Initialize and return a configured vllm.LLM runner."""
     base_data = config.model_dump() if config is not None else {}
-    base_data["model"] = model_name
+    if model_name is not None:
+        base_data["model"] = model_name
+    elif not base_data.get("model"):
+        base_data["model"] = DEFAULT_MODEL
 
     extra_engine_kwargs = dict(base_data.pop("extra_engine_kwargs", {}))
     config_fields = set(RunnerConfig.model_fields.keys())
@@ -988,7 +991,6 @@ def run_m1_suite(
                 system_prompt=spec.system_prompt,
                 enable_thinking=False,
                 max_tokens=min(max_tokens, 512),
-                temperature=0.0,
             )
             records.append(
                 make_jsonl_record(
@@ -1009,7 +1011,6 @@ def run_m1_suite(
                 system_prompt=spec.system_prompt,
                 enable_thinking=True,
                 max_tokens=max_tokens,
-                temperature=0.0,
             )
             records.append(
                 make_jsonl_record(
