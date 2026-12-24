@@ -126,6 +126,60 @@ class TestRunAllPipeline(unittest.TestCase):
         self.assertEqual(len(metrics_cmds), 3)
         for cmd in metrics_cmds:
             self.assertIn("--strict-ids", cmd)
+        labels = [label for label, _cmd in recorded]
+        self.assertIn("eval:taxonomy:smoke20", labels)
+
+    def test_step_infer_and_m3_resume_partial_outputs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_dir = Path(tmp)
+            partial_inf = run_all.raw_output_path(
+                raw_dir, "qwen35", "baseline", "nothink", "full1000"
+            )
+            partial_inf.write_text('{"id": "1"}\n', encoding="utf-8")
+
+            partial_m3 = run_all.m3_output_path(
+                raw_dir, "qwen35", "baseline", "diffusion_noise", "nothink", "real40"
+            )
+            partial_m3.write_text('{"id": "1"}\n{"id": "2"}\n', encoding="utf-8")
+
+            recorded: list[tuple[str, list[str]]] = []
+
+            def fake_run(cmd, *, dry_run, label):
+                recorded.append((label, [str(x) for x in cmd]))
+
+            with patch.object(run_all, "_run_step_cmd", side_effect=fake_run):
+                run_all.step_infer(
+                    "python",
+                    [run_all.MODEL_BY_SLUG["qwen35"]],
+                    ["baseline"],
+                    raw_dir / "meta.jsonl",
+                    raw_dir,
+                    tag="full1000",
+                    max_tokens_direct=512,
+                    max_tokens_think=1024,
+                    expected_rows=10,
+                    skip_existing=True,
+                    dry_run=False,
+                )
+                run_all.step_m3(
+                    "python",
+                    [run_all.MODEL_BY_SLUG["qwen35"]],
+                    raw_dir / "meta.jsonl",
+                    raw_dir,
+                    tag="real40",
+                    perturbations=("diffusion_noise",),
+                    alpha=1.0,
+                    beta=0.1,
+                    max_tokens=512,
+                    expected_rows=10,
+                    skip_existing=True,
+                    dry_run=False,
+                )
+
+            by_label = dict(recorded)
+            self.assertIn("--resume", by_label["infer:qwen35:baseline:nothink"])
+            self.assertNotIn("--resume", by_label["infer:qwen35:baseline:think"])
+            self.assertIn("--resume", by_label["m3:qwen35:diffusion_noise"])
 
 
 if __name__ == "__main__":
