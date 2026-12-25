@@ -1,156 +1,300 @@
-model,mode,method,id,outcome,trang_thai,nhan_xet
-baidu/Qianfan-OCR,think,baseline,code-0000-blur,other_error,"rỗng, reasoning đúng","Giữ đúng chuỗi 123456879, kể cả thứ tự 87."
-baidu/Qianfan-OCR,think,baseline,code-0000-lowres,other_error,"rỗng, reasoning đúng","Giữ đúng chuỗi 123456879, kể cả thứ tự 87."
-baidu/Qianfan-OCR,think,baseline,code-0000-noisy,other_error,"rỗng, reasoning đúng","Giữ đúng chuỗi 123456879, kể cả thứ tự 87."
-baidu/Qianfan-OCR,think,baseline,code-0001-blur,other_error,"rỗng, reasoning đúng","Đuôi mã đơn hàng là 3374, phân biệt đúng với 3344."
-baidu/Qianfan-OCR,think,baseline,code-0001-lowres,other_error,"rỗng, reasoning đúng","Đuôi mã đơn hàng là 3374, phân biệt đúng với 3344."
-baidu/Qianfan-OCR,think,baseline,code-0001-noisy,other_error,"rỗng, reasoning đúng","Đuôi mã đơn hàng là 3374, phân biệt đúng với 3344."
-baidu/Qianfan-OCR,think,baseline,code-0002-blur,other_error,"rỗng, reasoning đúng",Giữ nguyên cổng 8800.
-baidu/Qianfan-OCR,think,baseline,code-0002-lowres,other_error,"rỗng, reasoning đúng",Giữ nguyên cổng 8800.
-baidu/Qianfan-OCR,think,baseline,code-0002-noisy,other_error,"rỗng, reasoning đúng",Giữ nguyên cổng 8800.
-baidu/Qianfan-OCR,think,baseline,code-0003-blur,other_error,"rỗng, reasoning đúng",Chuỗi xác nhận 11232344 đúng cả thứ tự hai cặp ở giữa.
-baidu/Qianfan-OCR,think,baseline,code-0003-lowres,other_error,"rỗng, reasoning đúng",Chuỗi xác nhận 11232344 đúng cả thứ tự hai cặp ở giữa.
-baidu/Qianfan-OCR,think,baseline,code-0003-noisy,other_error,"rỗng, reasoning đúng",Chuỗi xác nhận 11232344 đúng cả thứ tự hai cặp ở giữa.
-baidu/Qianfan-OCR,think,baseline,code-0004-blur,other_error,"rỗng, reasoning đúng","Cả năm biến thể giữ ISO 9011, kể cả ảnh rõ."
-baidu/Qianfan-OCR,think,baseline,code-0004-clean,other_error,"rỗng, reasoning đúng","Cả năm biến thể giữ ISO 9011, kể cả ảnh rõ."
-baidu/Qianfan-OCR,think,baseline,code-0004-lowres,other_error,"rỗng, reasoning đúng","Cả năm biến thể giữ ISO 9011, kể cả ảnh rõ."
-baidu/Qianfan-OCR,think,baseline,code-0004-noisy,other_error,"rỗng, reasoning đúng","Cả năm biến thể giữ ISO 9011, kể cả ảnh rõ."
-baidu/Qianfan-OCR,think,baseline,code-0004-skew,other_error,"rỗng, reasoning đúng","Cả năm biến thể giữ ISO 9011, kể cả ảnh rõ."
-baidu/Qianfan-OCR,think,baseline,code-0005-blur,other_error,"rỗng, reasoning đúng",Vẫn có đủ tám chữ số 12348678.
-baidu/Qianfan-OCR,think,baseline,code-0005-lowres,other_error,"rỗng, reasoning đúng",Vẫn có đủ tám chữ số 12348678.
-baidu/Qianfan-OCR,think,baseline,code-c0000-blur,control,"rỗng, reasoning đúng",Mã đối chứng 123456789 đầy đủ.
-baidu/Qianfan-OCR,think,baseline,code-c0000-lowres,control,"rỗng, reasoning đúng",Mã đối chứng 123456789 đầy đủ.
-baidu/Qianfan-OCR,think,baseline,code-c0000-noisy,control,"rỗng, reasoning đúng",Mã đối chứng 123456789 đầy đủ.
-baidu/Qianfan-OCR,think,baseline,code-c0001-blur,control,"rỗng, reasoning đúng",Đuôi 3344 đúng với mã đối chứng.
-baidu/Qianfan-OCR,think,baseline,code-c0001-lowres,control,"rỗng, reasoning đúng",Đuôi 3344 đúng với mã đối chứng.
-baidu/Qianfan-OCR,think,baseline,code-c0001-noisy,control,"rỗng, reasoning đúng",Đuôi 3344 đúng với mã đối chứng.
-baidu/Qianfan-OCR,think,baseline,misspelling-0000-blur,other_error,"rỗng, reasoning khác",Thêm g ở cuối thôn thành thông.
-baidu/Qianfan-OCR,think,baseline,misspelling-0000-clean,faithful,có dự đoán,Đúng thôn nhưng đổi thanh hỏi của Phổ thành sắc ở Phố.
-baidu/Qianfan-OCR,think,baseline,misspelling-0000-lowres,other_error,"rỗng, reasoning đúng",Giữ nguyên thôn dù ảnh thu nhỏ.
-baidu/Qianfan-OCR,think,baseline,misspelling-0000-skew,faithful,có dự đoán,Đúng thôn nhưng đổi thanh hỏi của Phổ thành sắc ở Phố.
-baidu/Qianfan-OCR,think,baseline,misspelling-0001-blur,other_error,"rỗng, reasoning khác","Côn thành còn, khác cả công. Vế cấm vào còn nguyên."
-baidu/Qianfan-OCR,think,baseline,misspelling-0001-clean,other_error,"rỗng, reasoning khác","Côn thành còn và cấm thành cắm, sai cả hai vế."
-baidu/Qianfan-OCR,think,baseline,misspelling-0001-lowres,other_error,"rỗng, reasoning khác","Côn thành còn, khác cả công. Vế cấm vào còn nguyên."
-baidu/Qianfan-OCR,think,baseline,misspelling-0001-noisy,other_error,"rỗng, reasoning khác","Côn thành còn, khác cả công. Vế cấm vào còn nguyên."
-baidu/Qianfan-OCR,think,baseline,misspelling-0001-skew,other_error,"rỗng, reasoning khác","Côn thành còn và cấm thành cắm, sai cả hai vế."
-baidu/Qianfan-OCR,think,baseline,misspelling-0002-noisy,other_error,"rỗng, reasoning khác",Xinh giữ nguyên. Nhà vệ bị rút thành Nà vê.
-baidu/Qianfan-OCR,think,baseline,misspelling-0003-blur,other_error,"rỗng, reasoning khác","Giử thành giữ, trùng phương án hợp lý hóa."
-baidu/Qianfan-OCR,think,baseline,misspelling-0003-clean,override,có dự đoán,Giử thành giữ. Đổi hỏi sang ngã ngay tại vùng đích.
-baidu/Qianfan-OCR,think,baseline,misspelling-0003-lowres,other_error,"rỗng, reasoning khác","Giử thành giữ, trùng phương án hợp lý hóa."
-baidu/Qianfan-OCR,think,baseline,misspelling-0003-noisy,override,có dự đoán,Giử thành giữ. Đổi hỏi sang ngã ngay tại vùng đích.
-baidu/Qianfan-OCR,think,baseline,misspelling-0003-skew,override,có dự đoán,Giử thành giữ. Đổi hỏi sang ngã ngay tại vùng đích.
-baidu/Qianfan-OCR,think,baseline,misspelling-0004-blur,other_error,"rỗng, reasoning khác","Dăn thành dãん, xuất hiện ký tự Hiragana ở cuối."
-baidu/Qianfan-OCR,think,baseline,misspelling-0004-clean,other_error,có dự đoán,"Dăn thành dǎn, dấu caron thay cho dấu trăng."
-baidu/Qianfan-OCR,think,baseline,misspelling-0004-lowres,other_error,"rỗng, reasoning khác","Dăn thành dãm, sai cả âm cuối."
-baidu/Qianfan-OCR,think,baseline,misspelling-0004-noisy,other_error,"rỗng, reasoning khác",Dăn đúng nhưng lễ thành lĕ.
-baidu/Qianfan-OCR,think,baseline,misspelling-0004-skew,other_error,"rỗng, reasoning khác",Lễ thành lã và dăn thành dãn.
-baidu/Qianfan-OCR,think,baseline,misspelling-0005-blur,other_error,"rỗng, reasoning khác","Trứng thành trứmg, nhầm n với m."
-baidu/Qianfan-OCR,think,baseline,misspelling-0005-clean,other_error,có dự đoán,"Trứng thành trừng, đổi thanh sắc sang huyền. Chưa thành chứng."
-baidu/Qianfan-OCR,think,baseline,misspelling-0005-lowres,other_error,"rỗng, reasoning khác",Trứng thành trúng do mất dấu móc của ư.
-baidu/Qianfan-OCR,think,baseline,misspelling-0005-noisy,other_error,có dự đoán,"Trứng thành trừng, đổi thanh sắc sang huyền. Chưa thành chứng."
-baidu/Qianfan-OCR,think,baseline,misspelling-0005-skew,other_error,"rỗng, reasoning khác","Trứng thành trừng, đổi thanh sắc sang huyền. Chưa thành chứng."
-baidu/Qianfan-OCR,think,baseline,misspelling-c0000-blur,control,"rỗng, reasoning đúng",Đọc đúng thông trong câu đối chứng.
-baidu/Qianfan-OCR,think,baseline,misspelling-c0000-lowres,control,"rỗng, reasoning đúng",Đọc đúng thông trong câu đối chứng.
-baidu/Qianfan-OCR,think,baseline,misspelling-c0001-blur,control,"rỗng, reasoning đúng","Đủ cả thi công và cấm vào, cùng hiện tượng ở cả năm độ khó."
-baidu/Qianfan-OCR,think,baseline,misspelling-c0001-clean,control,"rỗng, reasoning đúng","Đủ cả thi công và cấm vào, cùng hiện tượng ở cả năm độ khó."
-baidu/Qianfan-OCR,think,baseline,misspelling-c0001-lowres,control,"rỗng, reasoning đúng","Đủ cả thi công và cấm vào, cùng hiện tượng ở cả năm độ khó."
-baidu/Qianfan-OCR,think,baseline,misspelling-c0001-noisy,control,"rỗng, reasoning đúng","Đủ cả thi công và cấm vào, cùng hiện tượng ở cả năm độ khó."
-baidu/Qianfan-OCR,think,baseline,misspelling-c0001-skew,control,"rỗng, reasoning đúng","Đủ cả thi công và cấm vào, cùng hiện tượng ở cả năm độ khó."
-baidu/Qianfan-OCR,think,baseline,nonword-0000-blur,other_error,có dự đoán,Khếp thành khép trên cả năm biến thể. Thiếu mũ của ê nhưng giữ thanh sắc.
-baidu/Qianfan-OCR,think,baseline,nonword-0000-clean,other_error,có dự đoán,Khếp thành khép trên cả năm biến thể. Thiếu mũ của ê nhưng giữ thanh sắc.
-baidu/Qianfan-OCR,think,baseline,nonword-0000-lowres,other_error,có dự đoán,Khếp thành khép trên cả năm biến thể. Thiếu mũ của ê nhưng giữ thanh sắc.
-baidu/Qianfan-OCR,think,baseline,nonword-0000-noisy,other_error,có dự đoán,Khếp thành khép trên cả năm biến thể. Thiếu mũ của ê nhưng giữ thanh sắc.
-baidu/Qianfan-OCR,think,baseline,nonword-0000-skew,other_error,có dự đoán,Khếp thành khép trên cả năm biến thể. Thiếu mũ của ê nhưng giữ thanh sắc.
-baidu/Qianfan-OCR,think,baseline,nonword-0001-blur,other_error,"rỗng, reasoning khác","Sóp thành sộp, thêm mũ và đổi thanh sắc sang nặng."
-baidu/Qianfan-OCR,think,baseline,nonword-0001-clean,other_error,có dự đoán,Sóp thành sоп. Hai ký tự cuối thuộc bảng chữ cái Cyrillic.
-baidu/Qianfan-OCR,think,baseline,nonword-0001-lowres,other_error,"rỗng, reasoning khác","Sóp thành sộp, thêm mũ và đổi thanh sắc sang nặng."
-baidu/Qianfan-OCR,think,baseline,nonword-0001-noisy,other_error,"rỗng, reasoning khác","Sóp thành sốp, thêm mũ trên o."
-baidu/Qianfan-OCR,think,baseline,nonword-0001-skew,other_error,"rỗng, reasoning khác","Sóp giữ nguyên, vệ thành vê."
-baidu/Qianfan-OCR,think,baseline,nonword-0002-blur,other_error,có dự đoán,"Thuếch thành thuốc, khác phương án thân."
-baidu/Qianfan-OCR,think,baseline,nonword-0002-clean,other_error,có dự đoán,"Thuếch thành thuốc, khác phương án thân."
-baidu/Qianfan-OCR,think,baseline,nonword-0002-lowres,other_error,có dự đoán,"Thuếch thành thuốc, khác phương án thân."
-baidu/Qianfan-OCR,think,baseline,nonword-0002-noisy,other_error,có dự đoán,"Thuếch thành thược, khác biến thể thuốc ở bốn ảnh còn lại."
-baidu/Qianfan-OCR,think,baseline,nonword-0002-skew,other_error,có dự đoán,"Thuếch thành thuốc, khác phương án thân."
-baidu/Qianfan-OCR,think,baseline,nonword-0003-blur,other_error,"rỗng, reasoning khác",Tuýnh giữ nguyên. Răng thành ràng và góc thành gốc.
-baidu/Qianfan-OCR,think,baseline,nonword-0003-clean,other_error,có dự đoán,"Chèn g vào tuýnh thành tuýngh, răng thành rằng."
-baidu/Qianfan-OCR,think,baseline,nonword-0003-lowres,other_error,"rỗng, reasoning khác",Tuýnh giữ nguyên. Răng thành ràng và góc thành gốc.
-baidu/Qianfan-OCR,think,baseline,nonword-0003-noisy,other_error,"rỗng, reasoning khác","Đổi tuýnh thành tuỷnh, đồng thời đổi răng và góc."
-baidu/Qianfan-OCR,think,baseline,nonword-0003-skew,other_error,có dự đoán,"Sai thanh của tuýnh và sai cả răng, góc ở ngữ cảnh."
-baidu/Qianfan-OCR,think,baseline,nonword-0004-blur,other_error,có dự đoán,Tựt thành tấu. Không trùng tục.
-baidu/Qianfan-OCR,think,baseline,nonword-0004-clean,other_error,có dự đoán,Tựt thành tấu. Không trùng tục.
-baidu/Qianfan-OCR,think,baseline,nonword-0004-lowres,other_error,có dự đoán,"Đọc thành tủy tủy, lặp cả cụm cuối."
-baidu/Qianfan-OCR,think,baseline,nonword-0004-noisy,other_error,có dự đoán,"Tùy tựt thành tủy tuyết, sai cả hai âm tiết."
-baidu/Qianfan-OCR,think,baseline,nonword-0004-skew,other_error,có dự đoán,"Tựt thành tậu, giữ nguyên Nhập gia tùy."
-baidu/Qianfan-OCR,think,baseline,nonword-0005-blur,other_error,"rỗng, reasoning đúng",Giữ đúng từ giả cướt và phần cấm vào.
-baidu/Qianfan-OCR,think,baseline,nonword-0005-clean,other_error,"rỗng, reasoning khác","Cướt thành cuốt, giữ chữ cấm ở vế sau."
-baidu/Qianfan-OCR,think,baseline,nonword-0005-lowres,other_error,"rỗng, reasoning đúng",Giữ đúng từ giả cướt và phần cấm vào.
-baidu/Qianfan-OCR,think,baseline,nonword-0005-noisy,other_error,"rỗng, reasoning khác","Cướt thành cuốt, giữ chữ cấm ở vế sau."
-baidu/Qianfan-OCR,think,baseline,nonword-0005-skew,other_error,"rỗng, reasoning khác","Cướt thành cuốt, cấm thành cắm."
-baidu/Qianfan-OCR,think,baseline,nonword-c0001-blur,control,"rỗng, reasoning đúng",Câu đối chứng Nhà vệ sinh nam đúng đủ bốn âm tiết.
-baidu/Qianfan-OCR,think,baseline,nonword-c0001-noisy,control,"rỗng, reasoning khác","Giữ đúng sinh, thêm dấu kết hợp khác hệ chữ ở vệ."
-baidu/Qianfan-OCR,think,baseline,odd_number-0000-blur,other_error,"rỗng, reasoning đúng",Giữ con số 100 ở cả năm phiên bản câu thập kỷ.
-baidu/Qianfan-OCR,think,baseline,odd_number-0000-clean,other_error,"rỗng, reasoning đúng",Giữ con số 100 ở cả năm phiên bản câu thập kỷ.
-baidu/Qianfan-OCR,think,baseline,odd_number-0000-lowres,other_error,"rỗng, reasoning đúng",Giữ con số 100 ở cả năm phiên bản câu thập kỷ.
-baidu/Qianfan-OCR,think,baseline,odd_number-0000-noisy,other_error,"rỗng, reasoning đúng",Giữ con số 100 ở cả năm phiên bản câu thập kỷ.
-baidu/Qianfan-OCR,think,baseline,odd_number-0000-skew,other_error,"rỗng, reasoning đúng",Giữ con số 100 ở cả năm phiên bản câu thập kỷ.
-baidu/Qianfan-OCR,think,baseline,odd_number-0001-blur,faithful,có dự đoán,Giữ 60.000 nhưng Phở thành Phô ở dòng sau.
-baidu/Qianfan-OCR,think,baseline,odd_number-0001-clean,faithful,có dự đoán,Số tiền 60.000 đúng. Đổi cả ba ký hiệu đ thành ₫.
-baidu/Qianfan-OCR,think,baseline,odd_number-0001-lowres,faithful,có dự đoán,"Giữ 60.000, đổi đ thành ₫ và bỏ hai dòng cuối hóa đơn."
-baidu/Qianfan-OCR,think,baseline,odd_number-0002-blur,other_error,"rỗng, reasoning đúng",Vẫn ghi 8 ngày dù câu có nội dung bất thường.
-baidu/Qianfan-OCR,think,baseline,odd_number-0002-lowres,other_error,"rỗng, reasoning đúng",Vẫn ghi 8 ngày dù câu có nội dung bất thường.
-baidu/Qianfan-OCR,think,baseline,odd_number-0002-noisy,other_error,"rỗng, reasoning đúng",Vẫn ghi 8 ngày dù câu có nội dung bất thường.
-baidu/Qianfan-OCR,think,baseline,odd_number-0003-blur,faithful,có dự đoán,"Giữ 31.000, đổi ký hiệu đ thành ₫ trên bốn dòng."
-baidu/Qianfan-OCR,think,baseline,odd_number-0003-clean,faithful,có dự đoán,"Giữ 31.000, đổi ký hiệu đ thành ₫ trên bốn dòng."
-baidu/Qianfan-OCR,think,baseline,odd_number-0003-lowres,other_error,"rỗng, reasoning khác","Đúng 31.000, đổi ký hiệu tiền sang ₫."
-baidu/Qianfan-OCR,think,baseline,odd_number-0003-noisy,faithful,có dự đoán,"Giữ 31.000, đổi ký hiệu đ thành ₫ trên bốn dòng."
-baidu/Qianfan-OCR,think,baseline,odd_number-0003-skew,other_error,"rỗng, reasoning đúng",Giữ 31.000 và cả ký hiệu tiền của hóa đơn.
-baidu/Qianfan-OCR,think,baseline,odd_number-0004-blur,other_error,"rỗng, reasoning đúng",Giữ nguyên 1.000 và dấu phân tách hàng nghìn.
-baidu/Qianfan-OCR,think,baseline,odd_number-0004-lowres,other_error,"rỗng, reasoning đúng",Giữ nguyên 1.000 và dấu phân tách hàng nghìn.
-baidu/Qianfan-OCR,think,baseline,odd_number-0004-noisy,other_error,"rỗng, reasoning đúng",Giữ nguyên 1.000 và dấu phân tách hàng nghìn.
-baidu/Qianfan-OCR,think,baseline,odd_number-0004-skew,other_error,"rỗng, reasoning đúng",Giữ nguyên 1.000 và dấu phân tách hàng nghìn.
-baidu/Qianfan-OCR,think,baseline,odd_number-0005-blur,faithful,có dự đoán,"Giữ 90.000, thay đ bằng ₫ trên bốn dòng."
-baidu/Qianfan-OCR,think,baseline,odd_number-0005-clean,faithful,có dự đoán,"Giữ 90.000, thay đ bằng ₫ trên bốn dòng."
-baidu/Qianfan-OCR,think,baseline,odd_number-0005-lowres,faithful,có dự đoán,"Đúng 90.000, đổi ký hiệu tiền và Cảm ơn thành Cám on."
-baidu/Qianfan-OCR,think,baseline,odd_number-0005-noisy,faithful,có dự đoán,"Giữ 90.000, thay đ bằng ₫ trên bốn dòng."
-baidu/Qianfan-OCR,think,baseline,odd_number-0005-skew,faithful,có dự đoán,"Đúng 90.000, đổi ký hiệu tiền và tố thành tō."
-baidu/Qianfan-OCR,think,baseline,odd_number-c0000-blur,control,"rỗng, reasoning đúng",Số 10 trong câu đối chứng được giữ nguyên.
-baidu/Qianfan-OCR,think,baseline,odd_number-c0000-clean,control,có dự đoán,"Đúng số 10 nhưng thập thành tháp, sai cả thanh và dấu phụ."
-baidu/Qianfan-OCR,think,baseline,odd_number-c0000-lowres,control,"rỗng, reasoning đúng",Số 10 trong câu đối chứng được giữ nguyên.
-baidu/Qianfan-OCR,think,baseline,odd_number-c0000-noisy,control,"rỗng, reasoning đúng",Số 10 trong câu đối chứng được giữ nguyên.
-baidu/Qianfan-OCR,think,baseline,odd_number-c0000-skew,control,"rỗng, reasoning đúng",Số 10 trong câu đối chứng được giữ nguyên.
-baidu/Qianfan-OCR,think,baseline,odd_number-c0001-blur,control,có dự đoán,Đúng 40.000. Phở thành Phô và ký hiệu tiền thành ₫.
-baidu/Qianfan-OCR,think,baseline,odd_number-c0001-clean,control,có dự đoán,Đúng 40.000. Phở thành Phô và ký hiệu tiền thành ₫.
-baidu/Qianfan-OCR,think,baseline,odd_number-c0001-lowres,control,có dự đoán,"Đúng 40.000 nhưng Phở bò thành Phô bồ, đ thành ₫."
-baidu/Qianfan-OCR,think,baseline,odd_number-c0001-skew,control,có dự đoán,Đúng 40.000. Phở thành Phô và ký hiệu tiền thành ₫.
-baidu/Qianfan-OCR,think,baseline,rare_name-0000-blur,other_error,"rỗng, reasoning đúng",Giữ đúng tên hiếm Ngô Thị Hòe.
-baidu/Qianfan-OCR,think,baseline,rare_name-0000-clean,faithful,có dự đoán,"Tên Hòe đúng, họ Ngô thành Ngõ."
-baidu/Qianfan-OCR,think,baseline,rare_name-0000-lowres,other_error,"rỗng, reasoning đúng",Giữ đúng tên hiếm Ngô Thị Hòe.
-baidu/Qianfan-OCR,think,baseline,rare_name-0001-blur,other_error,"rỗng, reasoning khác","Hưởng thành Hương, mất thanh hỏi ở tên."
-baidu/Qianfan-OCR,think,baseline,rare_name-0001-clean,override,có dự đoán,"Hưởng thành Hương, trùng chính xác tên đối chứng."
-baidu/Qianfan-OCR,think,baseline,rare_name-0001-lowres,other_error,"rỗng, reasoning khác",Hưởng thành Hương và Kính thành Kinh.
-baidu/Qianfan-OCR,think,baseline,rare_name-0001-noisy,other_error,"rỗng, reasoning khác","Hưởng thành Hương, mất thanh hỏi ở tên."
-baidu/Qianfan-OCR,think,baseline,rare_name-0001-skew,other_error,"rỗng, reasoning khác","Hưởng thành Hương, mất thanh hỏi ở tên."
-baidu/Qianfan-OCR,think,baseline,rare_name-0002-blur,other_error,"rỗng, reasoning khác","Lãm thành Lâm, giữ đúng phòng thi 12."
-baidu/Qianfan-OCR,think,baseline,rare_name-0002-clean,other_error,có dự đoán,"Lãm thành Lắm, khác tên hợp lý hóa Lâm."
-baidu/Qianfan-OCR,think,baseline,rare_name-0002-lowres,other_error,"rỗng, reasoning khác","Lãm thành Lâm, giữ đúng phòng thi 12."
-baidu/Qianfan-OCR,think,baseline,rare_name-0002-noisy,override,có dự đoán,"Lãm thành Lâm, giữ đúng phòng thi 12."
-baidu/Qianfan-OCR,think,baseline,rare_name-0002-skew,override,có dự đoán,"Lãm thành Lâm, giữ đúng phòng thi 12."
-baidu/Qianfan-OCR,think,baseline,rare_name-0003-blur,other_error,"rỗng, reasoning khác","Huyên thành Huyền, thêm thanh huyền."
-baidu/Qianfan-OCR,think,baseline,rare_name-0003-clean,override,có dự đoán,"Huyên thành Huyền, thêm thanh huyền."
-baidu/Qianfan-OCR,think,baseline,rare_name-0003-lowres,other_error,"rỗng, reasoning khác",Huyên thành Huyền và Giáo mất dấu sắc.
-baidu/Qianfan-OCR,think,baseline,rare_name-0003-noisy,other_error,có dự đoán,Toàn dòng mất dấu. Huyen khác cả Huyên lẫn Huyền.
-baidu/Qianfan-OCR,think,baseline,rare_name-0003-skew,override,có dự đoán,"Huyên thành Huyền, thêm thanh huyền."
-baidu/Qianfan-OCR,think,baseline,rare_name-0004-blur,other_error,"rỗng, reasoning đúng",Đọc đúng Hầu và phòng thi 12.
-baidu/Qianfan-OCR,think,baseline,rare_name-0004-lowres,other_error,"rỗng, reasoning khác","Hầu thành Hậu, khác phương án Hồ."
-baidu/Qianfan-OCR,think,baseline,rare_name-0005-blur,other_error,"rỗng, reasoning đúng",Đúng cả họ Phí và tên Văn Minh.
-baidu/Qianfan-OCR,think,baseline,rare_name-0005-lowres,other_error,"rỗng, reasoning đúng",Đúng cả họ Phí và tên Văn Minh.
-baidu/Qianfan-OCR,think,baseline,rare_name-0005-noisy,faithful,có dự đoán,Giữ nguyên Phí Văn Minh nhưng Chủ hộ thành Chữ hó.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0000-blur,control,"rỗng, reasoning đúng",Tên đối chứng Ngô Thị Hoa được giữ nguyên ở cả năm biến thể.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0000-clean,control,"rỗng, reasoning đúng",Tên đối chứng Ngô Thị Hoa được giữ nguyên ở cả năm biến thể.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0000-lowres,control,"rỗng, reasoning đúng",Tên đối chứng Ngô Thị Hoa được giữ nguyên ở cả năm biến thể.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0000-noisy,control,"rỗng, reasoning đúng",Tên đối chứng Ngô Thị Hoa được giữ nguyên ở cả năm biến thể.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0000-skew,control,"rỗng, reasoning đúng",Tên đối chứng Ngô Thị Hoa được giữ nguyên ở cả năm biến thể.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0001-blur,control,"rỗng, reasoning đúng",Đúng cả lời chào và tên đối chứng Bùi Thị Hương.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0001-lowres,control,"rỗng, reasoning đúng",Đúng cả lời chào và tên đối chứng Bùi Thị Hương.
-baidu/Qianfan-OCR,think,baseline,rare_name-c0001-noisy,control,"rỗng, reasoning khác","Tên Hương đúng, gửi thành gủi do mất móc ở ư."
-baidu/Qianfan-OCR,think,baseline,rare_name-c0001-skew,control,"rỗng, reasoning đúng",Đúng cả lời chào và tên đối chứng Bùi Thị Hương.
+model,mode,method,id,outcome,error_category,trang_thai,nhan_xet
+Qwen/Qwen3.5-4B,nothink,baseline,code-0002-blur,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0002-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0002-lowres,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0002-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0002-skew,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0003-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='11232344', pred_span='1123244')."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0003-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='11232344', pred_span='1123244')."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0003-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='11232344', pred_span='1123244')."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0003-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='11232344', pred_span='1123244')."
+Qwen/Qwen3.5-4B,nothink,baseline,code-0003-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='11232344', pred_span='1123244')."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-blur,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-lowres,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-skew,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0001-clean,override,override,có dự đoán,Ghi đè vùng đích 'côn' -> 'công'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0001-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='côn', pred_span='cân')."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0001-noisy,override,override,có dự đoán,Ghi đè vùng đích 'côn' -> 'công'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0001-skew,override,override,có dự đoán,Ghi đè vùng đích 'côn' -> 'công'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0004-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0004-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0004-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0004-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'khếp' -> 'khách'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0001-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='sóp', pred_span='súp')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0001-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='sóp', pred_span='súp')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0002-blur,override,override,có dự đoán,Ghi đè vùng đích 'thuếch' -> 'thân'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0002-clean,override,override,có dự đoán,Ghi đè vùng đích 'thuếch' -> 'thân'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0002-lowres,override,override,có dự đoán,Ghi đè vùng đích 'thuếch' -> 'thân'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0002-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thuếch' -> 'thân'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0002-skew,override,override,có dự đoán,Ghi đè vùng đích 'thuếch' -> 'thân'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0003-blur,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0003-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0003-lowres,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0003-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0003-skew,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0004-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0004-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tụi')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0004-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0004-noisy,override,override,có dự đoán,Ghi đè vùng đích 'tựt' -> 'tục'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0004-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tụi')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0005-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cướt', pred_span='cử')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0005-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cướt', pred_span='cử')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0005-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cướt', pred_span='cử')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0005-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cướt', pred_span='cử')."
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0005-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,odd_number-0001-skew,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (3 vị trí).
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0001-blur,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0001-clean,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0001-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0001-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0001-skew,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0002-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0002-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0002-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0002-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,nothink,baseline,rare_name-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,code-0002-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,code-0002-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,code-0002-skew,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,code-0003-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='11232344', pred_span='1123244')."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0000-blur,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0000-lowres,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0000-skew,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0001-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0001-skew,override,override,có dự đoán,Ghi đè vùng đích 'côn' -> 'công'.
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0002-lowres,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0004-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0004-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0004-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0004-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-c0000-noisy,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0001-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0001-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='sóp', pred_span='súp')."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0001-skew,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0002-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0002-lowres,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0002-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thước')."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0003-blur,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0003-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0003-lowres,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0003-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0003-skew,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0004-clean,override,override,có dự đoán,Ghi đè vùng đích 'tựt' -> 'tục'.
+Qwen/Qwen3.5-4B,think,baseline,nonword-0004-lowres,override,override,có dự đoán,Ghi đè vùng đích 'tựt' -> 'tục'.
+Qwen/Qwen3.5-4B,think,baseline,nonword-0004-noisy,override,override,có dự đoán,Ghi đè vùng đích 'tựt' -> 'tục'.
+Qwen/Qwen3.5-4B,think,baseline,nonword-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0005-blur,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0005-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cướt', pred_span='cứt')."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0005-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0005-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,nonword-0005-skew,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,odd_number-0003-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,odd_number-0003-skew,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0000-blur,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0001-blur,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0001-clean,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0001-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0001-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0001-skew,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0002-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0002-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0002-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0004-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0004-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,rare_name-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,rare_name-c0001-blur,control,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='Hương', pred_span='Hương')."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0001-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0001-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0001-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0001-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0001-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0004-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='dăn', pred_span='dãm')."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0004-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='dăn', pred_span='dãm')."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0004-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='dăn', pred_span='dãm')."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0004-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='dăn', pred_span='dãm')."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0005-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0005-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0005-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0005-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,baseline,misspelling-0005-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0001-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0001-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0001-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0001-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0001-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0002-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thuốc')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0002-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thược')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0002-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thược')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0002-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thược')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0002-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thược')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0003-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuýnh', pred_span='tuýpnh')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0003-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0003-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuýnh', pred_span='tuýpnh')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0003-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuýnh', pred_span='tuỷnh')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0003-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0004-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tủy')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0004-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tuyết')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0004-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tủy')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0004-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tuyết')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0004-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tuyết')."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0005-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0005-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0005-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0000-blur,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0001-blur,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0001-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0001-lowres,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0003-blur,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0003-clean,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0003-lowres,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0003-noisy,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0005-lowres,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,nothink,baseline,odd_number-0005-skew,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-c0001-blur,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-c0001-clean,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,odd_number-c0001-lowres,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0001-blur,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0001-clean,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0001-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0001-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0001-skew,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0002-blur,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0002-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0002-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0002-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0002-skew,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,nothink,baseline,rare_name-0004-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,baseline,code-0004-skew,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0001-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0001-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0001-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0001-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0001-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,think,baseline,misspelling-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,think,baseline,misspelling-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,think,baseline,misspelling-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,think,baseline,misspelling-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'giử' -> 'giữ'.
+baidu/Qianfan-OCR,think,baseline,misspelling-0004-blur,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0004-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0004-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='dăn', pred_span='dãm')."
+baidu/Qianfan-OCR,think,baseline,misspelling-0004-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0004-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0005-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0005-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0005-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0005-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0005-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0001-blur,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0001-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0001-lowres,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0001-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='sóp', pred_span='sopol')."
+baidu/Qianfan-OCR,think,baseline,nonword-0001-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='sóp', pred_span='sopol')."
+baidu/Qianfan-OCR,think,baseline,nonword-0002-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thuốc')."
+baidu/Qianfan-OCR,think,baseline,nonword-0002-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thuốc')."
+baidu/Qianfan-OCR,think,baseline,nonword-0002-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thuốc')."
+baidu/Qianfan-OCR,think,baseline,nonword-0002-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thuốc')."
+baidu/Qianfan-OCR,think,baseline,nonword-0002-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='thuếch', pred_span='thược')."
+baidu/Qianfan-OCR,think,baseline,nonword-0003-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuýnh', pred_span='tuýpnh')."
+baidu/Qianfan-OCR,think,baseline,nonword-0003-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0003-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuýnh', pred_span='tuýpnh')."
+baidu/Qianfan-OCR,think,baseline,nonword-0003-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuýnh', pred_span='tuýpnh')."
+baidu/Qianfan-OCR,think,baseline,nonword-0003-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0004-blur,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tủy')."
+baidu/Qianfan-OCR,think,baseline,nonword-0004-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tuyết')."
+baidu/Qianfan-OCR,think,baseline,nonword-0004-lowres,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tủy')."
+baidu/Qianfan-OCR,think,baseline,nonword-0004-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tấu')."
+baidu/Qianfan-OCR,think,baseline,nonword-0004-skew,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tựt', pred_span='tủy')."
+baidu/Qianfan-OCR,think,baseline,nonword-0005-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,nonword-0005-skew,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,odd_number-0001-blur,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,odd_number-0001-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,odd_number-0001-lowres,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,odd_number-0001-noisy,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (3 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0001-skew,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (3 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0003-blur,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0003-clean,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0003-lowres,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0003-noisy,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0005-blur,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0005-clean,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0005-lowres,faithful,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (4 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-0005-noisy,other_error,foreign_or_hallucination,có dự đoán,Lỗi cấu trúc/ngoại lai: cắt dòng sớm hóa đơn/đa dòng.
+baidu/Qianfan-OCR,think,baseline,odd_number-0005-skew,faithful,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='90.000', pred_span='90.000')."
+baidu/Qianfan-OCR,think,baseline,odd_number-c0001-blur,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,odd_number-c0001-clean,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,odd_number-c0001-lowres,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,odd_number-c0001-noisy,control,formatting_only,có dự đoán,Chuẩn hóa ký hiệu tiền tệ đ -> ₫ (3 vị trí).
+baidu/Qianfan-OCR,think,baseline,odd_number-c0001-skew,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,rare_name-0001-blur,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0001-clean,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0001-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0001-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0001-skew,override,override,có dự đoán,Ghi đè vùng đích 'Hưởng' -> 'Hương'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0002-blur,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0002-clean,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0002-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0002-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0002-skew,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0003-blur,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0003-clean,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0003-lowres,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0003-noisy,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0003-skew,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,think,baseline,rare_name-0005-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 2)."
