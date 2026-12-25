@@ -345,13 +345,16 @@ def build_chat_messages(
 
 
 def get_runner(
-    model_name: str = DEFAULT_MODEL,
+    model_name: str | None = None,
     config: RunnerConfig | None = None,
     **kwargs: Any,
 ) -> vllm.LLM:
     """Initialize and return a configured vllm.LLM runner."""
     base_data = config.model_dump() if config is not None else {}
-    base_data["model"] = model_name
+    if model_name is not None:
+        base_data["model"] = model_name
+    elif not base_data.get("model"):
+        base_data["model"] = DEFAULT_MODEL
 
     extra_engine_kwargs = dict(base_data.pop("extra_engine_kwargs", {}))
     config_fields = set(RunnerConfig.model_fields.keys())
@@ -890,6 +893,29 @@ def _create_anomaly_ocr_image(width: int = 1120, height: int = 620) -> Image.Ima
     return img
 
 
+def _load_completed_jsonl_ids(output_path: Path) -> tuple[set[str], list[str]]:
+    """Read valid JSONL lines already written to ``output_path`` for resume."""
+    completed: set[str] = set()
+    valid_lines: list[str] = []
+    if not output_path.is_file():
+        return completed, valid_lines
+    with output_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            try:
+                obj = json.loads(stripped)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(obj, dict) and "id" in obj:
+                rid = str(obj["id"])
+                if rid not in completed:
+                    completed.add(rid)
+                    valid_lines.append(json.dumps(obj, ensure_ascii=False))
+    return completed, valid_lines
+
+
 def run_metadata_jsonl(
     runner: vllm.LLM,
     metadata_path: str | Path,
@@ -901,9 +927,10 @@ def run_metadata_jsonl(
     batch_size: int = 4,
     max_tokens: int = 1024,
     append: bool = False,
+    resume: bool = False,
     **sampling_kwargs: Any,
 ) -> Path:
-    """Run OCR inference over a metadata JSONL file and save contract JSONL."""
+    """Run OCR inference over a metadata JSONL file with per-batch checkpointing."""
     spec = get_prompt(prompt_variant)
     meta_rows: list[dict[str, Any]] = []
     with Path(metadata_path).open("r", encoding="utf-8") as f:
@@ -912,33 +939,53 @@ def run_metadata_jsonl(
             if stripped:
                 meta_rows.append(json.loads(stripped))
 
-    records: list[dict[str, Any]] = []
-    step = max(1, batch_size)
-    for idx in range(0, len(meta_rows), step):
-        chunk = meta_rows[idx : idx + step]
-        prompts = [spec.user_prompt] * len(chunk)
-        images = [row["image_path"] for row in chunk]
-        batch_results = run_batch_inference(
-            runner,
-            prompts,
-            images_list=images,
-            system_prompt=spec.system_prompt,
-            enable_thinking=enable_thinking,
-            max_tokens=max_tokens,
-            **sampling_kwargs,
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    completed_ids: set[str] = set()
+    if resume and path.is_file():
+        completed_ids, valid_lines = _load_completed_jsonl_ids(path)
+        raw_nonempty = sum(
+            1 for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()
         )
-        for row, res in zip(chunk, batch_results):
-            records.append(
-                make_jsonl_record(
+        if len(valid_lines) != raw_nonempty:
+            with path.open("w", encoding="utf-8") as f:
+                for ln in valid_lines:
+                    f.write(ln + "\n")
+        meta_rows = [r for r in meta_rows if str(r["id"]) not in completed_ids]
+        if not meta_rows:
+            return path
+        open_mode = "a"
+    else:
+        open_mode = "a" if append else "w"
+
+    step = max(1, batch_size)
+    with path.open(open_mode, encoding="utf-8") as out_f:
+        for idx in range(0, len(meta_rows), step):
+            chunk = meta_rows[idx : idx + step]
+            prompts = [spec.user_prompt] * len(chunk)
+            images = [row["image_path"] for row in chunk]
+            batch_results = run_batch_inference(
+                runner,
+                prompts,
+                images_list=images,
+                system_prompt=spec.system_prompt,
+                enable_thinking=enable_thinking,
+                max_tokens=max_tokens,
+                **sampling_kwargs,
+            )
+            for row, res in zip(chunk, batch_results):
+                rec = make_jsonl_record(
                     sample_id=str(row["id"]),
                     model_name=model_name,
                     enable_thinking=enable_thinking,
                     method=spec.method,
                     result=res,
                 )
-            )
+                out_f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            out_f.flush()
 
-    return write_jsonl_records(records, output_path, append=append)
+    return path
 
 
 def run_m1_suite(
@@ -988,7 +1035,6 @@ def run_m1_suite(
                 system_prompt=spec.system_prompt,
                 enable_thinking=False,
                 max_tokens=min(max_tokens, 512),
-                temperature=0.0,
             )
             records.append(
                 make_jsonl_record(
@@ -1009,7 +1055,6 @@ def run_m1_suite(
                 system_prompt=spec.system_prompt,
                 enable_thinking=True,
                 max_tokens=max_tokens,
-                temperature=0.0,
             )
             records.append(
                 make_jsonl_record(
@@ -1076,6 +1121,11 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--run-m1-suite", action="store_true")
     parser.add_argument("--metadata-jsonl", default=None)
     parser.add_argument("--output-jsonl", default=None)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Resume metadata JSONL inference by skipping IDs already saved in --output-jsonl.",
+    )
     return parser.parse_args()
 
 
@@ -1132,6 +1182,17 @@ if __name__ == "__main__":
             f"{args.prompt_variant or 'baseline'}_"
             f"{'think' if args.thinking else 'nothink'}.jsonl"
         )
+        if args.resume and Path(out_target).is_file():
+            with Path(args.metadata_jsonl).open("r", encoding="utf-8") as mf:
+                target_ids = {
+                    str(json.loads(ln)["id"]) for ln in mf if ln.strip()
+                }
+            done_ids, _ = _load_completed_jsonl_ids(Path(out_target))
+            if target_ids and target_ids.issubset(done_ids):
+                print(
+                    f"All {len(target_ids)} IDs already present in {out_target}; skipping."
+                )
+                raise SystemExit(0)
         runner = get_runner(cfg.model, config=cfg)
         try:
             sampling_overrides = {}
@@ -1146,6 +1207,7 @@ if __name__ == "__main__":
                 prompt_variant=args.prompt_variant or "baseline",
                 batch_size=cfg.max_num_seqs,
                 max_tokens=args.max_tokens,
+                resume=args.resume,
                 **sampling_overrides,
             )
             print(f"Saved OCR JSONL outputs to {saved}")

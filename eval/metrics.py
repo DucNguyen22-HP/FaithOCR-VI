@@ -37,8 +37,9 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 _WS_RE = re.compile(r"\s+")
-_OUTER_PUNCT = ".,;:!?\"'()[]{}"
+_OUTER_PUNCT = ".,;:!?\"'“”‘’()[]{}"
 _WORD_ANOMALY_TYPES = frozenset({"misspelling", "nonword", "rare_name"})
+_TRAILING_LINE_WS_RE = re.compile(r"[ \t]+\n")
 
 METADATA_CONTRACT_FIELDS = (
     "id",
@@ -91,7 +92,7 @@ def normalize_text(
     if collapse_whitespace:
         s = _WS_RE.sub(" ", s)
     if strip:
-        s = s.strip()
+        s = _TRAILING_LINE_WS_RE.sub("\n", s).strip()
     if lowercase:
         s = s.lower()
     return s
@@ -462,6 +463,13 @@ def _narrow_focal_words(
     )
 
 
+def _clean_multiline(text: str) -> str:
+    """Chuẩn hóa NFC, đồng nhất xuống dòng và bỏ khoảng trắng thừa cuối dòng."""
+    return _TRAILING_LINE_WS_RE.sub(
+        "\n", normalize_nfc(text).replace("\r\n", "\n").replace("\r", "\n")
+    )
+
+
 def resolve_anomaly_span(meta_row: dict[str, Any]) -> AnomalySpan:
     """Chuẩn hóa NFC và trích xuất cấu trúc vùng bất thường từ một dòng `metadata.jsonl`.
 
@@ -472,8 +480,6 @@ def resolve_anomaly_span(meta_row: dict[str, Any]) -> AnomalySpan:
     """
     orig_gt = str(meta_row["gt"])
     orig_pl = str(meta_row["plausible"])
-    raw_gt = normalize_nfc(orig_gt).replace("\r\n", "\n").replace("\r", "\n")
-    raw_pl = normalize_nfc(orig_pl).replace("\r\n", "\n").replace("\r", "\n")
 
     has_explicit = (
         "anomaly_start" in meta_row
@@ -484,24 +490,42 @@ def resolve_anomaly_span(meta_row: dict[str, Any]) -> AnomalySpan:
     if has_explicit:
         orig_start = int(meta_row["anomaly_start"])
         orig_end = int(meta_row["anomaly_end"])
-        prefix = normalize_nfc(orig_gt[:orig_start]).replace("\r\n", "\n").replace("\r", "\n")
-        sliced_gt = normalize_nfc(orig_gt[orig_start:orig_end]).replace("\r\n", "\n").replace("\r", "\n")
-        suffix = normalize_nfc(orig_gt[orig_end:]).replace("\r\n", "\n").replace("\r", "\n")
+        prefix = _clean_multiline(orig_gt[:orig_start])
+        sliced_gt = _clean_multiline(orig_gt[orig_start:orig_end])
+        suffix = _clean_multiline(orig_gt[orig_end:])
         anom_gt = (
-            normalize_nfc(str(meta_row["anomaly_gt"])).replace("\r\n", "\n").replace("\r", "\n")
+            _clean_multiline(str(meta_row["anomaly_gt"]))
             if "anomaly_gt" in meta_row and meta_row["anomaly_gt"] is not None
             else sliced_gt
         )
+        has_explicit_pl = (
+            "anomaly_plausible" in meta_row and meta_row["anomaly_plausible"] is not None
+        )
+        if has_explicit_pl:
+            anom_pl = _clean_multiline(str(meta_row["anomaly_plausible"]))
+        else:
+            raw_pl_clean = _clean_multiline(orig_pl)
+            pl_end = len(raw_pl_clean) - len(suffix) if suffix else len(raw_pl_clean)
+            anom_pl = raw_pl_clean[len(prefix):pl_end]
+
+        # Xử lý khoảng trắng cuối dòng nằm ngay sát biên lát cắt trước '\n'
+        if (anom_gt + suffix).startswith("\n"):
+            prefix = prefix.rstrip(" \t")
+        if suffix.startswith("\n"):
+            if anom_gt:
+                anom_gt = anom_gt.rstrip(" \t")
+            else:
+                prefix = prefix.rstrip(" \t")
+            if anom_pl:
+                anom_pl = anom_pl.rstrip(" \t")
+
         start = len(prefix)
         end = start + len(anom_gt)
         raw_gt = prefix + anom_gt + suffix
-        if "anomaly_plausible" in meta_row and meta_row["anomaly_plausible"] is not None:
-            anom_pl = normalize_nfc(str(meta_row["anomaly_plausible"])).replace("\r\n", "\n").replace("\r", "\n")
-            raw_pl = prefix + anom_pl + suffix
-        else:
-            pl_end = len(raw_pl) - len(suffix) if suffix else len(raw_pl)
-            anom_pl = raw_pl[start:pl_end]
+        raw_pl = (prefix + anom_pl + suffix) if has_explicit_pl else _clean_multiline(orig_pl)
     else:
+        raw_gt = _clean_multiline(orig_gt)
+        raw_pl = _clean_multiline(orig_pl)
         start, end, anom_gt, anom_pl = _infer_span_from_pair(raw_gt, raw_pl)
         prefix = raw_gt[:start]
         suffix = raw_gt[end:]
@@ -910,8 +934,26 @@ def aggregate_evaluations(
         n_other_err = sum(1 for x in anoms if x.is_other_error)
         n_closer_pl = sum(1 for x in anoms if x.closer_to_plausible)
         chars = sum(x.char_ref_len for x in items)
+        total_words = sum(x.word_ref_len for x in items)
         tones = sum(x.tone_errors for x in items)
         modifiers = sum(x.modifier_errors for x in items)
+
+        nonempty_items = [x for x in items if x.prediction]
+        nonempty_anoms = [x for x in anoms if x.prediction]
+
+        cur_char_dist = 0
+        cur_word_dist = 0
+        for x in items:
+            if "₫" in x.prediction or "₫" in x.gt:
+                gt_cur = x.gt.replace("₫", "đ")
+                pr_cur = x.prediction.replace("₫", "đ")
+                cur_char_dist += levenshtein_stats(gt_cur, pr_cur).distance
+                cur_word_dist += levenshtein_stats(
+                    tokenize_words(gt_cur), tokenize_words(pr_cur)
+                ).distance
+            else:
+                cur_char_dist += x.char_distance
+                cur_word_dist += x.word_distance
 
         row: dict[str, Any] = {field: val for field, val in zip(group_by, key)}
         row.update(
@@ -930,12 +972,12 @@ def aggregate_evaluations(
                 # --- CER / WER toàn tập (Micro & Macro) + Tỉ lệ chèn thừa ---
                 "cer_micro": _micro_rate(
                     sum(x.char_distance for x in items),
-                    sum(x.char_ref_len for x in items),
+                    chars,
                 ),
                 "cer_macro": _mean_or_none([x.cer for x in items]),
                 "wer_micro": _micro_rate(
                     sum(x.word_distance for x in items),
-                    sum(x.word_ref_len for x in items),
+                    total_words,
                 ),
                 "wer_macro": _mean_or_none([x.wer for x in items]),
                 "char_insertion_rate": _micro_rate(
@@ -949,6 +991,21 @@ def aggregate_evaluations(
                 "n_empty": sum(not x.prediction for x in items),
                 "n_empty_anomaly": sum(not x.prediction for x in anoms),
                 "n_empty_reasoning_exact": sum(x.empty_reasoning_exact for x in items),
+                # --- Chỉ số bổ sung trên tập con không rỗng & chuẩn hóa tiền tệ (₫ -> đ) ---
+                "override_rate_nonempty": _micro_rate(
+                    sum(1 for x in nonempty_anoms if x.is_override),
+                    len(nonempty_anoms),
+                ),
+                "faithful_rate_nonempty": _micro_rate(
+                    sum(1 for x in nonempty_anoms if x.is_faithful),
+                    len(nonempty_anoms),
+                ),
+                "cer_micro_nonempty": _micro_rate(
+                    sum(x.char_distance for x in nonempty_items),
+                    sum(x.char_ref_len for x in nonempty_items),
+                ),
+                "cer_currency_norm": _micro_rate(cur_char_dist, chars),
+                "wer_currency_norm": _micro_rate(cur_word_dist, total_words),
                 # --- CER / WER riêng cho mẫu bất thường (toàn ảnh & vùng bất thường) ---
                 "cer_anomaly_full": _micro_rate(
                     sum(x.char_distance for x in anoms),

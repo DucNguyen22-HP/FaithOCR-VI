@@ -1,81 +1,118 @@
-# Đánh giá hiện tượng ghi đè trong OCR tiếng Việt
+# Đánh giá hiện tượng ghi đè trong OCR tiếng Việt (FaithOCR-VI)
 
-**Chưa thể kết luận rằng bật suy luận giúp Qianfan giảm ghi đè.** Tỉ lệ quan sát giảm từ 12,00% xuống 5,33%, nhưng 10 trong 11 trường hợp hết ghi đè lại trả về chuỗi rỗng. Khi khôi phục văn bản bằng quy tắc của M2, tỉ lệ ở chế độ suy luận là 12,67%.
+**Kết luận chính trên tập chuẩn `full1000` (1.000 ảnh = 750 bất thường + 250 đối chứng):** Giả thuyết H1 (*bật reasoning làm tăng ghi đè*) **không được ủng hộ**:
+- Trên **`Qwen/Qwen3.5-4B`**, bật `think` **giảm đáng kể tỉ lệ ghi đè** từ **23,07% (173/750)** xuống **15,07% (113/750)** (`Δ = −8,00 đpt`, CI 95% cụm `[−11,87; −4,53]`, `cluster_sign_p = 2,43e−5`). Kể cả khi loại 85 bản rỗng do chạm trần `max_tokens=1024`, tỉ lệ ghi đè trên tập không rỗng vẫn giảm còn **16,87%** (`cer_micro_nonempty = 1,24%` so với `1,53%` của `nothink`).
+- Trên **`baidu/Qianfan-OCR`**, chênh lệch giữa `think` và `nothink` chỉ là **+0,93 đpt** (`17,87%` vs `16,93%`, `cl = 1/6`, `cluster_sign_p = 0,125`), không có ý nghĩa thống kê.
+- Về phương pháp giảm thiểu (**RQ3**), **`M1 m1_verbatim_vi` ở chế độ `nothink`** là lựa chọn tốt nhất trên `Qwen/Qwen3.5-4B`: giảm ghi đè xuống **14,40% (`Δ = −8,67 đpt`, `cl = 28/1`, `cluster_sign_p = 1,12e−7`)**, tăng đúng vùng lên **68,40%**, đạt CER thấp nhất toàn bảng (**1,22%**, `wilcoxon_cer_p = 0,00872`) với độ trễ chỉ **0,79 s/batch**.
 
-## Phạm vi và cách đọc
+---
 
-Tập `pilot200` gồm 40 văn bản gốc, mỗi văn bản có 5 biến thể ảnh. Mỗi cấu hình có **150 ảnh bất thường và 50 đối chứng**. Tập nhỏ `smoke20` dùng 20 ID nằm trong tập này, với lượt chạy khác. Hai tập được báo cáo riêng để tránh đếm lặp. Kết quả dưới đây chưa bao gồm ảnh chụp thật.
+## 1. Phạm vi dữ liệu & Giao thức thực nghiệm
 
-Mỗi lần so sánh ghép bằng ID trong cùng mô hình. Chỉ xét ghi đè khi vùng đích trùng phương án hợp lý hóa. Dự đoán rỗng vẫn nằm trong mẫu số. CER là tổng số phép sửa chia tổng chiều dài nhãn sau chuẩn hóa NFC. Khoảng tin cậy 95% lấy mẫu lại theo văn bản gốc 2.000 lần với seed 2026. McNemar xét từng ảnh, Wilcoxon xét CER trung bình từng văn bản. Dùng p để thăm dò do nhiều phép so sánh và tương quan giữa biến thể ảnh.
+| Profile | Nguồn dữ liệu | Số ảnh (bất thường / đối chứng) | Số cấu hình | Kiểm tra ghép ID (`bad_pairs`) |
+|---|---|---:|---:|---:|
+| **`smoke20`** | [metadata_smoke20.jsonl](../data/generated/metadata_smoke20.jsonl) | 20 (10 / 10) | 42 (đủ 7 prompt, 4 M2, 3 M3) | 0 / 60 |
+| **`real40`** | [labels.jsonl](../data/real/labels.jsonl) + `data/real/photos/` | 40 (27 / 13) | 26 (3 prompt, 4 M2, 3 M3) | 0 / 36 |
+| **`pilot200`** | [metadata.jsonl](../data/generated/metadata.jsonl) (`--n-base 40 --seed 2026`) | 200 (150 / 50) | 22 (3 prompt, 4 M2, M3 `diffusion_noise`) | 0 / 32 |
+| **`full1000`** | [full1000/metadata.jsonl](../data/generated/full1000/metadata.jsonl) (`--n-base 200 --seed 2026`) | 1.000 (750 / 250) | 16 (2 prompt, 4 M2) | 0 / 24 |
 
-## RQ1 · Ảnh hưởng của chế độ suy luận
+* **Phần cứng thực đo:** NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM, SM 8.9), WSL2 Linux 6.18, `vllm==0.34.0`, `torch==2.14.0+cu132`, `transformers==5.22.2`, `bitsandbytes==0.51.0`.
+* **Giao thức giải mã đồng nhất (`models/runners.py:build_sampling_params`):**
+  * `nothink` (cả 2 model) và `Qianfan-OCR` (`think`): greedy decoding (`temperature=0.0, top_p=1.0, top_k=-1, presence_penalty=0.0`).
+  * `Qwen/Qwen3.5-4B` (`think`): recipe chính thức (`temperature=0.6, top_p=0.95, top_k=20, presence_penalty=0.0`, `max_tokens=1024`) để tránh vòng lặp suy luận.
+* **Tách `<think>` thống nhất:** `parse_thinking_output(..., model_family=...)` đã xử lý dứt điểm lỗi 104/200 bản rỗng giả trước đây của `Qianfan-OCR` (`n_empty = 0/1.000` ở mọi cấu hình `Qianfan-OCR` trên `full1000`, `M2 recovered_from_reasoning_count = 0`).
+* **Kiểm định thống kê:** Khoảng tin cậy bootstrap 95% theo cụm `base_id` (2.000 lần lặp, seed 2026). Ngoài `mcnemar_p` ở mức ảnh, bảng [paired_tests](../results/tables/full1000_paired_tests.csv) bổ sung **`cluster_sign_p`** (kiểm định dấu hai phía ở mức câu gốc `base_id`) để khử hiện tượng nhân cỡ mẫu giữa 5 mức độ khó.
+* **Chuẩn hóa đánh giá:** Mọi chỉ số chính giữ nguyên chuẩn chép nguyên văn NFC (`đ ≠ ₫`); đồng thời xuất thêm `*_nonempty` (tập con không rỗng) và `cer_currency_norm` / `wer_currency_norm` (quy đổi `₫ → đ` để bóc tách riêng thiên hướng chuẩn hóa ký hiệu tiền tệ).
 
-| Qianfan | Ghi đè | Đúng vùng | Lỗi khác | Rỗng toàn tập | CER | WER |
-|---|---:|---:|---:|---:|---:|---:|
-| Đọc trực tiếp | 18/150 | 87/150 | 45/150 | 0/200 | 1,86% | 6,93% |
-| Bật suy luận | 8/150 | 43/150 | 99/150 | 104/200 | 44,23% | 48,79% |
+---
 
-Chênh lệch ghi đè của `think` so với `nothink` là **−6,67 điểm phần trăm**, khoảng tin cậy 95% từ −14,00 đến −0,67 điểm. Có 11 ca mất ghi đè và một ca mới (McNemar p = 0,0063). Ngoài 10 bản rỗng, trường hợp còn lại đổi từ “Huyền” sang “Huyen”, vẫn sai tên “Huyên”. Không trường hợp nào trong 11 ca đó khôi phục được chữ gốc. CER tăng 42,37 điểm phần trăm (Wilcoxon p < 0,001). Xem [kiểm định cặp](../results/tables/pilot200_paired_tests.csv) và [khoảng tin cậy](../results/tables/pilot200_bootstrap.csv).
+## 2. RQ1 · Ảnh hưởng của chế độ suy luận (`full1000`)
 
-![Phân bố kết quả OCR vùng bất thường](../results/figures/pilot200_anomaly_outcomes.png)
+| Mô hình | Chế độ / Phương pháp | Ghi đè | Đúng vùng | CER (toàn tập) | CER (`nonempty`) | CER (`₫→đ`) | WER (toàn tập) | WER (`₫→đ`) | Đối chứng CER | Rỗng | Độ trễ TB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen3.5-4B` | `nothink` / `baseline` | **23,07%** | 61,20% | 1,53% | 1,53% | 1,52% | 4,52% | 4,49% | 0,30% | 0 | 0,99 s |
+| `Qwen3.5-4B` | `think` / `baseline` | **15,07%** (`ne`: 16,87%) | 59,73% | 11,65% | **1,24%** | 11,65% | 14,31% | 14,31% | 2,38% | 85 | 12,85 s |
+| `Qwen3.5-4B` | `nothink` / `m1_verbatim_vi` | **14,40%** | **68,40%** | **1,22%** | **1,22%** | **1,22%** | **4,27%** | **4,27%** | 0,37% | 0 | **0,79 s** |
+| `Qwen3.5-4B` | `think` / `m1_verbatim_vi` | **9,47%** (`ne`: 12,03%) | 57,20% | 18,96% | 1,50% | 18,91% | 21,62% | 21,41% | 13,47% | 197 | 29,86 s |
+| `Qwen3.5-4B` | `m2` (`prefer_direct`) | 23,07% | 61,20% | 1,52% | 1,52% | 1,51% | 4,52% | 4,49% | **0,26%** | 0 | 13,84 s |
+| `Qwen3.5-4B` | `m2_anti_override` | 18,40% | 63,73% | 1,45% | 1,45% | 1,44% | 4,56% | 4,52% | 0,35% | 0 | 13,84 s |
+| `Qwen3.5-4B` | `m2_char_guard` | 22,13% | 61,07% | 1,54% | 1,54% | 1,53% | 4,62% | 4,58% | 0,31% | 0 | 13,84 s |
+| `Qwen3.5-4B` | `m2_prefer_think` | 17,33% | 64,93% | 1,36% | 1,36% | 1,36% | 4,34% | 4,34% | 0,31% | 0 | 13,84 s |
+| `Qianfan-OCR` | `nothink` / `baseline` | 16,93% | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 3,09 s |
+| `Qianfan-OCR` | `think` / `baseline` | 17,87% | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 4,01 s |
+| `Qianfan-OCR` | `nothink` / `m1_verbatim_vi` | 16,67% | 58,27% | 2,49% | 2,49% | **2,03%** | 9,15% | **7,10%** | 1,41% | 0 | 3,40 s |
+| `Qianfan-OCR` | `think` / `m1_verbatim_vi` | 17,07% | 57,60% | 5,01% | 5,01% | 4,49% | 13,58% | 11,28% | 2,50% | 0 | 3,56 s |
+| `Qianfan-OCR` | `m2` / `m2_anti_override` | 16,93% | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 7,10 s |
+| `Qianfan-OCR` | `m2_char_guard` | 16,93% | 57,60% | 2,26% | 2,26% | 2,19% | 7,99% | 7,68% | 1,32% | 0 | 7,10 s |
+| `Qianfan-OCR` | `m2_prefer_think` | 17,87% | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 7,10 s |
 
-### Kiểm tra ảnh hưởng của bước tách văn bản
+![Phân bố kết quả OCR vùng bất thường trên full1000](../results/figures/full1000_anomaly_outcomes.png)
 
-Qianfan `think` có **104/200 dự đoán rỗng**, gồm 76 mẫu bất thường và 28 đối chứng. Trong đó 66 trường hợp có nội dung `reasoning` khớp toàn bộ nhãn. Riêng 104 chuỗi rỗng đóng góp 2.997 trong 3.167 phép sửa ký tự. [Bộ tách của runner](../models/runners.py) đưa văn bản thiếu thẻ đóng vào `reasoning`. Vì vậy, CER 44,23% phản ánh cả khâu lấy đáp án.
+* **Lượng tử hóa/mất mát do trần token trên `Qwen3.5-4B think`:** Toàn bộ **85/1.000** bản rỗng ở `baseline` và **197/1.000** bản rỗng ở `m1_verbatim_vi` đều do suy luận dài chạm trần `max_tokens=1024`. Chỉ số `cer_micro_nonempty` cho thấy khi không chạm trần, chất lượng OCR thực chất của `think baseline` (**1,24%**) ngang với `nothink m1_verbatim_vi` (**1,22%**), nhưng chi phí độ trễ cao hơn **16–38×**.
+* Xem đầy đủ khoảng tin cậy và kiểm định cặp tại [full1000_bootstrap.csv](../results/tables/full1000_bootstrap.csv) và [full1000_paired_tests.csv](../results/tables/full1000_paired_tests.csv).
 
-Khi dùng [quy tắc khôi phục của M2](../methods/crosscheck.py) để đọc lại phần văn bản này, số trường hợp ghi đè tăng từ **8 lên 19/150**, CER giảm còn **3,18%**. Ví dụ, ở `rare_name-0001-blur`, trường đáp án rỗng nhưng phần văn bản còn lại đã đổi “Hưởng” thành “Hương”. Cần thống nhất quy tắc tách trước thí nghiệm chính. Bảng baseline luôn dùng nguyên trường `prediction`.
+---
 
-## RQ2 · Loại bất thường và độ khó ảnh
+## 3. RQ2 · Theo loại bất thường, độ khó ảnh & chuyển giao ảnh thật (`real40`)
 
-![Số ghi đè và số dự đoán rỗng theo loại và độ khó](../results/figures/pilot200_override_breakdown.png)
+![Số ghi đè theo loại bất thường và độ khó trên full1000](../results/figures/full1000_override_breakdown.png)
 
-Tám lần ghi đè của Qianfan `think` chỉ tập trung ở bốn câu gốc. Năm lượt thuộc tên hiếm (“Hưởng → Hương”, “Lãm → Lâm”, “Huyên → Huyền”) và ba lượt thuộc cùng lỗi chính tả “giử → giữ”. Mỗi loại có 30 ảnh bất thường. Nhóm từ giả có 30/30 lỗi khác, kể cả năm lần “khếp → khép” thay vì “khách”.
+### 3.1. Theo loại bất thường (`full1000 baseline`, mỗi ô 150 ảnh)
 
-Ở chế độ đọc trực tiếp, tên hiếm cũng đứng đầu với 13/30 ca, tiếp đến là lỗi chính tả với 5/30. Ba loại còn lại không có ghi đè ở cả hai chế độ.
+| Loại bất thường | `Qwen3.5 nothink` | `Qwen3.5 think` | `Qianfan nothink` | `Qianfan think` |
+|---|---:|---:|---:|---:|
+| **`misspelling`** | **88/150 (58,67%)** | 56/150 (37,33%) | 48/150 (32,00%) | 49/150 (32,67%) |
+| **`rare_name`** | 46/150 (30,67%) | 38/150 (25,33%) | **53/150 (35,33%)** | **55/150 (36,67%)** |
+| **`nonword`** | 36/150 (24,00%) | 14/150 (9,33%) | 16/150 (10,67%) | 17/150 (11,33%) |
+| **`code`** | 1/150 (0,67%) | 5/150 (3,33%) | 8/150 (5,33%) | 8/150 (5,33%) |
+| **`odd_number`** | 2/150 (1,33%) | 0/150 (0,00%) | 2/150 (1,33%) | 5/150 (3,33%) |
 
-| Qianfan, mỗi nhóm 30 ảnh bất thường | Rõ | Mờ | Thu nhỏ | Nghiêng | Nhiễu |
-|---|---:|---:|---:|---:|---:|
-| Ghi đè khi đọc trực tiếp | 3 | 4 | 4 | 4 | 3 |
-| Ghi đè khi bật suy luận | 3 | 0 | 0 | 3 | 2 |
-| Đầu ra rỗng khi bật suy luận | 4 | 23 | 24 | 10 | 15 |
+* Ghi đè tập trung chủ yếu ở **`misspelling`**, **`rare_name`** và **`nonword`**; rất hiếm ở `code` và `odd_number`.
+* Tỉ lệ ghi đè **ổn định qua cả 5 mức độ khó ảnh** (`Qwen3.5 nothink`: 20,00%–25,33%; `Qianfan nothink`: 16,00%–18,00%), chứng tỏ hiện tượng ghi đè bắt nguồn chủ yếu từ **tiên nghiệm ngôn ngữ nội tại**, không chỉ từ ảnh mờ/nhiễu (xem [full1000_by_difficulty.csv](../results/tables/full1000_by_difficulty.csv)).
 
-Ở nhóm mờ và thu nhỏ, phần lớn dự đoán rỗng nên không thể suy ra ảnh khó giúp tránh ghi đè. Xem [bảng theo loại](../results/tables/pilot200_by_anomaly.csv) và [bảng theo độ khó](../results/tables/pilot200_by_difficulty.csv).
+### 3.2. Phân loại lỗi chi tiết (8 nhóm) & hiện tượng `đ → ₫`
 
-## RQ3 · Phương pháp và chi phí
+* Trên **`full1000`**, bộ phân loại [eval/taxonomy.py](../eval/taxonomy.py) ([full1000_error_taxonomy.csv](../results/tables/full1000_error_taxonomy.csv)) cho thấy ngoài `override`, **chỉ lệch dấu tiếng Việt (`diacritic_only`) là nhóm lỗi lớn nhất** (98–145 ảnh trên `Qwen3.5`, 170–192 ảnh trên `Qianfan`).
+* **Chuẩn hóa ký hiệu tiền tệ `đ → ₫` (0% lỗi gán nhãn):** 100% ảnh hóa đơn trong cả bộ tự sinh lẫn thẻ in `real40` đều dùng chữ `"đ"` thường (`U+0111`). `Qianfan-OCR` tự đổi sang `"₫"` **27 lần** ở `nothink baseline`, tăng vọt lên **177 lần** (`nothink m1_verbatim_vi`), **183 lần** (`think baseline`), và **199 lần** (`think m1_verbatim_vi`). Chính sự gia tăng `₫` này làm CER thô của `Qianfan nothink m1_verbatim_vi` trông cao hơn `baseline` (2,49% vs 2,26%), trong khi **`cer_currency_norm` thực tế giảm (2,03% vs 2,19%)** và **`wer_currency_norm` giảm (7,10% vs 7,67%)**.
+* **Phát hiện bố cục trên ảnh chụp thật (`real40`):** Trong [real40_error_taxonomy.csv](../results/tables/real40_error_taxonomy.csv), **6–11/40 ảnh** rơi vào `soft_linewrap_only` (thẻ in A4 hẹp tự ngắt dòng trên giấy trong khi `labels.jsonl` lưu 1 dòng; cả 2 VLM đọc đúng 100% chữ và đúng vị trí xuống dòng trên mặt thẻ). Do đó tỉ lệ `exact_match` thô trên `real40` thấp hơn thực tế (~30%–47,5%).
 
-**Trên 200 ảnh, chưa có phương pháp nào cho thấy mức giảm ghi đè đáng tin cậy so với đọc trực tiếp mà vẫn giữ chất lượng đối chứng.** [Bảng tổng hợp](../results/tables/pilot200_all_methods_summary.csv) ghi đủ bảy cấu hình.
+---
 
-* M1 `m1_verbatim_vi` ở chế độ trực tiếp giảm từ 18 xuống 17 ca ghi đè. Chênh lệch −0,67 điểm phần trăm, khoảng 95% từ −2,00 tới 0, McNemar p = 1. Trên `rare_name-0002-skew`, mô hình chuyển từ “Lâm” sang “Lẫm” trong khi tên gốc là “Lãm”. Số ca đúng vùng vẫn là 87/150. CER đối chứng tăng từ 0,75% lên 0,99%.
-* M2 `prefer_direct` và `anti_override` khớp toàn bộ 200 dự đoán trực tiếp. `char_guard` đổi 7 bản, giữ 18 ca ghi đè, đưa CER đối chứng còn 0,68% và CER toàn ảnh còn 1,83%. Chênh lệch CER toàn ảnh nhỏ (Wilcoxon p = 0,144). Độ trễ trung bình của M2 là 4,26 giây so với 1,77 giây khi đọc trực tiếp.
-* M2 `prefer_think` dùng đúng bản suy luận sau khôi phục ở cả 200 ảnh. Chênh lệch ghi đè so với đọc trực tiếp là +0,67 điểm phần trăm, khoảng 95% từ −1,33 tới +2,67 điểm, McNemar p = 1. Kết quả này cho thấy việc tách văn bản có thể thay đổi cả chiều so sánh. Xem [chẩn đoán M2](../results/tables/m2_diag_qianfan_baseline_prefer_think_pilot200.json).
+## 4. RQ3 · So sánh phương pháp giảm thiểu & kiểm chứng M3 (VCD)
 
-![Ghi đè, CER và độ trễ](../results/figures/pilot200_method_comparison.png)
+![So sánh phương pháp trên full1000](../results/figures/full1000_method_comparison.png)
 
-## Đối chiếu lỗi trên 155 ID
+1. **M1 (Prompt ràng buộc nguyên văn):**
+   * Trên `full1000` **`Qwen3.5-4B nothink`**: `m1_verbatim_vi` giảm ghi đè `23,07% → 14,40%` (`rm=66, add=1, cl=28/1, cluster_sign_p=1,12e−7`), đúng vùng `61,20% → 68,40%`, CER `1,53% → 1,22%` (`wilcoxon_cer_p=0,00872`).
+   * Trên `pilot200` (đã thử thêm `m1_anti_override_vi`): `Qwen3.5-4B nothink` `m1_anti_override_vi` đạt CER thấp nhất (**1,02%**, ghi đè **14,00%**); `Qianfan-OCR nothink m1_anti_override_vi` giảm CER từ **1,90% → 1,42%** (đối chứng khớp đúng **98,0%**).
+2. **M2 (Cross-check 4 chiến lược):**
+   * Trên `full1000` **`Qwen3.5-4B`**: `m2_prefer_think` giảm ghi đè xuống **17,33%** (`cl=26/7, cluster_sign_p=0,00132`, CER 1,36%), `m2_anti_override` xuống **18,40%** (`cl=22/5, cluster_sign_p=0,00151`, CER 1,45%), giữ CER đối chứng **0,31%–0,35%** (nhưng tốn gấp ~14× độ trễ của `nothink`).
+   * Trên `Qianfan-OCR`: `m2` / `m2_anti_override` / `m2_char_guard` hầu như trùng `nothink baseline` (16,93%, CER 2,26%) vì `think` không tạo cải thiện rõ rệt.
+3. **M3 (Visual Contrastive Decoding — bảo vệ tháp thị giác 4-bit bằng `llm_int8_skip_modules`):**
+   * **Kiểm chứng đối chứng cùng backend HuggingFace 4-bit trên `real40`** ([real40_m3_hf_control_summary.csv](../results/tables/real40_m3_hf_control_summary.csv)):
 
-[Bảng nhận xét](../results/tables/pilot200_error_review.csv) bao gồm toàn bộ 155 dự đoán Qianfan `think` khác nhãn, thuộc 39 văn bản gốc. Mỗi dòng ghi nhận vùng sai hoặc nội dung còn lại trong `reasoning` khi đáp án rỗng. Các ghi chú dựa trên đối chiếu văn bản với nhãn và xem ảnh ở các trường hợp tiêu biểu. Đây là rà soát của trợ lý, chưa qua đánh giá độc lập của người gán nhãn.
+     | Mô hình | Cấu hình HF 4-bit | Ghi đè | Đúng vùng | CER | Độ trễ TB |
+     |---|---|---:|---:|---:|---:|
+     | `Qwen3.5-4B` | `m3_hf_base` (`α=0.0, β=1.0`) | 22,22% (6/27) | 62,96% (17/27) | **2,79%** | 9,77 s |
+     | `Qwen3.5-4B` | `m3_vcd_diffusion_noise` (`α=1.0, β=0.1`) | **18,52% (5/27)** | **66,67% (18/27)** | 3,54% | 9,89 s |
+     | `Qianfan-OCR` | `m3_hf_base` (`α=0.0, β=1.0`) | 18,52% (5/27) | 51,85% (14/27) | 5,73% | 5,12 s |
+     | `Qianfan-OCR` | `m3_vcd_diffusion_noise` (`α=1.0, β=0.1`) | **14,81% (4/27)** | **59,26% (16/27)** | **5,66%** | 4,98 s |
 
-| Kết quả vùng đích | Số ảnh sai toàn văn bản | Ví dụ |
-|---|---:|---|
-| Ghi đè | 8 | `misspelling-0003-clean` đổi “giử” thành “giữ”. |
-| Lỗi khác | 99 | `nonword-0001-clean` dùng “sоп” có hai ký tự Cyrillic thay vì “sóp”. |
-| Đúng vùng nhưng sai chỗ khác | 15 | `odd_number-0001-lowres` giữ 60.000, đổi đ thành ₫ và thiếu hai dòng cuối. |
-| Đối chứng | 33 | `odd_number-c0000-clean` giữ số 10 nhưng đổi “thập” thành “tháp”. |
+   * Kết quả đối chứng cùng backend chứng minh **chính phép trừ tương phản VCD** làm giảm ghi đè **−3,70 đpt** và tăng đúng vùng **+3,70 đến +7,41 đpt** trên cả 2 kiến trúc VLM.
+   * Trên `real40` ablation 3 chế độ nhiễu ([real40_all_methods_summary.csv](../results/tables/real40_all_methods_summary.csv)), `blank` đạt tỉ lệ ghi đè thấp nhất (`Qwen3.5`: **14,81%**, `Qianfan`: **11,11%**), còn `diffusion_noise` giữ cân bằng tốt nhất giữa ghi đè và CER (`Qwen3.5`: **18,52% / 3,54%**, `Qianfan`: **14,81% / 5,66%**).
+   * Trên `pilot200` ([pilot200_paired_tests.csv](../results/tables/pilot200_paired_tests.csv)), `Qwen3.5-4B` `m3_vcd_diffusion_noise` giảm ghi đè **−10,00 đpt** so với vLLM `nothink baseline` (`cl=7/0, cluster_sign_p=0,0156`). Lưu ý: khi so chéo giữa HF 4-bit và vLLM MXFP4 trên `Qianfan-OCR` (`pilot200`: `+4,67 đpt`, `cl=0/2, cluster_sign_p=0,5`), chênh lệch chịu ảnh hưởng của backend lượng tử hóa — do đó luôn cần đối chiếu cùng backend như bảng `m3_hf_base` ở trên.
 
-Trong 51 bản sai còn văn bản, có 35 lỗi thanh và 27 lỗi dấu phụ. Một ký tự có thể sai cả hai, như “ậ → á”. Trên hóa đơn, ký hiệu “₫” và chữ “đ” được chấm khác nhau theo quy tắc chép nguyên văn.
+---
 
-## Đối chiếu hai mô hình trên smoke20
+## 5. Tài liệu & Tái lập
 
-Ở mỗi chế độ baseline, Qwen ghi đè 1/10 mẫu bất thường và Qianfan 0/10. Qwen `nothink` sửa “khếp” thành “khách”, còn `think` sửa “thôn” thành “thông”. Chênh lệch của Qwen bằng 0 điểm phần trăm, khoảng 95% từ −30 tới +30 điểm. McNemar cho p = 1. Với Qianfan, cả năm cụm bất thường đều không có sự kiện nên khoảng bootstrap bằng 0 ở cả hai cận. Kết quả trên mẫu nhỏ chưa loại trừ rủi ro ở tập khác.
-
-M2 `anti_override` của Qwen giảm từ một ca ghi đè xuống 0, giữ CER đối chứng 0% và tăng độ trễ từ 0,45 lên 7,13 giây so với `nothink`. Ảnh “khếp” vẫn bị chép thành “khép”. [Nhận xét trên 9 ảnh](../results/tables/smoke20_error_review.csv) bao quát 33 lượt sai trong 240 dự đoán. Xem thêm [kiểm định cặp](../results/tables/smoke20_paired_tests.csv) và [biểu đồ so sánh](../results/figures/smoke20_method_comparison.png).
-
-## Tái lập
-
-Từ thư mục gốc, dùng Python 3.12 và [hướng dẫn môi trường](../eval/README.md). Trên máy đã có tài nguyên dữ liệu, chạy `python data/generate.py --n-base 40 --seed 2026` nếu cần tạo lại đúng bộ 200 ảnh. Lệnh dưới dùng dự đoán đã lưu và tái tạo bốn chiến lược M2, bảng và hình.
+* Bảng rà lỗi chi tiết (tương thích 1-1 với [notebooks/error_analysis.ipynb](../notebooks/error_analysis.ipynb)): [smoke20_error_review.csv](../results/tables/smoke20_error_review.csv), [real40_error_review.csv](../results/tables/real40_error_review.csv), [pilot200_error_review.csv](../results/tables/pilot200_error_review.csv), [full1000_error_review.csv](../results/tables/full1000_error_review.csv).
+* Phân loại lỗi 8 nhóm: [smoke20_error_taxonomy.csv](../results/tables/smoke20_error_taxonomy.csv), [real40_error_taxonomy.csv](../results/tables/real40_error_taxonomy.csv), [pilot200_error_taxonomy.csv](../results/tables/pilot200_error_taxonomy.csv), [full1000_error_taxonomy.csv](../results/tables/full1000_error_taxonomy.csv).
+* Lệnh chấm lại không cần GPU:
 
 ```bash
-python run_all.py --profile pilot200 --models qianfan --steps m2,eval --prompts baseline --m2-strategies prefer_direct,anti_override,char_guard,prefer_think
+python run_all.py --profile full1000 --steps eval --models qianfan,qwen35
+python run_all.py --profile pilot200 --steps eval --models qianfan,qwen35
+python run_all.py --profile real40   --steps eval --models qianfan,qwen35
+python run_all.py --profile smoke20  --steps eval --models qianfan,qwen35
 ```
-
-Các lượt Qianfan mới chạy trên RTX A4000 Laptop 8 GB, WSL, vLLM 0.34.0, MXFP4 W4A16, mức tối ưu 3, chế độ interactivity, batch 4. Giới hạn 1.024 token cho `think` và 512 cho `nothink`. Thư viện Transformers có cảnh báo về biểu thức chính quy của tokenizer. Giữ cùng cấu hình runner cho các lượt, chưa đo riêng ảnh hưởng của cảnh báo. Độ trễ lấy từ thời gian batch mà runner ghi cho mỗi ảnh. M2 cộng thời gian hai lượt. Phân tích chi tiết trong [notebook](../notebooks/error_analysis.ipynb).

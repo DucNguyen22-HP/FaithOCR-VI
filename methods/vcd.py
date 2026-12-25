@@ -331,8 +331,14 @@ def split_thinking_output(
     if not enable_thinking:
         return clean_prediction(norm), None
 
-    if model_family == "qianfan_ocr" and not _LAYOUT_TAG_RE.search(norm):
-        return clean_prediction(norm), None
+    if model_family == "qwen3_5":
+        cleaned = clean_prediction(norm)
+        return "", (cleaned or None)
+
+    if model_family == "qianfan_ocr" and _LAYOUT_TAG_RE.search(norm):
+        cleaned = clean_prediction(norm)
+        pred, _ = recover_think_prediction("", cleaned)
+        return pred, (cleaned or None)
 
     return clean_prediction(norm), None
 
@@ -399,6 +405,29 @@ def _build_chat_messages(image: Image.Image, prompt_variant: str) -> list[dict[s
     return messages
 
 
+def _load_completed_vcd_ids(out_path: Path) -> tuple[set[str], list[str]]:
+    """Đọc các dòng JSONL hợp lệ đã hoàn thành trong `out_path` để chạy tiếp."""
+    completed: set[str] = set()
+    valid_lines: list[str] = []
+    if not out_path.is_file():
+        return completed, valid_lines
+    with out_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            stripped = line.strip()
+            if not stripped:
+                continue
+            try:
+                obj = json.loads(stripped)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(obj, dict) and "id" in obj:
+                rid = str(obj["id"])
+                if rid not in completed:
+                    completed.add(rid)
+                    valid_lines.append(json.dumps(obj, ensure_ascii=False))
+    return completed, valid_lines
+
+
 def run_vcd_hf_dataset(
     metadata_jsonl: str | Path,
     output_jsonl: str | Path,
@@ -410,6 +439,7 @@ def run_vcd_hf_dataset(
     vcd_config: VCDConfig | None = None,
     load_in_4bit: bool | None = None,
     method_name: str | None = None,
+    resume: bool = False,
 ) -> Path:
     """Chạy giải mã VCD (M3) qua HuggingFace `transformers` trên tập `metadata.jsonl`.
 
@@ -421,6 +451,24 @@ def run_vcd_hf_dataset(
     ensure_runtime_env()
     hw = detect_hardware_profile()
     load_cfg = recommend_hf_load_config(hw, load_in_4bit=load_in_4bit)
+
+    meta_rows = load_jsonl(metadata_jsonl)
+    out_path = Path(output_jsonl)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    open_mode = "w"
+    if resume and out_path.is_file():
+        completed_ids, valid_lines = _load_completed_vcd_ids(out_path)
+        raw_nonempty = sum(
+            1 for ln in out_path.read_text(encoding="utf-8").splitlines() if ln.strip()
+        )
+        if len(valid_lines) != raw_nonempty:
+            with out_path.open("w", encoding="utf-8") as f:
+                for ln in valid_lines:
+                    f.write(ln + "\n")
+        meta_rows = [m for m in meta_rows if str(m["id"]) not in completed_ids]
+        if not meta_rows:
+            return out_path
+        open_mode = "a"
 
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor
@@ -449,11 +497,17 @@ def run_vcd_hf_dataset(
     if load_cfg["use_4bit"]:
         from transformers import BitsAndBytesConfig
 
+        skip_modules = (
+            ["vision_model", "mlp1", "lm_head"]
+            if model_family == "qianfan_ocr"
+            else ["visual", "lm_head", "mtp"]
+        )
         model_kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_compute_dtype=compute_dtype,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_use_double_quant=True,
+            llm_int8_skip_modules=skip_modules,
         )
         model_kwargs["dtype"] = compute_dtype
     else:
@@ -495,9 +549,6 @@ def run_vcd_hf_dataset(
         elif isinstance(raw_eos, (list, tuple, set)):
             eos_ids.update(int(x) for x in raw_eos)
 
-    meta_rows = load_jsonl(metadata_jsonl)
-    out_path = Path(output_jsonl)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     device = next(model.parameters()).device
 
     def _get_rope_deltas() -> Any:
@@ -536,7 +587,7 @@ def run_vcd_hf_dataset(
         return moved
 
     try:
-        with out_path.open("w", encoding="utf-8") as out_f:
+        with out_path.open(open_mode, encoding="utf-8") as out_f:
             for meta in meta_rows:
                 sample_id = str(meta["id"])
                 img_path = _resolve_image_path(str(meta["image_path"]))
@@ -757,6 +808,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Tắt lượng tử hóa 4-bit bitsandbytes, nạp BF16/FP16/FP32.",
     )
     ap.add_argument("--method-name", default=None, help="Ghi đè nhãn trường `method` trong JSONL.")
+    ap.add_argument(
+        "--resume",
+        action="store_true",
+        help="Chạy tiếp từ các dòng JSONL hợp lệ đã lưu trong --output-jsonl.",
+    )
 
     # Tiện ích xuất riêng ảnh nhiễu v' để minh họa trong báo cáo / slide mà không cần GPU
     ap.add_argument(
@@ -816,6 +872,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         vcd_config=cfg,
         load_in_4bit=args.force_4bit,
         method_name=args.method_name,
+        resume=bool(args.resume),
     )
     print(f"[M3 VCD | alpha={cfg.alpha} beta={cfg.beta} mode={cfg.perturbation}] Hoàn tất -> {out_path}")
     return 0

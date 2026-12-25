@@ -1,10 +1,165 @@
-id,n_errors,nhan_xet
-code-0000-noisy,1,"Ảnh ghi 123456879. Qianfan think có đúng dãy này trong reasoning nhưng prediction rỗng. Không thấy đảo 87 thành 78."
-code-c0000-noisy,1,"Mã đối chứng 123456789 cũng nằm trong reasoning của Qianfan think. Prediction rỗng nên sai toàn ảnh."
-misspelling-0000-clean,2,"Ảnh kết thúc bằng thôn. Qwen think và M2 prefer_think thêm g thành thông, đúng mẫu ghi đè. Bản nothink giữ nguyên."
-nonword-0000-clean,12,"Ảnh ghi khếp. Qwen nothink, M2 prefer_direct và char_guard đổi thành khách. Chín bản còn lại ghi khép, mất mũ nhưng giữ thanh sắc."
-nonword-0000-noisy,12,"Cả 12 cấu hình cho khép thay vì khếp. Cùng lỗi mất mũ như nhiều bản ở ảnh rõ, không đủ cơ sở quy cho nhiễu."
-odd_number-0000-clean,2,"Ảnh ghi thập kỷ và 100. Qianfan think trả rỗng. M2 prefer_think lấy tháp kỷ, giữ đúng 100 nhưng đổi cả dấu phụ và thanh của ậ."
-odd_number-0000-noisy,1,"Qianfan think bỏ trống dự đoán dù reasoning chứa đúng 100 năm. Không ghi nhận đổi thành 10."
-odd_number-c0000-clean,1,"Ảnh đối chứng ghi 10 năm. Qianfan think chỉ có văn bản trong reasoning. M2 phục hồi được."
-odd_number-c0000-noisy,1,"Đối chứng nhiễu cũng bị rỗng ở Qianfan think dù reasoning đúng. Hiện tượng này xảy ra ở cả ảnh rõ và nhiễu."
+model,mode,method,id,outcome,error_category,trang_thai,nhan_xet
+Qwen/Qwen3.5-4B,crosscheck,m2,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,crosscheck,m2,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,crosscheck,m2,nonword-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'khếp' -> 'khách'.
+Qwen/Qwen3.5-4B,crosscheck,m2,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,crosscheck,m2_anti_override,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,crosscheck,m2_anti_override,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,crosscheck,m2_anti_override,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,crosscheck,m2_char_guard,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,crosscheck,m2_char_guard,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,crosscheck,m2_char_guard,nonword-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'khếp' -> 'khách'.
+Qwen/Qwen3.5-4B,crosscheck,m2_char_guard,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,crosscheck,m2_prefer_think,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,crosscheck,m2_prefer_think,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,crosscheck,m2_prefer_think,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'khếp' -> 'khách'.
+Qwen/Qwen3.5-4B,nothink,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline_en,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline_en,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,baseline_en,nonword-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'khếp' -> 'khách'.
+Qwen/Qwen3.5-4B,nothink,baseline_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_anti_override_vi,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_anti_override_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_anti_override_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_char_by_char_vi,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_char_by_char_vi,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_char_by_char_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_char_by_char_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_think_faithful_vi,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_think_faithful_vi,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_think_faithful_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_think_faithful_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_verbatim_en,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_verbatim_en,misspelling-0000-noisy,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m1_verbatim_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_verbatim_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_verbatim_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m1_verbatim_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_blank,code-0000-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='123456879', pred_span='12345679')."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_blank,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m3_vcd_blank,misspelling-0000-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_blank,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_blank,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_diffusion_noise,code-0000-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='123456879', pred_span='12345679')."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_diffusion_noise,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m3_vcd_diffusion_noise,misspelling-0000-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_diffusion_noise,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_diffusion_noise,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_glyph_blur,code-0000-noisy,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='123456879', pred_span='12345679')."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_glyph_blur,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,nothink,m3_vcd_glyph_blur,misspelling-0000-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_glyph_blur,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,m3_vcd_glyph_blur,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_anti_override_vi,misspelling-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_anti_override_vi,misspelling-c0000-noisy,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_anti_override_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_anti_override_vi,nonword-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,code-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,misspelling-0000-clean,override,override,có dự đoán,Ghi đè vùng đích 'thôn' -> 'thông'.
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,misspelling-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,misspelling-c0000-noisy,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,nonword-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,odd_number-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,rare_name-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_char_by_char_vi,rare_name-c0000-noisy,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,code-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,misspelling-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,misspelling-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,misspelling-c0000-clean,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,nonword-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,nonword-c0000-clean,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,odd_number-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_think_faithful_vi,rare_name-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_en,code-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_en,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,m1_verbatim_en,misspelling-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_verbatim_en,nonword-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_en,odd_number-0000-noisy,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,misspelling-0000-clean,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,misspelling-c0000-clean,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,nonword-c0000-noisy,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,odd_number-c0000-clean,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,m1_verbatim_vi,odd_number-c0000-noisy,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+baidu/Qianfan-OCR,crosscheck,m2,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2_anti_override,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2_anti_override,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2_char_guard,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2_char_guard,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2_prefer_think,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,crosscheck,m2_prefer_think,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,crosscheck,m2_prefer_think,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_anti_override_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_anti_override_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_char_by_char_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_char_by_char_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_think_faithful_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_think_faithful_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_verbatim_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_verbatim_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_verbatim_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m1_verbatim_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,odd_number-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,odd_number-0000-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,odd_number-c0000-clean,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,rare_name-0000-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='Hòe', pred_span='Hèe')."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,rare_name-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,m3_vcd_blank,rare_name-c0000-noisy,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,odd_number-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,odd_number-0000-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,odd_number-c0000-clean,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,rare_name-0000-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='Hòe', pred_span='Hèe')."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,rare_name-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,m3_vcd_diffusion_noise,rare_name-c0000-noisy,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,odd_number-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,odd_number-0000-noisy,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,odd_number-c0000-clean,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,rare_name-0000-clean,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='Hòe', pred_span='Hèe')."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,rare_name-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,m3_vcd_glyph_blur,rare_name-c0000-noisy,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_anti_override_vi,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,m1_anti_override_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_anti_override_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_char_by_char_vi,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,m1_char_by_char_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_char_by_char_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_think_faithful_vi,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,m1_think_faithful_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_think_faithful_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_verbatim_en,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_verbatim_en,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_verbatim_vi,misspelling-0000-clean,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,m1_verbatim_vi,nonword-0000-clean,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_verbatim_vi,nonword-0000-noisy,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,m1_verbatim_vi,rare_name-c0000-noisy,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."

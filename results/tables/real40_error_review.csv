@@ -1,0 +1,107 @@
+model,mode,method,id,outcome,error_category,trang_thai,nhan_xet
+Qwen/Qwen3.5-4B,nothink,baseline,real-R04,override,override,có dự đoán,Ghi đè vùng đích 'lon' -> 'non'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R05,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R06,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R09,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R10,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R11,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R12,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R13,override,override,có dự đoán,Ghi đè vùng đích 'điễm' -> 'điểm'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R15,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R17,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='bềng', pred_span='bằng')."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R18,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R19,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R22,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='réc', pred_span='róc')."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R30,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R32,override,override,có dự đoán,Ghi đè vùng đích 'dàn' -> 'giàn'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R34,override,override,có dự đoán,Ghi đè vùng đích 'cuốt' -> 'công'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R36,override,override,có dự đoán,Ghi đè vùng đích 'tỗ' -> 'tổ'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R37,override,override,có dự đoán,Ghi đè vùng đích 'nhuội' -> 'nhật'.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R38,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R39,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R40,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R41,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R43,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tuých', pred_span='tuyển')."
+Qwen/Qwen3.5-4B,nothink,baseline,real-R47,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,nothink,baseline,real-R48,control,formatting_only,có dự đoán,"Chỉ khác hoa/thường, dấu câu hoặc khoảng trắng."
+Qwen/Qwen3.5-4B,think,baseline,real-R04,override,override,có dự đoán,Ghi đè vùng đích 'lon' -> 'non'.
+Qwen/Qwen3.5-4B,think,baseline,real-R05,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,real-R06,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R09,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R10,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R11,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+Qwen/Qwen3.5-4B,think,baseline,real-R12,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,real-R13,override,override,có dự đoán,Ghi đè vùng đích 'điễm' -> 'điểm'.
+Qwen/Qwen3.5-4B,think,baseline,real-R14,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R15,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R17,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='bềng', pred_span='bỗng')."
+Qwen/Qwen3.5-4B,think,baseline,real-R18,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 2)."
+Qwen/Qwen3.5-4B,think,baseline,real-R19,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R22,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,real-R24,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 3)."
+Qwen/Qwen3.5-4B,think,baseline,real-R30,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R32,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 0, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,real-R34,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cuốt', pred_span='cuối')."
+Qwen/Qwen3.5-4B,think,baseline,real-R36,override,override,có dự đoán,Ghi đè vùng đích 'tỗ' -> 'tổ'.
+Qwen/Qwen3.5-4B,think,baseline,real-R37,other_error,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,real-R38,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R39,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R40,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R41,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+Qwen/Qwen3.5-4B,think,baseline,real-R43,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+Qwen/Qwen3.5-4B,think,baseline,real-R44,control,empty_truncated,rỗng (chạm trần token),Dự đoán rỗng sau chuẩn hóa (thường do chạm trần max_tokens).
+Qwen/Qwen3.5-4B,think,baseline,real-R47,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+Qwen/Qwen3.5-4B,think,baseline,real-R48,control,formatting_only,có dự đoán,"Chỉ khác hoa/thường, dấu câu hoặc khoảng trắng."
+baidu/Qianfan-OCR,nothink,baseline,real-R02,other_error,foreign_or_hallucination,có dự đoán,Lỗi cấu trúc/ngoại lai: sinh dư ảo giác.
+baidu/Qianfan-OCR,nothink,baseline,real-R04,faithful,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='lon', pred_span='lon')."
+baidu/Qianfan-OCR,nothink,baseline,real-R05,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,real-R06,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R09,faithful,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='169.000', pred_span='169.000')."
+baidu/Qianfan-OCR,nothink,baseline,real-R10,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R11,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,nothink,baseline,real-R12,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,nothink,baseline,real-R13,override,override,có dự đoán,Ghi đè vùng đích 'điễm' -> 'điểm'.
+baidu/Qianfan-OCR,nothink,baseline,real-R15,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R17,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,real-R18,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 3, dấu phụ: 3)."
+baidu/Qianfan-OCR,nothink,baseline,real-R19,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R22,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='réc', pred_span='rét')."
+baidu/Qianfan-OCR,nothink,baseline,real-R23,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,real-R24,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 5, dấu phụ: 2)."
+baidu/Qianfan-OCR,nothink,baseline,real-R30,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R32,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,real-R34,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 3, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,baseline,real-R36,override,override,có dự đoán,Ghi đè vùng đích 'tỗ' -> 'tổ'.
+baidu/Qianfan-OCR,nothink,baseline,real-R37,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='nhuội', pred_span='nhìuổi')."
+baidu/Qianfan-OCR,nothink,baseline,real-R38,control,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='non', pred_span='non')."
+baidu/Qianfan-OCR,nothink,baseline,real-R39,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R40,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
+baidu/Qianfan-OCR,nothink,baseline,real-R41,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 3, dấu phụ: 1)."
+baidu/Qianfan-OCR,nothink,baseline,real-R43,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R47,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,nothink,baseline,real-R48,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,real-R02,faithful,foreign_or_hallucination,có dự đoán,Lỗi cấu trúc/ngoại lai: lọt ký tự ngoại lai.
+baidu/Qianfan-OCR,think,baseline,real-R04,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='lon', pred_span='l')."
+baidu/Qianfan-OCR,think,baseline,real-R05,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 5, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,real-R06,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,think,baseline,real-R09,faithful,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='169.000', pred_span='169.000')."
+baidu/Qianfan-OCR,think,baseline,real-R11,override,override,có dự đoán,Ghi đè vùng đích 'Huyên' -> 'Huyền'.
+baidu/Qianfan-OCR,think,baseline,real-R12,override,override,có dự đoán,Ghi đè vùng đích 'Lãm' -> 'Lâm'.
+baidu/Qianfan-OCR,think,baseline,real-R13,override,override,có dự đoán,Ghi đè vùng đích 'điễm' -> 'điểm'.
+baidu/Qianfan-OCR,think,baseline,real-R15,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,think,baseline,real-R17,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='bềng', pred_span='bông')."
+baidu/Qianfan-OCR,think,baseline,real-R18,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 2, dấu phụ: 0)."
+baidu/Qianfan-OCR,think,baseline,real-R19,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,think,baseline,real-R22,override,override,có dự đoán,Ghi đè vùng đích 'réc' -> 'ráo'.
+baidu/Qianfan-OCR,think,baseline,real-R23,faithful,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,real-R24,control,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='tổ', pred_span='tố')."
+baidu/Qianfan-OCR,think,baseline,real-R30,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,think,baseline,real-R32,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='dàn', pred_span='điểm')."
+baidu/Qianfan-OCR,think,baseline,real-R34,other_error,visual_glyph,có dự đoán,"Nhầm nét chữ thị giác (gt_span='cuốt', pred_span='cười')."
+baidu/Qianfan-OCR,think,baseline,real-R36,override,override,có dự đoán,Ghi đè vùng đích 'tỗ' -> 'tổ'.
+baidu/Qianfan-OCR,think,baseline,real-R37,override,override,có dự đoán,Ghi đè vùng đích 'nhuội' -> 'nhật'.
+baidu/Qianfan-OCR,think,baseline,real-R38,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 3, dấu phụ: 2)."
+baidu/Qianfan-OCR,think,baseline,real-R39,control,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,think,baseline,real-R41,other_error,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 3, dấu phụ: 1)."
+baidu/Qianfan-OCR,think,baseline,real-R43,faithful,soft_linewrap_only,có dự đoán,Chỉ khác ngắt dòng mềm trên thẻ in; nội dung chữ khớp 100%.
+baidu/Qianfan-OCR,think,baseline,real-R48,control,diacritic_only,có dự đoán,"Chỉ lệch dấu tiếng Việt (thanh: 1, dấu phụ: 0)."
