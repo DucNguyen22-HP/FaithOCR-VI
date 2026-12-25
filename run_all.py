@@ -85,21 +85,47 @@ class ProfileConfig:
     n_base: int
     use_smoke_subset: bool
     tag: str
+    subdir: str | None = None
+    expected_rows: int | None = None
     fixed_metadata: Path | None = None
 
 
 PROFILES: dict[ProfileName, ProfileConfig] = {
-    "smoke20": ProfileConfig(name="smoke20", n_base=40, use_smoke_subset=True, tag="smoke20"),
-    "pilot200": ProfileConfig(name="pilot200", n_base=40, use_smoke_subset=False, tag="pilot200"),
-    "full1000": ProfileConfig(name="full1000", n_base=200, use_smoke_subset=False, tag="full1000"),
+    "smoke20": ProfileConfig(
+        name="smoke20",
+        n_base=40,
+        use_smoke_subset=True,
+        tag="smoke20",
+        subdir=None,
+        expected_rows=20,
+    ),
+    "pilot200": ProfileConfig(
+        name="pilot200",
+        n_base=40,
+        use_smoke_subset=False,
+        tag="pilot200",
+        subdir=None,
+        expected_rows=200,
+    ),
+    "full1000": ProfileConfig(
+        name="full1000",
+        n_base=200,
+        use_smoke_subset=False,
+        tag="full1000",
+        subdir="full1000",
+        expected_rows=1000,
+    ),
     "real40": ProfileConfig(
         name="real40",
         n_base=40,
         use_smoke_subset=False,
         tag="real40",
         fixed_metadata=REPO_ROOT / "data" / "real" / "labels.jsonl",
+        expected_rows=40,
     ),
 }
+
+VALID_M3_PERTURBATIONS: tuple[str, ...] = ("diffusion_noise", "glyph_blur", "blank")
 
 
 def _format_cmd(cmd: Sequence[str]) -> str:
@@ -128,13 +154,19 @@ def _run_step_cmd(cmd: Sequence[str], *, dry_run: bool, label: str) -> None:
     print(f"<<< [{label}] Hoàn tất ({elapsed:.2f}s)")
 
 
+def resolve_data_dir(profile_cfg: ProfileConfig, base_data_dir: Path) -> Path:
+    """Trả về thư mục dữ liệu riêng cho profile để tránh ghi đè chéo `pilot200` ↔ `full1000`."""
+    return base_data_dir / profile_cfg.subdir if profile_cfg.subdir else base_data_dir
+
+
 def resolve_metadata_path(profile_cfg: ProfileConfig, data_out_dir: Path) -> Path:
     """Trả về đường dẫn file `metadata*.jsonl` tương ứng với profile."""
     if profile_cfg.fixed_metadata is not None:
         return profile_cfg.fixed_metadata
+    profile_dir = resolve_data_dir(profile_cfg, data_out_dir)
     if profile_cfg.use_smoke_subset:
-        return data_out_dir / "metadata_smoke20.jsonl"
-    return data_out_dir / "metadata.jsonl"
+        return profile_dir / "metadata_smoke20.jsonl"
+    return profile_dir / "metadata.jsonl"
 
 
 def raw_output_path(raw_dir: Path, model_slug: str, prompt_variant: str, mode: str, tag: str) -> Path:
@@ -151,6 +183,11 @@ def m2_output_path(raw_dir: Path, model_slug: str, prompt_variant: str, strategy
 def m3_output_path(raw_dir: Path, model_slug: str, prompt_variant: str, perturbation: str, mode: str, tag: str) -> Path:
     """Định dạng chuẩn tên file kết quả M3 (VCD) trong `results/raw/`."""
     return raw_dir / f"{model_slug}_{prompt_variant}_m3_{perturbation}_{mode}_{tag}.jsonl"
+
+
+def _count_nonempty_lines(path: Path) -> int:
+    with path.open("r", encoding="utf-8") as f:
+        return sum(1 for line in f if line.strip())
 
 
 def step_data(
@@ -172,10 +209,21 @@ def step_data(
         )
         return profile_cfg.fixed_metadata
 
+    profile_dir = resolve_data_dir(profile_cfg, data_out_dir)
     target_meta = resolve_metadata_path(profile_cfg, data_out_dir)
     if target_meta.is_file() and not force_regenerate and not dry_run:
-        print(f"[data] Đã có sẵn {target_meta.relative_to(REPO_ROOT)} (dùng --force-data để sinh lại).")
-        return target_meta
+        actual_rows = _count_nonempty_lines(target_meta)
+        try:
+            display_meta = target_meta.relative_to(REPO_ROOT)
+        except ValueError:
+            display_meta = target_meta
+        if profile_cfg.expected_rows is None or actual_rows == profile_cfg.expected_rows:
+            print(f"[data] Đã có sẵn {display_meta} ({actual_rows} dòng; dùng --force-data để sinh lại).")
+            return target_meta
+        print(
+            f"[data] Số dòng hiện tại ({actual_rows}) không khớp profile "
+            f"{profile_cfg.name} ({profile_cfg.expected_rows}) -> sinh lại."
+        )
 
     assets_dir = REPO_ROOT / "data" / "assets"
     if not skip_fetch_assets and (dry_run or not assets_dir.is_dir()):
@@ -186,7 +234,7 @@ def step_data(
             py_exe,
             "data/generate.py",
             "--out",
-            str(data_out_dir),
+            str(profile_dir),
             "--n-base",
             str(profile_cfg.n_base),
             "--seed",
@@ -196,7 +244,7 @@ def step_data(
         label="data:generate",
     )
 
-    full_meta = data_out_dir / "metadata.jsonl"
+    full_meta = profile_dir / "metadata.jsonl"
     _run_step_cmd(
         [py_exe, "data/validate.py", str(full_meta)],
         dry_run=dry_run,
@@ -223,6 +271,7 @@ def step_infer(
     tag: str,
     max_tokens_direct: int,
     max_tokens_think: int,
+    expected_rows: int | None = None,
     skip_existing: bool = False,
     dry_run: bool,
 ) -> list[Path]:
@@ -235,10 +284,22 @@ def step_infer(
                 ("think", "--thinking", max_tokens_think),
             ):
                 out_jsonl = raw_output_path(raw_dir, m.slug, variant, mode_str, tag)
+                resume_flag = False
                 if skip_existing and not dry_run and out_jsonl.is_file() and out_jsonl.stat().st_size > 0:
-                    print(f"[infer] Đã có sẵn {out_jsonl.relative_to(REPO_ROOT)}, bỏ qua.")
-                    produced.append(out_jsonl)
-                    continue
+                    actual_rows = _count_nonempty_lines(out_jsonl)
+                    try:
+                        display_out = out_jsonl.relative_to(REPO_ROOT)
+                    except ValueError:
+                        display_out = out_jsonl
+                    if expected_rows is None or actual_rows >= expected_rows:
+                        print(f"[infer] Đã có sẵn {display_out} ({actual_rows} dòng), bỏ qua.")
+                        produced.append(out_jsonl)
+                        continue
+                    print(
+                        f"[infer] Phát hiện file dang dở {display_out} "
+                        f"({actual_rows}/{expected_rows} dòng) -> chạy tiếp (--resume)."
+                    )
+                    resume_flag = True
                 cmd = [
                     py_exe,
                     "models/runners.py",
@@ -255,6 +316,8 @@ def step_infer(
                     "--output-jsonl",
                     str(out_jsonl),
                 ]
+                if resume_flag:
+                    cmd.append("--resume")
                 _run_step_cmd(cmd, dry_run=dry_run, label=f"infer:{m.slug}:{variant}:{mode_str}")
                 produced.append(out_jsonl)
     return produced
@@ -322,38 +385,59 @@ def step_m3(
     raw_dir: Path,
     *,
     tag: str,
-    perturbation: str,
+    perturbations: Sequence[str],
     alpha: float,
     beta: float,
     max_tokens: int,
+    expected_rows: int | None = None,
+    skip_existing: bool = False,
     dry_run: bool,
 ) -> list[Path]:
     """Bước 4 (tùy chọn): Chạy giải mã tương phản theo ảnh M3 (VCD) qua HuggingFace logits."""
     produced: list[Path] = []
     for m in models:
-        out_jsonl = m3_output_path(raw_dir, m.slug, "baseline", perturbation, "nothink", tag)
-        cmd = [
-            py_exe,
-            "-m",
-            "methods.vcd",
-            "--model",
-            m.repo_id,
-            "--metadata-jsonl",
-            str(metadata_path),
-            "--output-jsonl",
-            str(out_jsonl),
-            "--perturbation",
-            perturbation,
-            "--alpha",
-            str(alpha),
-            "--beta",
-            str(beta),
-            "--no-thinking",
-            "--max-tokens",
-            str(max_tokens),
-        ]
-        _run_step_cmd(cmd, dry_run=dry_run, label=f"m3:{m.slug}:{perturbation}")
-        produced.append(out_jsonl)
+        for perturbation in perturbations:
+            out_jsonl = m3_output_path(raw_dir, m.slug, "baseline", perturbation, "nothink", tag)
+            resume_flag = False
+            if skip_existing and not dry_run and out_jsonl.is_file() and out_jsonl.stat().st_size > 0:
+                actual_rows = _count_nonempty_lines(out_jsonl)
+                try:
+                    display_out = out_jsonl.relative_to(REPO_ROOT)
+                except ValueError:
+                    display_out = out_jsonl
+                if expected_rows is None or actual_rows >= expected_rows:
+                    print(f"[m3] Đã có sẵn {display_out} ({actual_rows} dòng), bỏ qua.")
+                    produced.append(out_jsonl)
+                    continue
+                print(
+                    f"[m3] Phát hiện file dang dở {display_out} "
+                    f"({actual_rows}/{expected_rows} dòng) -> chạy tiếp (--resume)."
+                )
+                resume_flag = True
+            cmd = [
+                py_exe,
+                "-m",
+                "methods.vcd",
+                "--model",
+                m.repo_id,
+                "--metadata-jsonl",
+                str(metadata_path),
+                "--output-jsonl",
+                str(out_jsonl),
+                "--perturbation",
+                perturbation,
+                "--alpha",
+                str(alpha),
+                "--beta",
+                str(beta),
+                "--no-thinking",
+                "--max-tokens",
+                str(max_tokens),
+            ]
+            if resume_flag:
+                cmd.append("--resume")
+            _run_step_cmd(cmd, dry_run=dry_run, label=f"m3:{m.slug}:{perturbation}")
+            produced.append(out_jsonl)
     return produced
 
 
@@ -413,6 +497,7 @@ def step_eval(
         str(metadata_path),
         "--predictions",
         *[str(p) for p in prediction_files],
+        "--strict-ids",
         "--out-csv",
         str(out_csv),
         "--out-json",
@@ -436,6 +521,7 @@ def step_eval(
             str(metadata_path),
             "--predictions",
             *[str(p) for p in prediction_files],
+            "--strict-ids",
             "--group-by",
             extra_group,
             "--out-csv",
@@ -458,6 +544,22 @@ def step_eval(
             ],
             dry_run=dry_run,
             label=f"eval:stats:{tag}",
+        )
+
+    taxonomy_script = REPO_ROOT / "eval" / "taxonomy.py"
+    if taxonomy_script.is_file():
+        _run_step_cmd(
+            [
+                py_exe,
+                "-m",
+                "eval.taxonomy",
+                "--per-sample",
+                str(out_per_sample),
+                "--out-dir",
+                str(tables_dir),
+            ],
+            dry_run=dry_run,
+            label=f"eval:taxonomy:{tag}",
         )
 
     plots_script = REPO_ROOT / "eval" / "plots.py"
@@ -535,14 +637,23 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--prompts",
         default="baseline",
-        help="Danh sách biến thể prompt cho infer & m2 (vd: baseline,m1_verbatim_vi,m1_anti_override_vi).",
+        help="Danh sách biến thể prompt cho infer (vd: baseline,m1_verbatim_vi,m1_anti_override_vi).",
+    )
+    ap.add_argument(
+        "--m2-prompts",
+        default="baseline",
+        help="Danh sách biến thể prompt cho m2, phân cách dấu phẩy hoặc 'all' để chạy cho mọi prompt trong --prompts (mặc định: baseline).",
     )
     ap.add_argument(
         "--m2-strategies",
-        default="prefer_direct,anti_override,char_guard",
-        help="Các chiến lược trọng tài M2 cần chạy ablation (mặc định: prefer_direct,anti_override,char_guard).",
+        default="prefer_direct,anti_override,char_guard,prefer_think",
+        help="Các chiến lược trọng tài M2 cần chạy ablation (mặc định: prefer_direct,anti_override,char_guard,prefer_think).",
     )
-    ap.add_argument("--m3-perturbation", default="diffusion_noise", help="Chế độ nhiễu VCD cho M3.")
+    ap.add_argument(
+        "--m3-perturbation",
+        default="diffusion_noise",
+        help="Một hoặc nhiều chế độ nhiễu VCD cho M3, phân cách dấu phẩy trong {diffusion_noise,glyph_blur,blank}.",
+    )
     ap.add_argument("--m3-alpha", type=float, default=1.0, help="Hệ số alpha cho M3 VCD.")
     ap.add_argument("--m3-beta", type=float, default=0.1, help="Ngưỡng APC beta cho M3 VCD.")
     ap.add_argument("--seed", type=int, default=2026, help="Random seed cố định để tái lập dữ liệu (mặc định: 2026).")
@@ -569,7 +680,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     selected_models = [MODEL_BY_SLUG[s] for s in model_slugs]
 
     prompt_variants = [p.strip() for p in args.prompts.split(",") if p.strip()]
+    m2_prompt_variants = (
+        prompt_variants
+        if args.m2_prompts.strip().lower() == "all"
+        else [p.strip() for p in args.m2_prompts.split(",") if p.strip()]
+    )
     m2_strategies = [s.strip() for s in args.m2_strategies.split(",") if s.strip()]
+    m3_perturbations = [p.strip() for p in args.m3_perturbation.split(",") if p.strip()]
+    unknown_perts = [p for p in m3_perturbations if p not in VALID_M3_PERTURBATIONS]
+    if unknown_perts:
+        ap.error(
+            f"Chế độ nhiễu M3 không hợp lệ: {unknown_perts}. "
+            f"Chọn trong {list(VALID_M3_PERTURBATIONS)}."
+        )
 
     data_out_dir = REPO_ROOT / "data" / "generated"
     raw_dir = REPO_ROOT / "results" / "raw"
@@ -610,6 +733,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             tag=profile_cfg.tag,
             max_tokens_direct=args.max_tokens_direct,
             max_tokens_think=args.max_tokens_think,
+            expected_rows=profile_cfg.expected_rows,
             skip_existing=args.skip_existing,
             dry_run=args.dry_run,
         )
@@ -618,7 +742,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         m2_files = step_m2(
             args.python,
             selected_models,
-            prompt_variants,
+            m2_prompt_variants,
             m2_strategies,
             raw_dir,
             tables_dir,
@@ -634,10 +758,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             metadata_path,
             raw_dir,
             tag=profile_cfg.tag,
-            perturbation=args.m3_perturbation,
+            perturbations=m3_perturbations,
             alpha=args.m3_alpha,
             beta=args.m3_beta,
             max_tokens=args.max_tokens_direct,
+            expected_rows=profile_cfg.expected_rows,
+            skip_existing=args.skip_existing,
             dry_run=args.dry_run,
         )
         planned_preds.extend(m3_files)

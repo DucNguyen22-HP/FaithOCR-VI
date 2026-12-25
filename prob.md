@@ -79,3 +79,35 @@ Mọi người xem qua rồi **confirm giúp mình 2 ý** nhé:
 4. **Chưa chạy `full1000` và chưa đồng bộ lại tài liệu báo cáo/phụ thuộc:**
    * Tập chính `full1000` (`--n-base 200 --seed 2026`) chưa được chạy do thời lượng GPU ước tính ~1,5–2+ giờ trên RTX 4060 Laptop 8 GB.
    * `report/ocr_evaluation.md` và `results/tables/pilot200_error_review.csv` vẫn đang phản ánh số liệu cũ trước khi sửa parser (chỉ có Qianfan, 104/200 bản rỗng, chưa có `Qwen3.5-4B`, `real40` và M3) — cần cập nhật lại theo kết quả mới.
+
+
+---
+
+## Cập nhật sau khi hoàn tất pipeline `full1000`, đồng bộ `smoke20`/`pilot200`/`real40`, M3 bảo vệ tháp thị giác & nâng cấp `eval/` (2026-12-25)
+
+### A. Các sửa đổi giao thức & kỹ thuật đã triển khai
+1. **Tách biệt dữ liệu & chống lệch cấu hình trong `run_all.py`:**
+   * Tách `full1000` sang `data/generated/full1000/` (`pilot200` giữ nguyên tại `data/generated/metadata.jsonl`, kiểm tra số dòng `expected_rows`).
+   * Bật `--strict-ids` cho cả 3 lệnh `eval.metrics`, mặc định đủ 4 chiến lược M2 (`prefer_direct,anti_override,char_guard,prefer_think`), bổ sung `--m2-prompts` (mặc định `baseline`), hỗ trợ nhiều chế độ nhiễu M3 phân cách dấu phẩy và tự động `--resume` cho file đầu ra dang dở.
+   * Tự động gọi `eval.taxonomy` ngay trong bước `eval`.
+2. **Sửa lỗi runner & đồng bộ giao thức:**
+   * `models/runners.py`: sửa `get_runner()` không còn ghi đè `config.model`; gỡ `temperature=0.0` gán cứng trong `run_m1_suite()`; bổ sung checkpoint ghi từng batch và cờ `--resume`.
+   * `methods/crosscheck.py`: truyền rõ `model` vào `get_runner(model, config=...)` trong `run_crosscheck_online()`.
+   * `methods/vcd.py`: đồng bộ `split_thinking_output()` theo `model_family` (`qwen3_5` không rò suy luận chưa đóng `</think>` vào `prediction`); bổ sung `--resume`; bảo vệ tháp thị giác, projector và `lm_head` khỏi lượng tử hóa NF4 4-bit bằng `llm_int8_skip_modules` (chạy sạch trên RTX 4060 Laptop 8 GB, 0 OOM).
+3. **Nâng cấp đánh giá, kiểm định & phân loại lỗi (`eval/`, `notebooks/`):**
+   * `eval/metrics.py`: mở rộng `_OUTER_PUNCT` gồm ngoặc cong Unicode (`“”‘’`), chuẩn hóa `_TRAILING_LINE_WS_RE` an toàn theo lát cắt biên `anomaly_start`/`anomaly_end`, bổ sung 5 cột tổng hợp (`override_rate_nonempty`, `faithful_rate_nonempty`, `cer_micro_nonempty`, `cer_currency_norm`, `wer_currency_norm`).
+   * `eval/stats.py`: bổ sung kiểm định dấu hai phía theo cụm `base_id` (`cluster_override_improved`, `cluster_override_worsened`, `cluster_sign_p`) để khử nhân cỡ mẫu giữa 5 mức độ khó.
+   * `eval/taxonomy.py` (mới): phân loại 8 nhóm lỗi loại trừ lẫn nhau, đếm `dong_to_symbol_chars`, và xuất tự động `{profile}_error_taxonomy.csv` + `{profile}_error_review.csv` tương thích `validate='one_to_one'` với `notebooks/error_analysis.ipynb`.
+   * `notebooks/error_analysis.ipynb`: tự động tìm ảnh trên `data/generated/images/`, `data/generated/full1000/images/` và `data/real/photos/`.
+
+### B. Toàn bộ các tập đã hoàn tất đồng nhất (0 lỗi ghép ID, 100% qua `--strict-ids`)
+* **`smoke20`** (42 file × 20 dòng): đủ cả 7 biến thể prompt, 4 chiến lược M2 trên `baseline`, 3 chế độ nhiễu M3 bảo vệ tháp thị giác cho cả 2 model.
+* **`real40`** (26 file × 40 dòng): `baseline`, `m1_verbatim_vi`, `m1_anti_override_vi`, 4 M2, 3 M3 bảo vệ tháp thị giác + mốc đối chứng HF 4-bit `alpha=0.0, beta=1.0` (`results/tables/real40_m3_hf_control_summary.csv`).
+* **`pilot200`** (22 file × 200 dòng): `baseline`, `m1_verbatim_vi`, `m1_anti_override_vi`, 4 M2, M3 `diffusion_noise` bảo vệ tháp thị giác.
+* **`full1000`** (16 file × 1.000 dòng): `baseline`, `m1_verbatim_vi` × `nothink`/`think` + 4 M2 cho cả 2 model.
+* **`report/ocr_evaluation.md`** đã được viết lại toàn bộ theo số liệu thực đo mới nhất của cả 4 profile; toàn bộ 4 file `*_error_review.csv` và `*_error_taxonomy.csv` đã được làm mới.
+
+### C. Các ghi chú còn mở (định hướng nghiên cứu tiếp)
+* `Qwen/Qwen3.5-4B think` trên `full1000` vẫn chạm trần `max_tokens=1024` ở **85/1.000** (`baseline`) và **197/1.000** (`m1_verbatim_vi`) ảnh (đã được bóc tách qua `cer_micro_nonempty = 1,24% / 1,50%`). Có thể khảo sát thêm `--max-tokens 2048` trên `real40` nếu muốn đánh giá chi phí–lợi ích mở rộng ngân sách token.
+* `baidu/Qianfan-OCR` vẫn có thiên hướng chuẩn hóa tiền tệ `đ → ₫` (27–199 lần trên `full1000`, 0% lỗi gán nhãn) — đã được tách rõ qua `cer_currency_norm` / `wer_currency_norm`.
+* Chưa chạy M3 trên `full1000` (do chi phí HuggingFace 4-bit trên 1.000 ảnh × 2 model ước tính ~3 giờ+).
