@@ -11,10 +11,10 @@
 
 | Profile | Nguồn dữ liệu | Số ảnh (bất thường / đối chứng) | Số cấu hình | Kiểm tra ghép ID (`n_left_only` / `n_right_only`) |
 |---|---|---:|---:|---:|
-| **`smoke20`** | [metadata_smoke20.jsonl](../data/generated/metadata_smoke20.jsonl) | 20 (10 / 10, 10 cụm gốc) | 42 (đủ 7 prompt, 4 M2, 3 M3) | 0 / 0 trên 60 cặp |
-| **`real40`** | [labels.jsonl](../data/real/labels.jsonl) + `data/real/photos/` | 40 (27 / 13, 40 thẻ in chụp thật) | 26 (3 prompt, 4 M2, 3 M3) + đối chứng HF 4-bit | 0 / 0 trên 36 cặp |
-| **`pilot200`** | [metadata.jsonl](../data/generated/metadata.jsonl) (`--n-base 40 --seed 2026`) | 200 (150 / 50, 40 cụm gốc × 5 độ khó) | 22 (3 prompt, 4 M2, M3 `diffusion_noise`) | 0 / 0 trên 32 cặp |
-| **`full1000`** | [full1000/metadata.jsonl](../data/generated/full1000/metadata.jsonl) (`--n-base 200 --seed 2026`) | 1.000 (750 / 250, 200 cụm gốc × 5 độ khó) | 16 (2 prompt, 4 M2) | 0 / 0 trên 24 cặp |
+| **`smoke20`** | [metadata_smoke20.jsonl](../data/generated/metadata_smoke20.jsonl) | 20 (10 / 10) | 42 (đủ 7 prompt, 4 M2, 3 M3) | 0 / 60 |
+| **`real40`** | [labels.jsonl](../data/real/labels.jsonl) + `data/real/photos/` | 40 (27 / 13) | 26 (3 prompt, 4 M2, 3 M3) | 0 / 36 |
+| **`pilot200`** | [metadata.jsonl](../data/generated/metadata.jsonl) (`--n-base 40 --seed 2026`) | 200 (150 / 50) | 22 (3 prompt, 4 M2, M3 `diffusion_noise`) | 0 / 32 |
+| **`full1000`** | [full1000/metadata.jsonl](../data/generated/full1000/metadata.jsonl) (`--n-base 200 --seed 2026`) | 1.000 (750 / 250) | 18 (2 prompt, 4 M2, M3 `diffusion_noise`) | 0 / 26 |
 
 * **Phần cứng thực đo:** NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM, SM 8.9), WSL2 Linux 6.18, `vllm==0.34.0`, `torch==2.14.0+cu132`, `transformers==5.22.2`, `bitsandbytes==0.51.0`.
 * **Giao thức giải mã đồng nhất (`models/runners.py:build_sampling_params`):**
@@ -34,19 +34,19 @@
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `Qwen3.5-4B` | `nothink` / `baseline` | **23,07%** (173) | 61,20% | 1,53% | 1,53% | 1,52% | 4,52% | 4,49% | 0,30% | 0 | 0,99 s |
 | `Qwen3.5-4B` | `think` / `baseline` | **15,07%** (`ne`: 16,87%) | 59,73% | 11,65% | **1,24%** | 11,65% | 14,31% | 14,31% | 2,38% | 85 | 12,85 s |
-| `Qwen3.5-4B` | `nothink` / `m1_verbatim_vi` | **14,40%** (108) | **68,40%** | **1,22%** | **1,22%** | **1,22%** | **4,27%** | **4,27%** | 0,37% | 0 | **0,79 s** |
+| `Qwen3.5-4B` | `nothink` / `m1_verbatim_vi` | **14,40%** | **68,40%** | **1,22%** | **1,22%** | **1,22%** | **4,27%** | **4,27%** | 0,37% | 0 | **0,79 s** |
 | `Qwen3.5-4B` | `think` / `m1_verbatim_vi` | **9,47%** (`ne`: 12,03%) | 57,20% | 18,96% | 1,50% | 18,91% | 21,62% | 21,41% | 13,47% | 197 | 29,86 s |
-| `Qwen3.5-4B` | `m2` (`prefer_direct`) | 23,07% (173) | 61,20% | 1,52% | 1,52% | 1,51% | 4,52% | 4,49% | **0,26%** | 0 | 13,84 s |
-| `Qwen3.5-4B` | `m2_anti_override` | 18,40% (138) | 63,73% | 1,45% | 1,45% | 1,44% | 4,56% | 4,52% | 0,35% | 0 | 13,84 s |
-| `Qwen3.5-4B` | `m2_char_guard` | 22,13% (166) | 61,07% | 1,54% | 1,54% | 1,53% | 4,62% | 4,58% | 0,31% | 0 | 13,84 s |
-| `Qwen3.5-4B` | `m2_prefer_think` | 17,33% (130) | 64,93% | 1,36% | 1,36% | 1,36% | 4,34% | 4,34% | 0,31% | 0 | 13,84 s |
-| `Qianfan-OCR` | `nothink` / `baseline` | 16,93% (127) | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 3,09 s |
-| `Qianfan-OCR` | `think` / `baseline` | 17,87% (134) | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 4,01 s |
-| `Qianfan-OCR` | `nothink` / `m1_verbatim_vi` | 16,67% (125) | 58,27% | 2,49% | 2,49% | **2,03%** | 9,15% | **7,10%** | 1,41% | 0 | 3,40 s |
-| `Qianfan-OCR` | `think` / `m1_verbatim_vi` | 17,07% (128) | 57,60% | 5,01% | 5,01% | 4,49% | 13,58% | 11,28% | 2,50% | 0 | 3,56 s |
-| `Qianfan-OCR` | `m2` / `m2_anti_override` | 16,93% (127) | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 7,10 s |
-| `Qianfan-OCR` | `m2_char_guard` | 16,93% (127) | 57,60% | 2,26% | 2,26% | 2,19% | 7,99% | 7,68% | 1,32% | 0 | 7,10 s |
-| `Qianfan-OCR` | `m2_prefer_think` | 17,87% (134) | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 7,10 s |
+| `Qwen3.5-4B` | `m2` (`prefer_direct`) | 23,07% | 61,20% | 1,52% | 1,52% | 1,51% | 4,52% | 4,49% | **0,26%** | 0 | 13,84 s |
+| `Qwen3.5-4B` | `m2_anti_override` | 18,40% | 63,73% | 1,45% | 1,45% | 1,44% | 4,56% | 4,52% | 0,35% | 0 | 13,84 s |
+| `Qwen3.5-4B` | `m2_char_guard` | 22,13% | 61,07% | 1,54% | 1,54% | 1,53% | 4,62% | 4,58% | 0,31% | 0 | 13,84 s |
+| `Qwen3.5-4B` | `m2_prefer_think` | 17,33% | 64,93% | 1,36% | 1,36% | 1,36% | 4,34% | 4,34% | 0,31% | 0 | 13,84 s |
+| `Qianfan-OCR` | `nothink` / `baseline` | 16,93% | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 3,09 s |
+| `Qianfan-OCR` | `think` / `baseline` | 17,87% | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 4,01 s |
+| `Qianfan-OCR` | `nothink` / `m1_verbatim_vi` | 16,67% | 58,27% | 2,49% | 2,49% | **2,03%** | 9,15% | **7,10%** | 1,41% | 0 | 3,40 s |
+| `Qianfan-OCR` | `think` / `m1_verbatim_vi` | 17,07% | 57,60% | 5,01% | 5,01% | 4,49% | 13,58% | 11,28% | 2,50% | 0 | 3,56 s |
+| `Qianfan-OCR` | `m2` / `m2_anti_override` | 16,93% | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 7,10 s |
+| `Qianfan-OCR` | `m2_char_guard` | 16,93% | 57,60% | 2,26% | 2,26% | 2,19% | 7,99% | 7,68% | 1,32% | 0 | 7,10 s |
+| `Qianfan-OCR` | `m2_prefer_think` | 17,87% | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 7,10 s |
 
 ![Phân bố kết quả OCR vùng bất thường trên full1000](../results/figures/full1000_anomaly_outcomes.png)
 
@@ -147,17 +147,9 @@ Bảng đối chiếu các mẫu lỗi điển hình từ [full1000_error_review
      | `Qianfan-OCR` | `m3_hf_base` (`α=0.0, β=1.0` — tắt VCD) | 18,52% (5/27) | 51,85% (14/27) | 5,73% | 5,12 s |
      | `Qianfan-OCR` | `m3_vcd_diffusion_noise` (`α=1.0, β=0.1`) | **14,81% (4/27)** | **59,26% (16/27)** | **5,66%** | 4,98 s |
 
-   * Đối chiếu trên cùng backend HF 4-bit chứng minh **chính phép trừ logits tương phản VCD** làm giảm ghi đè **−3,70 đpt** và tăng tỉ lệ chép đúng vùng **+3,70 đến +7,41 đpt** trên cả hai kiến trúc VLM.
-   * **Ablation 3 chế độ nhiễu ảnh (`blank`, `diffusion_noise`, `glyph_blur`) trên `real40`** ([real40_all_methods_summary.csv](../results/tables/real40_all_methods_summary.csv)): Nhiễu cực đoan `m3_vcd_blank` (ảnh trắng) ép trừ tiên nghiệm ngôn ngữ mạnh nhất nên đạt **tỉ lệ ghi đè thấp nhất trên cả 2 mô hình** (`Qwen3.5-4B`: **14,81% = 4/27**; `Qianfan-OCR`: **11,11% = 3/27**), nhưng làm tăng nhẹ lỗi dấu thanh khiến CER nhỉnh hơn (`4,22%` và `5,96%`). Chế độ `m3_vcd_diffusion_noise` giữ cân bằng tốt nhất giữa giảm ghi đè, khôi phục đúng vùng (**66,67%** trên `Qwen3.5-4B`) và triệt tiêu ảo giác (`real-R02` trên `Qianfan-OCR`).
-   * **Trên `pilot200`** ([pilot200_paired_tests.csv](../results/tables/pilot200_paired_tests.csv)): `Qwen3.5-4B` `m3_vcd_diffusion_noise` giảm một nửa tỉ lệ ghi đè so với `nothink baseline` (**20,67% → 10,67%**, `Δ = −10,00 đpt`, `removed=15, added=0`, `cl=7/0`, `cluster_sign_p = 0,0156`, CER `1,30%`). Lưu ý phương pháp luận: khi so chéo giữa HF NF4 4-bit và vLLM MXFP4 trên `Qianfan-OCR` (`pilot200`: `12,00% → 16,67%`, `cl=0/2, cluster_sign_p = 0,50`), sự khác biệt chịu ảnh hưởng của backend lượng tử hóa — do đó kiểm chứng nhân quả của M3 cần dựa trên mốc cùng backend `m3_hf_base`.
-
----
-
-## 5. Hạn chế hiện tại & Định hướng mở rộng
-
-1. **Giới hạn ngân sách token của `Qwen/Qwen3.5-4B think`:** Trần `max_tokens=1024` giúp kiểm soát thời gian chạy trên GPU 8 GB nhưng gây ra 8,5%–19,7% bản rỗng trên `full1000`. Dù đã bóc tách bằng `*_nonempty`, việc khảo sát thêm `--max-tokens 2048` (hoặc cơ chế ép đóng thẻ `</think>` sớm khi phát hiện lặp câu) sẽ giúp lượng hóa trọn vẹn đường cong chi phí – độ chính xác của chế độ `think`.
-2. **Độ bao phủ M3 (VCD) trên `full1000`:** Do giải mã hai nhánh logits trên HuggingFace 4-bit tốn ~5–10 s/ảnh, M3 đã được đánh giá đầy đủ trên `smoke20`, `real40` (đủ 3 chế độ nhiễu + đối chứng `m3_hf_base`) và `pilot200` (200 ảnh), nhưng chưa chạy trên toàn bộ 1.000 ảnh của `full1000`.
-3. **Quy mô tập ảnh chụp thật (`real40`):** Với $N=40$ thẻ chụp thật (27 mẫu bất thường), các hiệu ứng giảm ghi đè đều nhất quán về chiều hướng với `full1000` và `pilot200` nhưng khoảng tin cậy bootstrap còn rộng; mở rộng số lượng ảnh chụp thực tế đa bối cảnh (biển hiệu ngoài trời, hóa đơn nhiệt nhàu) sẽ tăng lực thống kê cho kiểm định cặp.
+   * Kết quả đối chứng cùng backend chứng minh **chính phép trừ tương phản VCD** làm giảm ghi đè **−3,70 đpt** và tăng đúng vùng **+3,70 đến +7,41 đpt** trên cả 2 kiến trúc VLM.
+   * Trên `real40` ablation 3 chế độ nhiễu ([real40_all_methods_summary.csv](../results/tables/real40_all_methods_summary.csv)), `blank` đạt tỉ lệ ghi đè thấp nhất (`Qwen3.5`: **14,81%**, `Qianfan`: **11,11%**), còn `diffusion_noise` giữ cân bằng tốt nhất giữa ghi đè và CER (`Qwen3.5`: **18,52% / 3,54%**, `Qianfan`: **14,81% / 5,66%**).
+   * Trên `pilot200` ([pilot200_paired_tests.csv](../results/tables/pilot200_paired_tests.csv)), `Qwen3.5-4B` `m3_vcd_diffusion_noise` giảm ghi đè **−10,00 đpt** so với vLLM `nothink baseline` (`cl=7/0, cluster_sign_p=0,0156`). Lưu ý: khi so chéo giữa HF 4-bit và vLLM MXFP4 trên `Qianfan-OCR` (`pilot200`: `+4,67 đpt`, `cl=0/2, cluster_sign_p=0,5`), chênh lệch chịu ảnh hưởng của backend lượng tử hóa — do đó luôn cần đối chiếu cùng backend như bảng `m3_hf_base` ở trên.
 
 ---
 
