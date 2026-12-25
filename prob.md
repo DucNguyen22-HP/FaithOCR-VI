@@ -104,10 +104,10 @@ Mọi người xem qua rồi **confirm giúp mình 2 ý** nhé:
 * **`smoke20`** (42 file × 20 dòng): đủ cả 7 biến thể prompt, 4 chiến lược M2 trên `baseline`, 3 chế độ nhiễu M3 bảo vệ tháp thị giác cho cả 2 model.
 * **`real40`** (26 file × 40 dòng): `baseline`, `m1_verbatim_vi`, `m1_anti_override_vi`, 4 M2, 3 M3 bảo vệ tháp thị giác + mốc đối chứng HF 4-bit `alpha=0.0, beta=1.0` (`results/tables/real40_m3_hf_control_summary.csv`).
 * **`pilot200`** (22 file × 200 dòng): `baseline`, `m1_verbatim_vi`, `m1_anti_override_vi`, 4 M2, M3 `diffusion_noise` bảo vệ tháp thị giác.
-* **`full1000`** (16 file × 1.000 dòng): `baseline`, `m1_verbatim_vi` × `nothink`/`think` + 4 M2 cho cả 2 model.
+* **`full1000`** (18 file × 1.000 dòng): `baseline`, `m1_verbatim_vi` × `nothink`/`think`, 4 M2, và M3 `diffusion_noise` bảo vệ tháp thị giác (`0` bản rỗng) cho cả 2 model.
 * **`report/ocr_evaluation.md`** đã được viết lại toàn bộ theo số liệu thực đo mới nhất của cả 4 profile; toàn bộ 4 file `*_error_review.csv` và `*_error_taxonomy.csv` đã được làm mới.
 
 ### C. Các ghi chú còn mở (định hướng nghiên cứu tiếp)
 * `Qwen/Qwen3.5-4B think` trên `full1000` vẫn chạm trần `max_tokens=1024` ở **85/1.000** (`baseline`) và **197/1.000** (`m1_verbatim_vi`) ảnh (đã được bóc tách qua `cer_micro_nonempty = 1,24% / 1,50%`). Có thể khảo sát thêm `--max-tokens 2048` trên `real40` nếu muốn đánh giá chi phí–lợi ích mở rộng ngân sách token.
-* `baidu/Qianfan-OCR` vẫn có thiên hướng chuẩn hóa tiền tệ `đ → ₫` (27–199 lần trên `full1000`, 0% lỗi gán nhãn) — đã được tách rõ qua `cer_currency_norm` / `wer_currency_norm`.
-* Chưa chạy M3 trên `full1000` (do chi phí HuggingFace 4-bit trên 1.000 ảnh × 2 model ước tính ~3 giờ+).
+* `baidu/Qianfan-OCR` vẫn có thiên hướng chuẩn hóa tiền tệ `đ → ₫` (27–199 lần trên `full1000`, 0% lỗi gán nhãn) — đã được tách rõ qua `cer_currency_norm` / `wer_currency_norm`; riêng M3 `diffusion_noise` trên `full1000` đã giảm `đ → ₫` về **0**.
+* *(Đã hoàn tất M3 `diffusion_noise` trên `full1000`: `Qianfan-OCR` 54m35s, `Qwen3.5-4B` 31m06s; chưa mở rộng ablation `glyph_blur`/`blank` cho `full1000`.)*

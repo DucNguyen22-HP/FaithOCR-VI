@@ -14,7 +14,7 @@
 | **`smoke20`** | [metadata_smoke20.jsonl](../data/generated/metadata_smoke20.jsonl) | 20 (10 / 10) | 42 (đủ 7 prompt, 4 M2, 3 M3) | 0 / 60 |
 | **`real40`** | [labels.jsonl](../data/real/labels.jsonl) + `data/real/photos/` | 40 (27 / 13) | 26 (3 prompt, 4 M2, 3 M3) | 0 / 36 |
 | **`pilot200`** | [metadata.jsonl](../data/generated/metadata.jsonl) (`--n-base 40 --seed 2026`) | 200 (150 / 50) | 22 (3 prompt, 4 M2, M3 `diffusion_noise`) | 0 / 32 |
-| **`full1000`** | [full1000/metadata.jsonl](../data/generated/full1000/metadata.jsonl) (`--n-base 200 --seed 2026`) | 1.000 (750 / 250) | 16 (2 prompt, 4 M2) | 0 / 24 |
+| **`full1000`** | [full1000/metadata.jsonl](../data/generated/full1000/metadata.jsonl) (`--n-base 200 --seed 2026`) | 1.000 (750 / 250) | 18 (2 prompt, 4 M2, M3 `diffusion_noise`) | 0 / 26 |
 
 * **Phần cứng thực đo:** NVIDIA GeForce RTX 4060 Laptop GPU (8 GB VRAM, SM 8.9), WSL2 Linux 6.18, `vllm==0.34.0`, `torch==2.14.0+cu132`, `transformers==5.22.2`, `bitsandbytes==0.51.0`.
 * **Giao thức giải mã đồng nhất (`models/runners.py:build_sampling_params`):**
@@ -33,6 +33,7 @@
 | `Qwen3.5-4B` | `nothink` / `baseline` | **23,07%** | 61,20% | 1,53% | 1,53% | 1,52% | 4,52% | 4,49% | 0,30% | 0 | 0,99 s |
 | `Qwen3.5-4B` | `think` / `baseline` | **15,07%** (`ne`: 16,87%) | 59,73% | 11,65% | **1,24%** | 11,65% | 14,31% | 14,31% | 2,38% | 85 | 12,85 s |
 | `Qwen3.5-4B` | `nothink` / `m1_verbatim_vi` | **14,40%** | **68,40%** | **1,22%** | **1,22%** | **1,22%** | **4,27%** | **4,27%** | 0,37% | 0 | **0,79 s** |
+| `Qwen3.5-4B` | `nothink` / `m3_vcd_diffusion_noise` | 16,27% | 62,00% | 1,65% | 1,65% | 1,63% | 5,82% | 5,73% | 0,59% | 0 | 1,83 s |
 | `Qwen3.5-4B` | `think` / `m1_verbatim_vi` | **9,47%** (`ne`: 12,03%) | 57,20% | 18,96% | 1,50% | 18,91% | 21,62% | 21,41% | 13,47% | 197 | 29,86 s |
 | `Qwen3.5-4B` | `m2` (`prefer_direct`) | 23,07% | 61,20% | 1,52% | 1,52% | 1,51% | 4,52% | 4,49% | **0,26%** | 0 | 13,84 s |
 | `Qwen3.5-4B` | `m2_anti_override` | 18,40% | 63,73% | 1,45% | 1,45% | 1,44% | 4,56% | 4,52% | 0,35% | 0 | 13,84 s |
@@ -41,6 +42,7 @@
 | `Qianfan-OCR` | `nothink` / `baseline` | 16,93% | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 3,09 s |
 | `Qianfan-OCR` | `think` / `baseline` | 17,87% | 57,20% | 3,09% | 3,09% | 2,61% | 10,28% | 8,17% | 1,69% | 0 | 4,01 s |
 | `Qianfan-OCR` | `nothink` / `m1_verbatim_vi` | 16,67% | 58,27% | 2,49% | 2,49% | **2,03%** | 9,15% | **7,10%** | 1,41% | 0 | 3,40 s |
+| `Qianfan-OCR` | `nothink` / `m3_vcd_diffusion_noise` | 16,93% | **61,47%** | 2,15% | 2,15% | 2,15% | 7,73% | 7,73% | 1,38% | 0 | 3,21 s |
 | `Qianfan-OCR` | `think` / `m1_verbatim_vi` | 17,07% | 57,60% | 5,01% | 5,01% | 4,49% | 13,58% | 11,28% | 2,50% | 0 | 3,56 s |
 | `Qianfan-OCR` | `m2` / `m2_anti_override` | 16,93% | 57,33% | 2,26% | 2,26% | 2,19% | 7,98% | 7,67% | 1,29% | 0 | 7,10 s |
 | `Qianfan-OCR` | `m2_char_guard` | 16,93% | 57,60% | 2,26% | 2,26% | 2,19% | 7,99% | 7,68% | 1,32% | 0 | 7,10 s |
@@ -100,6 +102,9 @@
 
    * Kết quả đối chứng cùng backend chứng minh **chính phép trừ tương phản VCD** làm giảm ghi đè **−3,70 đpt** và tăng đúng vùng **+3,70 đến +7,41 đpt** trên cả 2 kiến trúc VLM.
    * Trên `real40` ablation 3 chế độ nhiễu ([real40_all_methods_summary.csv](../results/tables/real40_all_methods_summary.csv)), `blank` đạt tỉ lệ ghi đè thấp nhất (`Qwen3.5`: **14,81%**, `Qianfan`: **11,11%**), còn `diffusion_noise` giữ cân bằng tốt nhất giữa ghi đè và CER (`Qwen3.5`: **18,52% / 3,54%**, `Qianfan`: **14,81% / 5,66%**).
+   * Trên **`full1000`** ([full1000_paired_tests.csv](../results/tables/full1000_paired_tests.csv), [full1000_error_taxonomy.csv](../results/tables/full1000_error_taxonomy.csv)):
+     * **`Qwen3.5-4B`**: `m3_vcd_diffusion_noise` giảm mạnh ghi đè **`23,07% → 16,27%` (`Δ = −6,80 đpt`, CI `[−10,27; −3,73]`, `rm=57, add=6`, `mcnemar_p=1,64e−11`, `cl=26/4`, `cluster_sign_p=5,95e−5`)**, đúng vùng `61,20% → 62,00%`, **0 bản rỗng**, độ trễ **1,83 s/ảnh** (`CER: 1,53% → 1,65%`, `wilcoxon_cer_p=0,103`, đánh đổi nhẹ ở `diacritic_only` `98 → 182`).
+     * **`Qianfan-OCR`**: `m3_vcd_diffusion_noise` giữ nguyên tỉ lệ ghi đè **16,93%** (`rm=17, add=17`, `cluster_sign_p=1`), nhưng **tăng đúng vùng `57,33% → 61,47%` (`+4,13 đpt`)**, giảm CER **`2,26% → 2,15%`** và WER **`7,98% → 7,73%`** (`wilcoxon_cer_p=0,496`), **0 bản rỗng**, đồng thời **triệt tiêu hoàn toàn lỗi chuẩn hóa tiền tệ `đ → ₫` (`27 → 0`)** và giảm lỗi nét chữ thị giác (`98 → 65`).
    * Trên `pilot200` ([pilot200_paired_tests.csv](../results/tables/pilot200_paired_tests.csv)), `Qwen3.5-4B` `m3_vcd_diffusion_noise` giảm ghi đè **−10,00 đpt** so với vLLM `nothink baseline` (`cl=7/0, cluster_sign_p=0,0156`). Lưu ý: khi so chéo giữa HF 4-bit và vLLM MXFP4 trên `Qianfan-OCR` (`pilot200`: `+4,67 đpt`, `cl=0/2, cluster_sign_p=0,5`), chênh lệch chịu ảnh hưởng của backend lượng tử hóa — do đó luôn cần đối chiếu cùng backend như bảng `m3_hf_base` ở trên.
 
 ---
