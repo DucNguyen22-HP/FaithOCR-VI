@@ -803,26 +803,102 @@ with tab3:
         st.divider()
         st.markdown("#### 2. Chạy suy luận trực tiếp trên GPU (Live Inference)")
 
+        backup_video = DEMO_DIR / "live_demo_backup.mp4"
         live_fn = None
+        gpu_ok = False
+        gpu_reason = "Chưa kết nối `demo/live_inference.py`."
         try:
-            from demo.live_inference import run_live_single_image  # type: ignore
+            from demo.live_inference import (  # type: ignore
+                SUPPORTED_LIVE_MODELS,
+                is_live_gpu_available,
+                run_live_single_image,
+            )
 
             live_fn = run_live_single_image
-        except Exception:
+            gpu_ok, gpu_reason = is_live_gpu_available()
+        except Exception as exc:
             live_fn = None
+            gpu_ok = False
+            gpu_reason = f"Không nạp được `demo/live_inference.py`: {exc}"
 
-        if live_fn is not None and sandbox_img is not None:
-            live_model = st.selectbox("Chọn VLM chạy live", ["Qwen/Qwen3.5-4B", "baidu/Qianfan-OCR"], key="live_m")
-            if st.button("🚀 Chạy Live Baseline vs M1 vs M2", type="primary"):
-                with st.spinner("Đang chạy suy luận trên GPU..."):
-                    live_res = live_fn(sandbox_img, model=live_model)
-                st.json(live_res)
+        if live_fn is not None and gpu_ok:
+            st.success(f"🟢 Sẵn sàng chạy Live GPU: **{gpu_reason}**")
+            if sandbox_img is not None:
+                live_model = st.selectbox(
+                    "Chọn VLM chạy live",
+                    list(SUPPORTED_LIVE_MODELS),
+                    key="live_m",
+                )
+                if st.button("🚀 Chạy Live Baseline vs M1 vs M2", type="primary"):
+                    with st.spinner("Đang nạp mô hình và chạy suy luận trên GPU..."):
+                        live_res = live_fn(
+                            sandbox_img,
+                            model=live_model,
+                            reference_text=sandbox_text.strip() or None,
+                        )
+                    if live_res.get("status") == "ok":
+                        st.caption(
+                            f"Backend: `{live_res.get('backend')}` · "
+                            f"Quantization: `{live_res.get('quantization')}` · "
+                            f"Tổng thời gian suy luận live: **{live_res['total_live_latency_s']:.2f}s** · "
+                            f"M2-Selective gọi `think`: "
+                            f"**{'Có' if live_res['m2_selective'].get('think_called') else 'Không (2 lượt nhanh đồng thuận)'}**"
+                        )
+                        cards = [
+                            ("Baseline (nothink)", live_res["baseline_nothink"]),
+                            ("M1 Verbatim (nothink)", live_res["m1_verbatim_vi"]),
+                            ("Baseline (think)", live_res["baseline_think"]),
+                            ("M2 Anti-Override", live_res["m2_anti_override"]),
+                            ("M2-Selective (dual_fast)", live_res["m2_selective"]),
+                        ]
+                        for card_label, item in cards:
+                            pred_txt = str(item.get("prediction", "") or "")
+                            body_html = (
+                                render_char_diff_html(sandbox_text.strip(), pred_txt)
+                                if sandbox_text.strip()
+                                else html.escape(pred_txt).replace("\n", "<br>")
+                                if pred_txt.strip()
+                                else '<span style="color:#991b1b;font-weight:600;">[CHUỖI RỖNG]</span>'
+                            )
+                            cer_part = (
+                                f" · CER: <b>{float(item['cer']) * 100:.2f}%</b>"
+                                if "cer" in item
+                                else ""
+                            )
+                            st.markdown(
+                                f"""
+                                <div class="method-card">
+                                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                                    <strong>{html.escape(card_label)}</strong>
+                                    <span style="color:#6b7280;font-size:0.82rem;">
+                                      {float(item.get('latency_s', 0.0)):.2f}s · {int(item.get('num_tokens', 0))} tok{cer_part}
+                                    </span>
+                                  </div>
+                                  <div style="font-family:monospace;font-size:0.93rem;line-height:1.45;background:#f9fafb;padding:7px 10px;border-radius:6px;">
+                                    {body_html}
+                                  </div>
+                                </div>
+                                """,
+                                unsafe_allow_html=True,
+                            )
+                        reasoning_live = live_res["baseline_think"].get("reasoning")
+                        if reasoning_live:
+                            with st.expander("🧠 Chuỗi suy luận `<think>` trực tiếp", expanded=False):
+                                st.code(str(reasoning_live)[:3000], language="text")
+                        with st.expander("📦 Xem JSON kết quả thô", expanded=False):
+                            st.json(live_res)
+                    else:
+                        st.warning(f"Đã chuyển về Offline-Safe: {live_res.get('reason')}")
+                        if backup_video.is_file():
+                            st.video(str(backup_video))
+            if backup_video.is_file():
+                with st.expander("🎬 Xem video chạy Live GPU dự phòng", expanded=False):
+                    st.video(str(backup_video))
         else:
             st.info(
-                "Chế độ **Offline-Safe** đang bật (chưa kết nối `demo/live_inference.py` hoặc máy trình chiếu không có GPU 8 GB). "
+                f"Chế độ **Offline-Safe** đang bật ({gpu_reason}). "
                 "Toàn bộ 1.040 ảnh đã chạy thực tế sẵn sàng trình diễn tức thì ở **Tab 1** và **Tab 2**."
             )
-            backup_video = DEMO_DIR / "live_demo_backup.mp4"
             if backup_video.is_file():
                 st.markdown("**🎬 Video chạy Live GPU dự phòng:**")
                 st.video(str(backup_video))
