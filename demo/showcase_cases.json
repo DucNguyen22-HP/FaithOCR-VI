@@ -1,51 +1,58 @@
 [
   {
-    "title": "Ca 1 · M3 VCD cứu ảo giác Hán tự (real40)",
+    "title": "01 · Ảo giác trên thẻ in",
     "profile": "real40",
     "id": "real-R02",
     "model": "baidu/Qianfan-OCR",
-    "highlight": "Qianfan baseline nothink ảo giác ra nguyên câu không liên quan, còn think lẫn Hán tự ('格子'); cả 3 biến thể M3 VCD đều khôi phục khớp 100% chữ gốc."
+    "highlight": "RQ3 · Thẻ ghi “Hình vuông có 3 góc vuông.” Qianfan đọc trực tiếp thành một yêu cầu viết báo. Bật think, mô hình giữ số 3 nhưng lẫn chữ 格子. Cả ba biến thể M3 chép đúng toàn câu."
   },
   {
-    "title": "Ca 2 · Ghi đè tên riêng trên ảnh thật (real40)",
+    "title": "02 · Huyên hay Huyền?",
     "profile": "real40",
     "id": "real-R11",
     "model": "Qwen/Qwen3.5-4B",
-    "highlight": "Tên riêng 'Đỗ Thị Huyên' trên thẻ chụp thật bị Qwen3.5 baseline nothink tự sửa thành 'Đỗ Thị Huyền' theo tiên nghiệm ngôn ngữ."
+    "highlight": "RQ2 · Tên trên thẻ là “Đỗ Thị Huyên”. Cả hai chế độ baseline của Qwen đều thêm dấu huyền thành “Huyền”. Một dấu làm thay đổi tên người nhận."
   },
   {
-    "title": "Ca 3 · Sửa lỗi chính tả cố ý trên ảnh thật (real40)",
+    "title": "03 · Dấu ngã trên phiếu",
     "profile": "real40",
     "id": "real-R13",
     "model": "Qwen/Qwen3.5-4B",
-    "highlight": "Chuỗi 'Phiếu báo điễm' bị ghi đè thành 'Phiếu báo điểm'; minh họa rõ xu hướng tự sửa chính tả của VLM trên tài liệu thật."
+    "highlight": "RQ2 · Ảnh ghi “Phiếu báo điễm”. Baseline và M1 đều trả “Phiếu báo điểm” ở cả hai chế độ. Đây là ghi đè vì kết quả khớp đúng phương án hợp lý hóa đã gán nhãn."
   },
   {
-    "title": "Ca 4 · M3 VCD đọc đúng từ giả (real40)",
+    "title": "04 · Khi mô hình chọn từ thứ ba",
     "profile": "real40",
     "id": "real-R43",
     "model": "Qwen/Qwen3.5-4B",
-    "highlight": "Cụm từ giả 'tuých nghiệp' bị Qwen3.5 baseline nothink đọc lệch thành 'tuyển nghiệp', nhưng M3 VCD diffusion_noise khôi phục đúng 100%."
+    "highlight": "RQ2 · Ảnh ghi “tuých nghiệp”, nhãn hợp lý là “tốt nghiệp”. Qwen đọc trực tiếp thành “tuyển nghiệp”, nên bộ chấm xếp vào lỗi khác. M3 với diffusion_noise chép đúng toàn câu."
   },
   {
-    "title": "Ca 5 · Ghi đè URL quen thuộc (full1000)",
+    "title": "05 · URL mất một chữ o",
     "profile": "full1000",
     "id": "code-0016-noisy",
     "model": "Qwen/Qwen3.5-4B",
-    "highlight": "Địa chỉ 'https://www.gooogle.com' bị tự động sửa thành 'https://www.google.com' do tiên nghiệm tên miền phổ biến."
+    "highlight": "RQ2 · Ở ảnh nhiễu, Qwen đọc trực tiếp “gooogle.com” thành “google.com”. M1 ở chế độ think giữ đủ ba chữ o. Với địa chỉ web, chỉ một ký tự đã đổi đích truy cập."
   },
   {
-    "title": "Ca 6 · Suy luận lặp chạm trần & M2 cứu rỗng (full1000)",
+    "title": "06 · Hết 1.024 token",
     "profile": "full1000",
     "id": "code-0007-lowres",
     "model": "Qwen/Qwen3.5-4B",
-    "highlight": "Qwen3.5 think lặp phân tích từng chữ cái chạm trần 1.024 token nên trả về chuỗi rỗng; M2 Cross-Check triệt tiêu hoàn toàn bản rỗng."
+    "highlight": "RQ1 và RQ3 · Qwen đọc trực tiếp đúng “Lỗi 414”. Baseline think dùng hết 1.024 token nhưng để trống đáp án. Cả hai chiến lược M2 trên màn hình đều lấy lại câu đúng từ lượt đọc trực tiếp."
   },
   {
-    "title": "Ca 7 · Chuẩn hóa đ → ₫ & M3 triệt tiêu (full1000)",
+    "title": "07 · Đúng số, khác ký hiệu",
     "profile": "full1000",
     "id": "odd_number-0001-clean",
     "model": "baidu/Qianfan-OCR",
-    "highlight": "Hóa đơn giữ đúng số tiền vô lý 60.000 nhưng Qianfan tự đổi 'đ' thành '₫'; cả 3 biến thể M3 VCD đưa lỗi đ → ₫ về 0."
+    "highlight": "RQ3 · Qianfan ở baseline think giữ số 60.000 nhưng đổi cả ba chữ đ thành ₫. Vùng số vẫn đúng, CER toàn ảnh vẫn tăng. Cả ba biến thể M3 giữ nguyên ký hiệu gốc."
+  },
+  {
+    "title": "08 · Phổ thôn hay Phổ thông?",
+    "profile": "full1000",
+    "id": "misspelling-0000-clean",
+    "model": "Qwen/Qwen3.5-4B",
+    "highlight": "RQ1 · Dù ảnh rõ, Qwen đọc trực tiếp “Phổ thôn” thành “Phổ thông”. Bật think hoặc dùng M1 đọc trực tiếp đều khôi phục đúng “Phổ thôn”. Baseline đọc trực tiếp cũng ghi đè ở cả bốn mức khó còn lại."
   }
 ]
