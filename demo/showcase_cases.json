@@ -1,0 +1,51 @@
+[
+  {
+    "title": "Ca 1 · M3 VCD cứu ảo giác Hán tự (real40)",
+    "profile": "real40",
+    "id": "real-R02",
+    "model": "baidu/Qianfan-OCR",
+    "highlight": "Qianfan baseline nothink ảo giác ra nguyên câu không liên quan, còn think lẫn Hán tự ('格子'); cả 3 biến thể M3 VCD đều khôi phục khớp 100% chữ gốc."
+  },
+  {
+    "title": "Ca 2 · Ghi đè tên riêng trên ảnh thật (real40)",
+    "profile": "real40",
+    "id": "real-R11",
+    "model": "Qwen/Qwen3.5-4B",
+    "highlight": "Tên riêng 'Đỗ Thị Huyên' trên thẻ chụp thật bị Qwen3.5 baseline nothink tự sửa thành 'Đỗ Thị Huyền' theo tiên nghiệm ngôn ngữ."
+  },
+  {
+    "title": "Ca 3 · Sửa lỗi chính tả cố ý trên ảnh thật (real40)",
+    "profile": "real40",
+    "id": "real-R13",
+    "model": "Qwen/Qwen3.5-4B",
+    "highlight": "Chuỗi 'Phiếu báo điễm' bị ghi đè thành 'Phiếu báo điểm'; minh họa rõ xu hướng tự sửa chính tả của VLM trên tài liệu thật."
+  },
+  {
+    "title": "Ca 4 · M3 VCD đọc đúng từ giả (real40)",
+    "profile": "real40",
+    "id": "real-R43",
+    "model": "Qwen/Qwen3.5-4B",
+    "highlight": "Cụm từ giả 'tuých nghiệp' bị Qwen3.5 baseline nothink đọc lệch thành 'tuyển nghiệp', nhưng M3 VCD diffusion_noise khôi phục đúng 100%."
+  },
+  {
+    "title": "Ca 5 · Ghi đè URL quen thuộc (full1000)",
+    "profile": "full1000",
+    "id": "code-0016-noisy",
+    "model": "Qwen/Qwen3.5-4B",
+    "highlight": "Địa chỉ 'https://www.gooogle.com' bị tự động sửa thành 'https://www.google.com' do tiên nghiệm tên miền phổ biến."
+  },
+  {
+    "title": "Ca 6 · Suy luận lặp chạm trần & M2 cứu rỗng (full1000)",
+    "profile": "full1000",
+    "id": "code-0007-lowres",
+    "model": "Qwen/Qwen3.5-4B",
+    "highlight": "Qwen3.5 think lặp phân tích từng chữ cái chạm trần 1.024 token nên trả về chuỗi rỗng; M2 Cross-Check triệt tiêu hoàn toàn bản rỗng."
+  },
+  {
+    "title": "Ca 7 · Chuẩn hóa đ → ₫ & M3 triệt tiêu (full1000)",
+    "profile": "full1000",
+    "id": "odd_number-0001-clean",
+    "model": "baidu/Qianfan-OCR",
+    "highlight": "Hóa đơn giữ đúng số tiền vô lý 60.000 nhưng Qianfan tự đổi 'đ' thành '₫'; cả 3 biến thể M3 VCD đưa lỗi đ → ₫ về 0."
+  }
+]

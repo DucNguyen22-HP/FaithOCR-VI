@@ -29,17 +29,18 @@ FaithOCR-VI/
 │   ├── check_models.py    #   Kiểm tra & tải weights từ Hugging Face Hub vào models_weights/
 │   ├── prompts.py         #   Registry các biến thể prompt baseline & M1
 │   └── runners.py         #   Runner vLLM đa model (Qwen3.5-4B, Qianfan-OCR), think/nothink, xuất JSONL
-├── methods/               # [Task D] crosscheck.py (M2), vcd.py (M3 tùy chọn)
-├── eval/                  # Chấm điểm OCR, thống kê và trực quan hóa
+├── methods/               # [Task D] crosscheck.py (M2 & M2-Selective), vcd.py (M3 VCD)
+├── eval/                  # [Task C] metrics.py, stats.py, plots.py, taxonomy.py
+├── demo/                  # [Task D] app.py (Streamlit 3 tab) & showcase_cases.json
 ├── notebooks/             # Phân tích lỗi OCR theo từng ảnh
 ├── results/
-│   ├── raw/               # Đầu ra JSONL từ các mô hình & phương pháp
+│   ├── raw/               # Đầu ra JSONL cho 4 tập (smoke20, real40, pilot200, full1000)
 │   ├── benchmarks/        # Kết quả đo throughput/VRAM của runner
-│   ├── tables/            # Bảng tổng hợp từ eval/
-│   └── figures/           # Biểu đồ từ eval/
-├── report/                # Báo cáo cuối kỳ
-├── slides/                # Slide thuyết trình
-├── run_all.py             # [Task D] Pipeline chạy lại toàn bộ từ dữ liệu đến bảng kết quả
+│   ├── tables/            # Bảng tổng hợp, kiểm định, taxonomy & M2-Selective
+│   └── figures/           # Biểu đồ RQ1–RQ3 cho cả 4 tập
+├── report/                # Báo cáo thực nghiệm, lý thuyết VCD & tổng hợp M2/M3
+├── slides/                # Slide thuyết trình cuối kỳ
+├── run_all.py             # [Task D] Pipeline chạy lại toàn bộ (smoke20, real40, pilot200, full1000)
 ├── Models_benchmark.md    # Tài liệu kỹ thuật chi tiết & throughput thực đo của 2 VLM
 └── README.md              # Tài liệu tổng quan & hướng dẫn tích hợp giữa các task
 ```
@@ -48,10 +49,25 @@ FaithOCR-VI/
 
 | Vai trò | Mô-đun chính | Trạng thái | Đầu ra chính |
 |---|---|---|---|
-| **A. Dữ liệu** | `data/` | **Sẵn sàng** (bản tuần 1) | [data/generate.py](data/generate.py) sinh 200 ảnh (tuần 1) / 1.000 ảnh (tuần 2) theo 5 loại bất thường + đối chứng, [data/subset.py](data/subset.py) tập thử 20 ảnh, [data/real/](data/real/) thẻ in + nhãn cho 40 ảnh chụp thật. Chi tiết: [data/README.md](data/README.md) |
-| **B. Hạ tầng mô hình** | `models/` | **Sẵn sàng** | [models/runners.py](models/runners.py), [models/prompts.py](models/prompts.py), [models/check_models.py](models/check_models.py), smoke JSONL tại [results/raw/](results/raw/) |
-| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | **Đã tích hợp vào pipeline** | [Chỉ số và lỗi dấu](eval/metrics.py), [kiểm định cặp và bootstrap](eval/stats.py), [biểu đồ RQ1–RQ3](eval/plots.py), [notebook phân tích lỗi](notebooks/error_analysis.ipynb), [kết quả thử nghiệm](report/ocr_evaluation.md) |
-| **D. Nhóm trưởng, M2/M3** | `methods/`, `run_all.py` | **Sẵn sàng** (M2, M3 & pipeline) | [methods/crosscheck.py](methods/crosscheck.py) (M2), [methods/vcd.py](methods/vcd.py) (M3 VCD), [run_all.py](run_all.py), [report/lit_review_vcd.md](report/lit_review_vcd.md) |
+| **A. Dữ liệu** | `data/` | **Hoàn tất** | [data/generate.py](data/generate.py) sinh `pilot200` / `full1000` theo 5 loại bất thường + đối chứng, [data/subset.py](data/subset.py) `smoke20`, [data/real/](data/real/) đủ 40 ảnh chụp thật + nhãn (`real40`). |
+| **B. Hạ tầng mô hình** | `models/` | **Hoàn tất** | [models/runners.py](models/runners.py) (đã chuẩn hóa tách `<think>` & greedy/sampling protocol), [models/prompts.py](models/prompts.py), [models/runtime_env.py](models/runtime_env.py), chạy đủ 4 tập cho 2 VLM. |
+| **C. Đánh giá & phân tích** | `eval/`, `notebooks/` | **Hoàn tất** | [eval/metrics.py](eval/metrics.py), [eval/stats.py](eval/stats.py) (bootstrap & `cluster_sign_p`), [eval/taxonomy.py](eval/taxonomy.py) (8 nhóm lỗi), [eval/plots.py](eval/plots.py), [report/ocr_evaluation.md](report/ocr_evaluation.md). |
+| **D. Nhóm trưởng, M2/M3 & Demo** | `methods/`, `demo/`, `run_all.py` | **Hoàn tất** | [methods/crosscheck.py](methods/crosscheck.py) (M2 & M2-Selective), [methods/vcd.py](methods/vcd.py) (M3 VCD bảo vệ tháp thị giác 4-bit), [run_all.py](run_all.py), [demo/app.py](demo/app.py), [report/methods_mitigation.md](report/methods_mitigation.md). |
+
+### Tóm tắt kết quả chính trên tập chuẩn `full1000` (750 bất thường + 250 đối chứng)
+
+* **RQ1 (Bác bỏ H1):** Bật `think` **không làm tăng ghi đè** có ý nghĩa thống kê. Trên `Qwen/Qwen3.5-4B`, `think` giảm ghi đè (`23,07% → 15,07%`, `cluster_sign_p = 2,43e−5`) nhưng phát sinh `85/1.000` bản rỗng chạm trần 1.024 token (CER `11,65%`, độ trễ gấp `13×`). Trên `baidu/Qianfan-OCR`, ghi đè gần như không đổi (`16,93% → 17,87%`, không có ý nghĩa thống kê).
+* **RQ2:** Ghi đè tập trung ở `misspelling` (`Qwen` `58,67%`), `rare_name` (`Qianfan` `35,33%`), `nonword` và **bất biến qua cả 5 mức độ khó ảnh** (ảnh `clean` vẫn ghi đè `24,00%` / `16,67%`).
+* **RQ3:**
+  * **`M1 m1_verbatim_vi` (`nothink`)** tối ưu toàn diện trên `Qwen3.5-4B` (ghi đè `14,40%`, đúng vùng `68,40%`, CER `1,22%`, `0,79 s/ảnh`).
+  * **`M2-Selective` (`dual_fast` + `anti_override`)** cắt giảm **83,6% lượt gọi `think`**, hạ độ trễ M2 **3×** (`13,84 s → 4,57 s`), đạt ghi đè `15,33%`, CER thấp nhất `1,21%`, `0` bản rỗng.
+  * **`M3 VCD`** giảm ghi đè `Qwen3.5-4B` xuống `15,87%–16,27%`, đồng thời trên `Qianfan-OCR` tăng đúng vùng lên `62,53%`, giảm CER xuống `2,15%` và **triệt tiêu lỗi đổi `đ → ₫` (`27 → 0`)**.
+
+> **Chạy ứng dụng Demo tương tác (offline 100%, không cần GPU):**
+> ```bash
+> pip install streamlit plotly
+> streamlit run demo/app.py
+> ```
 
 ---
 

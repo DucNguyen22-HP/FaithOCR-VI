@@ -21,6 +21,7 @@ if str(REPO) not in sys.path:
 from eval.metrics import PREDICTION_CONTRACT_FIELDS, validate_contract_fields  # noqa: E402
 from methods.crosscheck import (  # noqa: E402
     align_sequences,
+    assess_override_risk,
     classify_disagreement,
     crosscheck_pair,
     crosscheck_rows,
@@ -28,6 +29,7 @@ from methods.crosscheck import (  # noqa: E402
     load_jsonl,
     main as cli_main,
     recover_think_prediction,
+    selective_crosscheck_rows,
     strip_vi_diacritics,
     summarize_crosscheck,
 )
@@ -295,6 +297,61 @@ class TestContractAndCLI(unittest.TestCase):
             self.assertEqual(summary["n_agreed"], 1)
             self.assertEqual(summary["n_flagged_for_review"], 1)
             self.assertEqual(summarize_crosscheck([])["n_samples"], 0)
+
+    def test_assess_override_risk_gates(self) -> None:
+        tiny_lex = frozenset({"hôm", "nay", "trời", "đẹp", "đỗ", "thị", "huyền"})
+        risky_oov, reasons_oov = assess_override_risk(
+            "Hôm nay trời khếp", lexicon=tiny_lex, gate_mode="oov_only"
+        )
+        self.assertTrue(risky_oov)
+        self.assertTrue(any(r.startswith("oov_syllable:") for r in reasons_oov))
+
+        clean_oov, _ = assess_override_risk(
+            "Đỗ Thị Huyền", lexicon=tiny_lex, gate_mode="oov_only"
+        )
+        self.assertFalse(clean_oov)
+
+        risky_name, reasons_name = assess_override_risk(
+            "Đỗ Thị Huyền", lexicon=tiny_lex, gate_mode="oov_or_name"
+        )
+        self.assertTrue(risky_name)
+        self.assertIn("proper_name_span", reasons_name)
+
+        risky_url, reasons_url = assess_override_risk(
+            "https://www.gooogle.com", lexicon=tiny_lex, gate_mode="oov_only"
+        )
+        self.assertTrue(risky_url)
+        self.assertTrue(any(r.startswith("suspicious_repeat:") for r in reasons_url))
+
+    def test_selective_crosscheck_dual_fast_saves_latency(self) -> None:
+        base_rows = [
+            _pred_row(sid="id-1", mode="nothink", prediction="Hôm nay trời đẹp", num_tokens=10, latency_s=1.0),
+            _pred_row(sid="id-2", mode="nothink", prediction="Phổ thông", num_tokens=10, latency_s=1.0),
+        ]
+        m1_rows = [
+            _pred_row(sid="id-1", mode="nothink", prediction="Hôm nay trời đẹp", num_tokens=10, latency_s=0.8),
+            _pred_row(sid="id-2", mode="nothink", prediction="Phổ thôn", num_tokens=10, latency_s=0.8),
+        ]
+        think_rows = [
+            _pred_row(sid="id-1", mode="think", prediction="Hôm nay trời đẹp", num_tokens=300, latency_s=12.0),
+            _pred_row(sid="id-2", mode="think", prediction="Phổ thôn", num_tokens=300, latency_s=12.0),
+        ]
+        results, summary = selective_crosscheck_rows(
+            base_rows,
+            think_rows,
+            secondary_direct_rows=m1_rows,
+            gate_mode="dual_fast",
+            strategy="anti_override",
+        )
+        self.assertEqual(len(results), 2)
+        self.assertEqual(summary["n_think_called"], 1)
+        self.assertAlmostEqual(summary["think_called_rate"], 0.5)
+        self.assertGreater(summary["latency_saved_pct"], 30.0)
+        # id-1 không gọi think -> latency chỉ bằng base + m1 = 1.8s
+        self.assertAlmostEqual(results[0].latency_s, 1.8)
+        # id-2 có bất đồng giữa base và m1 -> gọi think -> giữ "Phổ thôn"
+        self.assertEqual(results[1].prediction, "Phổ thôn")
+        self.assertAlmostEqual(results[1].latency_s, 13.8)
 
 
 if __name__ == "__main__":

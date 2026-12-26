@@ -34,7 +34,7 @@ import json
 import re
 import sys
 import unicodedata
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Iterable, Literal, Sequence
 
@@ -51,6 +51,24 @@ VALID_STRATEGIES: tuple[StrategyName, ...] = (
     "char_guard",
     "prefer_think",
 )
+
+GateMode = Literal[
+    "always",
+    "oov_only",
+    "oov_or_name",
+    "dual_fast",
+]
+
+VALID_GATE_MODES: tuple[GateMode, ...] = (
+    "always",
+    "oov_only",
+    "oov_or_name",
+    "dual_fast",
+)
+
+DEFAULT_LEXICON_PATH = Path(__file__).resolve().parent.parent / "data" / "assets" / "Viet74K.txt"
+_LEXICON_CACHE: dict[Path, frozenset[str]] = {}
+_REPEAT_CHAR_RE = re.compile(r"(.)\1\1")
 
 DisagreementKind = Literal[
     "case_or_punct",
@@ -800,6 +818,259 @@ def summarize_crosscheck(results: Sequence[CrossCheckResult]) -> dict[str, Any]:
     }
 
 
+# ==========================================================================
+# 3b. M2-Selective — Cổng lọc rủi ro tiết kiệm chi phí suy luận (`think`)
+# ==========================================================================
+
+
+def load_vi_syllable_lexicon(path: str | Path | None = None) -> frozenset[str]:
+    """Nạp tập âm tiết tiếng Việt chuẩn hóa NFC từ `data/assets/Viet74K.txt` (có cache).
+
+    Nếu không tìm thấy file từ điển, trả về tập rỗng để gọi an toàn không gây lỗi.
+    """
+    lex_path = Path(path) if path is not None else DEFAULT_LEXICON_PATH
+    resolved = lex_path.resolve()
+    if resolved in _LEXICON_CACHE:
+        return _LEXICON_CACHE[resolved]
+
+    if not resolved.is_file():
+        return frozenset()
+
+    syllables: set[str] = set()
+    for line in resolved.read_text(encoding="utf-8").splitlines():
+        norm_line = normalize_nfc(line.strip()).lower()
+        if not norm_line:
+            continue
+        for tok in re.split(r"[\s\-/]+", norm_line):
+            if tok and tok.isalpha():
+                syllables.add(tok)
+
+    frozen = frozenset(syllables)
+    _LEXICON_CACHE[resolved] = frozen
+    return frozen
+
+
+def _has_proper_name_span(text: str) -> bool:
+    """Phát hiện chuỗi >= 2 âm tiết liên tiếp viết hoa chữ cái đầu (dấu hiệu tên riêng)."""
+    for line in normalize_nfc(text).splitlines():
+        toks = [t.strip(_OUTER_PUNCT) for t in line.split()]
+        run = 0
+        for tok in toks:
+            if tok and tok[0].isupper() and tok.isalpha() and not tok.isupper():
+                run += 1
+                if run >= 2:
+                    return True
+            else:
+                run = 0
+    return False
+
+
+def assess_override_risk(
+    text: str,
+    *,
+    lexicon: frozenset[str] | set[str] | None = None,
+    gate_mode: Literal["oov_only", "oov_or_name"] = "oov_or_name",
+) -> tuple[bool, list[str]]:
+    """Đánh giá không giám sát rủi ro ghi đè trên đầu ra `nothink`.
+
+    Không sử dụng ground truth. Chỉ kiểm tra trực tiếp chuỗi OCR `nothink`:
+    - `empty_direct`: chuỗi rỗng.
+    - `oov_syllable:<token>`: âm tiết thuần chữ cái không nằm trong từ điển `Viet74K`.
+    - `suspicious_repeat:<token>`: mã/URL/email có >= 3 ký tự giống nhau liên tiếp (VD: `gooogle`).
+    - `proper_name_span`: cụm >= 2 từ viết hoa liên tiếp (chỉ bật khi `gate_mode="oov_or_name"`).
+    """
+    norm = clean_prediction(text)
+    if not norm:
+        return True, ["empty_direct"]
+
+    lex = lexicon if lexicon is not None else load_vi_syllable_lexicon()
+    reasons: list[str] = []
+
+    for raw in re.findall(r"[^\s]+", norm):
+        clean = raw.strip(_OUTER_PUNCT)
+        if not clean:
+            continue
+        if (
+            any(ch.isdigit() for ch in clean)
+            or "@" in clean
+            or "://" in clean
+            or "/" in clean
+            or "-" in clean
+        ):
+            if _REPEAT_CHAR_RE.search(clean.lower()):
+                reasons.append(f"suspicious_repeat:{clean}")
+            continue
+        if clean.isupper() and len(clean) >= 2:
+            continue
+        if clean.isalpha() and lex and clean.lower() not in lex:
+            reasons.append(f"oov_syllable:{clean}")
+
+    if gate_mode == "oov_or_name" and _has_proper_name_span(norm):
+        reasons.append("proper_name_span")
+
+    return bool(reasons), reasons
+
+
+def selective_crosscheck_rows(
+    direct_rows: Iterable[dict[str, Any]],
+    think_rows: Iterable[dict[str, Any]],
+    *,
+    secondary_direct_rows: Iterable[dict[str, Any]] | None = None,
+    gate_mode: GateMode = "dual_fast",
+    strategy: StrategyName = "anti_override",
+    lexicon: frozenset[str] | set[str] | None = None,
+    method_name: str | None = None,
+    mode_label: str = "crosscheck",
+    strict_ids: bool = True,
+) -> tuple[list[CrossCheckResult], dict[str, Any]]:
+    """M2-Selective: chỉ gọi nhánh `think` cho các ảnh qua cổng lọc rủi ro.
+
+    Các chế độ cổng lọc (`gate_mode`):
+    - `"always"`: luôn gọi `think` trên 100% mẫu (tương đương M2 chuẩn).
+    - `"oov_only"`: chỉ gọi `think` khi `direct` rỗng, có âm tiết ngoài từ điển `Viet74K`,
+      hoặc mã/URL có ký tự lặp bất thường.
+    - `"oov_or_name"`: mở rộng `"oov_only"` thêm cụm tên riêng viết hoa (nhóm `rare_name`).
+    - `"dual_fast"`: chạy 2 lượt `nothink` nhanh (`direct_rows` như `baseline` và
+      `secondary_direct_rows` như `m1_verbatim_vi`); chỉ gọi `think` làm trọng tài thứ 3
+      khi hai lượt `nothink` bất đồng (dùng `secondary_direct` làm nhánh trực tiếp ưu tiên).
+    """
+    if gate_mode not in VALID_GATE_MODES:
+        raise ValueError(f"gate_mode không hợp lệ: {gate_mode!r}. Chọn trong {VALID_GATE_MODES}.")
+
+    d_list = list(direct_rows)
+    t_list = list(think_rows)
+    d_by_id = {str(r["id"]): r for r in d_list}
+    t_by_id = {str(r["id"]): r for r in t_list}
+    sec_by_id: dict[str, dict[str, Any]] | None = None
+
+    if gate_mode == "dual_fast":
+        if secondary_direct_rows is None:
+            raise ValueError("gate_mode='dual_fast' yêu cầu truyền secondary_direct_rows.")
+        sec_by_id = {str(r["id"]): r for r in secondary_direct_rows}
+
+    if strict_ids:
+        if set(d_by_id) != set(t_by_id):
+            raise KeyError("Tập id giữa direct_rows và think_rows không khớp.")
+        if sec_by_id is not None and set(d_by_id) != set(sec_by_id):
+            raise KeyError("Tập id giữa direct_rows và secondary_direct_rows không khớp.")
+        ordered_ids = [str(r["id"]) for r in d_list]
+    else:
+        ordered_ids = [
+            str(r["id"])
+            for r in d_list
+            if str(r["id"]) in t_by_id and (sec_by_id is None or str(r["id"]) in sec_by_id)
+        ]
+
+    resolved_method = method_name or f"m2_selective_{gate_mode}_{strategy}"
+    lex = lexicon if (lexicon is not None or gate_mode in ("always", "dual_fast")) else load_vi_syllable_lexicon()
+
+    results: list[CrossCheckResult] = []
+    n_think_called = 0
+    reason_counts: dict[str, int] = {}
+    full_m2_latency_sum = 0.0
+    selective_latency_sum = 0.0
+
+    for rid in ordered_ids:
+        d_row = d_by_id[rid]
+        t_row = t_by_id[rid]
+        sec_row = sec_by_id[rid] if sec_by_id is not None else None
+
+        full_m2_latency_sum += float(d_row.get("latency_s", 0.0)) + float(t_row.get("latency_s", 0.0))
+
+        triggered = False
+        reasons: list[str] = []
+        primary_direct_row = d_row
+        extra_tokens = 0
+        extra_latency = 0.0
+
+        if gate_mode == "always":
+            triggered = True
+            reasons = ["always"]
+        elif gate_mode == "dual_fast":
+            assert sec_row is not None
+            bp = clean_prediction(str(d_row.get("prediction", "")))
+            mp = clean_prediction(str(sec_row.get("prediction", "")))
+            primary_direct_row = sec_row
+            extra_tokens = int(d_row.get("num_tokens", 0))
+            extra_latency = float(d_row.get("latency_s", 0.0))
+            if bp != mp or not mp:
+                triggered = True
+                reasons = ["dual_fast_disagreement" if bp != mp else "empty_direct"]
+        else:
+            triggered, reasons = assess_override_risk(
+                str(d_row.get("prediction", "")),
+                lexicon=lex,
+                gate_mode=gate_mode,
+            )
+
+        for r_tag in reasons:
+            key = r_tag.split(":", 1)[0]
+            reason_counts[key] = reason_counts.get(key, 0) + 1
+
+        if triggered:
+            n_think_called += 1
+            res = crosscheck_pair(
+                primary_direct_row,
+                t_row,
+                strategy=strategy,
+                method_name=resolved_method,
+                mode_label=mode_label,
+            )
+            if extra_tokens or extra_latency:
+                res = replace(
+                    res,
+                    num_tokens=res.num_tokens + extra_tokens,
+                    latency_s=res.latency_s + extra_latency,
+                )
+            results.append(res)
+            selective_latency_sum += res.latency_s
+        else:
+            pred = clean_prediction(str(primary_direct_row.get("prediction", "")))
+            toks = int(primary_direct_row.get("num_tokens", 0)) + extra_tokens
+            lat = float(primary_direct_row.get("latency_s", 0.0)) + extra_latency
+            selective_latency_sum += lat
+            results.append(
+                CrossCheckResult(
+                    id=rid,
+                    model=str(primary_direct_row.get("model") or d_row.get("model") or "unknown"),
+                    mode=mode_label,
+                    method=resolved_method,
+                    strategy=strategy,
+                    prediction=pred,
+                    direct_prediction=pred,
+                    thought_prediction="",
+                    num_tokens=toks,
+                    latency_s=lat,
+                    agreed=True,
+                    flagged_for_review=False,
+                    recovered_thought_from_reasoning=False,
+                    chosen_primary_source="direct",
+                    disagreement_count=0,
+                    disagreements=[],
+                )
+            )
+
+    n = len(results)
+    base_summary = summarize_crosscheck(results)
+    base_summary.update(
+        {
+            "gate_mode": gate_mode,
+            "strategy": strategy,
+            "n_think_called": n_think_called,
+            "think_called_rate": (n_think_called / n) if n else 0.0,
+            "mean_latency_s": (selective_latency_sum / n) if n else 0.0,
+            "full_m2_mean_latency_s": (full_m2_latency_sum / n) if n else 0.0,
+            "latency_saved_pct": (
+                (1.0 - selective_latency_sum / full_m2_latency_sum) * 100.0
+                if full_m2_latency_sum > 0
+                else 0.0
+            ),
+            "trigger_reasons": reason_counts,
+        }
+    )
+    return results, base_summary
+
+
 def run_crosscheck_online(
     metadata_jsonl: str | Path,
     *,
@@ -935,6 +1206,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="Đường dẫn tùy chọn để lưu thêm thống kê đồng thuận & bất đồng ra file JSON.",
     )
+    ap.add_argument(
+        "--gate-mode",
+        choices=VALID_GATE_MODES,
+        default="always",
+        help="Cổng lọc chọn lọc M2-Selective (mặc định: always = M2 chuẩn gọi think 100%%).",
+    )
+    ap.add_argument(
+        "--secondary-direct-jsonl",
+        default=None,
+        help="File JSONL nothink thứ 2 (VD: m1_verbatim_vi) bắt buộc khi --gate-mode=dual_fast.",
+    )
+    ap.add_argument(
+        "--lexicon",
+        default=None,
+        help="Đường dẫn file từ điển tiếng Việt (mặc định: data/assets/Viet74K.txt).",
+    )
     return ap
 
 
@@ -945,29 +1232,53 @@ def main(argv: Sequence[str] | None = None) -> int:
     direct_rows = load_jsonl(args.direct_jsonl)
     think_rows = load_jsonl(args.think_jsonl)
 
-    results = crosscheck_rows(
-        direct_rows,
-        think_rows,
-        strategy=args.strategy,
-        method_name=args.method_name,
-        mode_label=args.mode_label,
-        strict_ids=not args.allow_partial_ids,
-    )
+    if args.gate_mode == "always":
+        results = crosscheck_rows(
+            direct_rows,
+            think_rows,
+            strategy=args.strategy,
+            method_name=args.method_name,
+            mode_label=args.mode_label,
+            strict_ids=not args.allow_partial_ids,
+        )
+        summary = summarize_crosscheck(results)
+    else:
+        sec_rows = load_jsonl(args.secondary_direct_jsonl) if args.secondary_direct_jsonl else None
+        lex = load_vi_syllable_lexicon(args.lexicon) if args.lexicon else None
+        results, summary = selective_crosscheck_rows(
+            direct_rows,
+            think_rows,
+            secondary_direct_rows=sec_rows,
+            gate_mode=args.gate_mode,
+            strategy=args.strategy,
+            lexicon=lex,
+            method_name=args.method_name,
+            mode_label=args.mode_label,
+            strict_ids=not args.allow_partial_ids,
+        )
 
     out_path = write_crosscheck_jsonl(
         results,
         args.output_jsonl,
         include_diagnostics=not args.minimal_contract,
     )
-    summary = summarize_crosscheck(results)
 
     if args.summary_json:
         sp = Path(args.summary_json)
         sp.parent.mkdir(parents=True, exist_ok=True)
         sp.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    extra = ""
+    if args.gate_mode != "always":
+        extra = (
+            f" | gate={args.gate_mode}"
+            f" | think_called={summary['n_think_called']}/{summary['n_samples']}"
+            f" ({summary['think_called_rate']:.1%})"
+            f" | latency_saved={summary['latency_saved_pct']:.1f}%"
+        )
+
     print(
-        f"[M2 CrossCheck | strategy={args.strategy}] "
+        f"[M2 CrossCheck | strategy={args.strategy}{extra}] "
         f"n={summary['n_samples']} | "
         f"agreed={summary['n_agreed']} ({summary['agreement_rate']:.1%}) | "
         f"flagged={summary['n_flagged_for_review']} ({summary['review_flag_rate']:.1%}) | "
