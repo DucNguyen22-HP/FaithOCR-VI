@@ -13,6 +13,11 @@ from .metrics import load_jsonl, write_summary_csv
 
 CONFIG_FIELDS = ("model", "mode", "method")
 BOOTSTRAP_METRICS = ("override_rate", "cer_micro", "wer_micro", "cer_control", "wer_control")
+RQ2_GROUP_FIELDS = ("anomaly_type", "difficulty")
+_CANONICAL_RQ2_ORDER = {
+    "anomaly_type": ("misspelling", "nonword", "rare_name", "odd_number", "code"),
+    "difficulty": ("clean", "blur", "lowres", "skew", "noisy", "real"),
+}
 
 
 def profile_from_sample_path(path: Path) -> str:
@@ -152,6 +157,56 @@ def paired_tests(left, right, *, repeats=2000, seed=2026):
     return result
 
 
+def _ordered_group_values(values, group_field):
+    canonical = _CANONICAL_RQ2_ORDER.get(group_field, ())
+    known = [v for v in canonical if v in values]
+    extra = sorted(v for v in values if v not in canonical)
+    return known + extra
+
+
+def analyze_rq2(rows, *, repeats=2000, seed=2026):
+    """Khoảng tin cậy bootstrap 95% theo cụm `base_id` cho từng `anomaly_type` và `difficulty` (RQ2)."""
+    groups = index_samples(rows)
+    rq2_intervals = []
+    for key, samples in sorted(groups.items()):
+        sample_list = list(samples.values())
+        for group_field in RQ2_GROUP_FIELDS:
+            present = {
+                str(r[group_field])
+                for r in sample_list
+                if r.get(group_field) is not None and str(r[group_field]) != ""
+            }
+            for group_value in _ordered_group_values(present, group_field):
+                sub_rows = [r for r in sample_list if str(r.get(group_field)) == group_value]
+                n_total = len(sub_rows)
+                n_anomaly = sum(not r["is_control"] for r in sub_rows)
+                n_control = n_total - n_anomaly
+                n_override = sum(bool(r["is_override"]) for r in sub_rows if not r["is_control"])
+                for metric in BOOTSTRAP_METRICS:
+                    estimate, ci_low, ci_high, n_base = bootstrap(
+                        sub_rows, metric, repeats=repeats, seed=seed
+                    )
+                    rq2_intervals.append(
+                        dict(
+                            zip(CONFIG_FIELDS, key),
+                            group_by=group_field,
+                            group_value=group_value,
+                            metric=metric,
+                            n_total=n_total,
+                            n_anomaly=n_anomaly,
+                            n_control=n_control,
+                            n_override=n_override,
+                            n_base=n_base,
+                            estimate=estimate,
+                            ci_low=ci_low,
+                            ci_high=ci_high,
+                            repeats=repeats,
+                            seed=seed,
+                        )
+                    )
+    return rq2_intervals
+
+
 def analyze(rows, *, repeats=2000, seed=2026):
     groups = index_samples(rows)
     intervals, tests = [], []
@@ -178,8 +233,13 @@ def main(argv=None):
         parser.error("--repeats phải dương")
     rows = load_jsonl(args.per_sample)
     intervals, tests = analyze(rows, repeats=args.repeats, seed=args.seed)
+    rq2_intervals = analyze_rq2(rows, repeats=args.repeats, seed=args.seed)
     dataset_profile = profile_from_sample_path(args.per_sample)
-    for name, table in (("bootstrap", intervals), ("paired_tests", tests)):
+    for name, table in (
+        ("bootstrap", intervals),
+        ("rq2_bootstrap", rq2_intervals),
+        ("paired_tests", tests),
+    ):
         print(write_summary_csv(table, args.out_dir / f"{dataset_profile}_{name}.csv"))
 
 

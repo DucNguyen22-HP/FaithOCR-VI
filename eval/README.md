@@ -95,7 +95,8 @@ Sau khi căn chỉnh chuỗi NFC, `diacritic_errors` tách từng cặp ký tự
 
 ## 4. Kiểm định thống kê theo cụm (`eval/stats.py`) và Biểu đồ (`eval/plots.py`)
 
-* **`{profile}_bootstrap.csv`:** Ghi `override_rate`, `cer_micro`, `wer_micro`, `cer_control`, `wer_control` kèm khoảng tin cậy percentile 95% với **2.000 lần lấy mẫu lại theo cụm `base_id`** (seed `2026`), giữ cả 5 biến thể độ khó của cùng câu gốc trong cùng một cụm.
+* **`{profile}_bootstrap.csv`:** Ghi `override_rate`, `cer_micro`, `wer_micro`, `cer_control`, `wer_control` theo từng `(model, mode, method)` kèm khoảng tin cậy percentile 95% với **2.000 lần lấy mẫu lại theo cụm `base_id`** (seed `2026`), giữ cả 5 biến thể độ khó của cùng câu gốc trong cùng một cụm.
+* **`{profile}_rq2_bootstrap.csv`:** Phân rã khoảng tin cậy bootstrap 95% theo cụm `base_id` (2.000 lần lấy mẫu lại, seed `2026`) cho từng nhóm con **RQ2** gồm `group_by = "anomaly_type"` (`misspelling`, `nonword`, `rare_name`, `odd_number`, `code`) và `group_by = "difficulty"` (`clean`, `blur`, `lowres`, `skew`, `noisy` / `real`) qua hàm `analyze_rq2()`.
 * **`{profile}_paired_tests.csv`:** Ghép cặp theo `id` trong cùng mô hình (`delta_* = B - A`; kiểm tra `n_left_only == 0` và `n_right_only == 0`):
   * **`mcnemar_p`:** Kiểm định McNemar chính xác hai phía trên các cặp ảnh bất thường bất đồng (`override_removed` vs `override_added`).
   * **`cluster_sign_p` (`cluster_override_improved`, `cluster_override_worsened`):** Kiểm định dấu chính xác hai phía ở **mức cụm câu gốc `base_id`** (so sánh tổng số ca ghi đè trong từng cụm trước và sau), khử hoàn toàn hiện tượng nhân cỡ mẫu gấp 5 lần giữa các biến thể độ khó.
@@ -119,9 +120,11 @@ Sau khi căn chỉnh chuỗi NFC, `diacritic_errors` tách từng cặp ký tự
 7. `foreign_or_hallucination`: Lọt chữ viết ngoại lai (Cyrillic/Hán tự), rò thẻ layout (`<box>`), dừng sớm trên hóa đơn nhiều dòng hoặc sinh dư ảo giác.
 8. `visual_glyph`: Lỗi nhầm nét chữ/chữ số thị giác thông thường còn lại.
 
-Mô-đun tự động xuất `{profile}_error_taxonomy.csv` (bảng tổng hợp tỉ lệ & tỉ trọng lỗi từng cấu hình) và `{profile}_error_review.csv` (nhận xét tiếng Việt từng ca lỗi, khớp 1-1 qua `validate="one_to_one"` với [notebooks/error_analysis.ipynb](../notebooks/error_analysis.ipynb)).
+Mô-đun tự động xuất `{profile}_error_taxonomy.csv` (bảng tổng hợp tỉ lệ & tỉ trọng lỗi từng cấu hình) và `{profile}_error_review.csv` (nhận xét chẩn đoán tự động cho mọi ca lỗi, khớp 1-1 qua `validate="one_to_one"` với [notebooks/error_analysis.ipynb](../notebooks/error_analysis.ipynb)).
 
-Mở [notebooks/error_analysis.ipynb](../notebooks/error_analysis.ipynb), chọn `dataset_profile` (`"full1000"`, `"pilot200"`, `"real40"`, hoặc `"smoke20"`) và chạy tuần tự từ đầu để duyệt bảng thống kê, biểu đồ, phân bố 8 nhóm lỗi, cùng hình ảnh + dự đoán của tối đa 100 mẫu lỗi ngẫu nhiên (seed cố định `2026`).
+Bên cạnh bảng tự động, dự án đi kèm bảng rà soát thủ công do người đánh giá trực tiếp xác nhận tại [results/tables/manual_error_review_100.csv](../results/tables/manual_error_review_100.csv) (**120 mẫu lỗi baseline** = 100 ảnh `full1000` + 20 ảnh chụp thật `real40`, cân bằng 30 mẫu cho mỗi tổ hợp `model × mode`), đối chiếu trực tiếp trên ảnh gốc và log `<think>` để xác nhận nhãn lỗi và tách riêng các ca ghi đè từ vựng sang từ hợp lệ thứ ba (`lexical_override_other`) cũng như hiện vật in ấn vật lý (`physical_print_artifact`).
+
+Mở [notebooks/error_analysis.ipynb](../notebooks/error_analysis.ipynb), chọn `dataset_profile` (`"full1000"`, `"pilot200"`, `"real40"`, hoặc `"smoke20"`) và chạy tuần tự từ đầu để duyệt bảng thống kê, khoảng tin cậy RQ2, biểu đồ, phân bố 8 nhóm lỗi, hình ảnh + dự đoán của tối đa 100 mẫu lỗi ngẫu nhiên (seed cố định `2026`), và bảng rà soát thủ công `manual_error_review_100.csv` ở cuối notebook.
 
 ---
 

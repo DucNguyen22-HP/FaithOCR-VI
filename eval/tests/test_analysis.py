@@ -11,7 +11,7 @@ from eval import plots, stats
 from eval.metrics import (
     aggregate_evaluations, diacritic_errors, evaluate_sample, extract_aligned_span, write_summary_csv,
 )
-from eval.stats import analyze, bootstrap, index_samples, paired_tests
+from eval.stats import analyze, analyze_rq2, bootstrap, index_samples, paired_tests
 
 
 def sample(i, *, base=None, override=False, control=False, mode="think",
@@ -99,6 +99,32 @@ class TestStatistics(unittest.TestCase):
                          {("nothink", "baseline"), ("think", "m1_verbatim_vi"),
                           ("nothink", "m2"), ("think", "m2"), ("nothink", "m3")})
 
+    def test_rq2_subgroup_bootstrap_intervals(self):
+        rows = [
+            dict(sample(1, base="m1", override=True), anomaly_type="misspelling", difficulty="clean"),
+            dict(sample(2, base="m1", override=True), anomaly_type="misspelling", difficulty="blur"),
+            dict(sample(3, base="m2", override=False), anomaly_type="misspelling", difficulty="clean"),
+            dict(sample(4, base="m2", override=False), anomaly_type="misspelling", difficulty="blur"),
+            dict(sample(5, base="c1", override=False), anomaly_type="code", difficulty="clean"),
+            dict(sample(6, base="ctrl1", control=True), anomaly_type="misspelling", difficulty="clean"),
+        ]
+        rq2 = analyze_rq2(rows, repeats=200, seed=2026)
+        by_key = {(r["group_by"], r["group_value"], r["metric"]): r for r in rq2}
+
+        mis_ov = by_key[("anomaly_type", "misspelling", "override_rate")]
+        self.assertEqual(mis_ov["n_anomaly"], 4)
+        self.assertEqual(mis_ov["n_control"], 1)
+        self.assertEqual(mis_ov["n_override"], 2)
+        self.assertEqual(mis_ov["n_base"], 2)
+        self.assertAlmostEqual(mis_ov["estimate"], 0.5)
+        self.assertEqual((mis_ov["ci_low"], mis_ov["ci_high"]), (0.0, 1.0))
+
+        clean_ov = by_key[("difficulty", "clean", "override_rate")]
+        self.assertEqual(clean_ov["n_anomaly"], 3)
+        self.assertEqual(clean_ov["n_override"], 1)
+        self.assertEqual(clean_ov["n_base"], 3)
+        self.assertAlmostEqual(clean_ov["estimate"], 1 / 3)
+
 
 class TestAnalysisPipeline(unittest.TestCase):
     def test_truncated_receipt_retains_first_amount(self):
@@ -135,6 +161,7 @@ class TestAnalysisPipeline(unittest.TestCase):
                 test, = csv.DictReader(f)
             self.assertEqual(test["delta_override_rate"], "0.5")
             self.assertTrue((out / "tiny_bootstrap.csv").is_file())
+            self.assertTrue((out / "tiny_rq2_bootstrap.csv").is_file())
             plots.main(args + ["--summary-csv", str(csv_path)])
             for name in ("anomaly_outcomes", "override_breakdown", "method_comparison"):
                 self.assertTrue((out / f"tiny_{name}.png").read_bytes().startswith(b"\x89PNG"))

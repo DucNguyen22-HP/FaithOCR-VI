@@ -100,6 +100,73 @@ class TestErrorTaxonomy(unittest.TestCase):
             with (tmp_dir / "demo_error_review.csv").open(encoding="utf-8") as f:
                 self.assertEqual(len(list(csv.DictReader(f))), 3)
 
+    def test_manual_error_review_100_integrity(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        manual_csv = repo_root / "results" / "tables" / "manual_error_review_100.csv"
+        self.assertTrue(manual_csv.is_file(), f"Missing {manual_csv}")
+
+        with manual_csv.open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+
+        self.assertGreaterEqual(len(rows), 100)
+        required_cols = {
+            "review_no",
+            "dataset",
+            "id",
+            "model",
+            "mode",
+            "method",
+            "gt",
+            "prediction",
+            "auto_error_category",
+            "loai_loi_xac_nhan",
+            "ket_qua_xac_nhan",
+            "nhan_xet",
+            "nguoi_ra_soat",
+        }
+        self.assertTrue(required_cols.issubset(rows[0].keys()))
+
+        full1000_ids = {r["id"] for r in rows if r["dataset"] == "full1000"}
+        self.assertGreaterEqual(len(full1000_ids), 100)
+        self.assertEqual(len({(r["dataset"], r["id"]) for r in rows}), len(rows))
+        self.assertEqual(len({r["nhan_xet"].strip() for r in rows}), len(rows))
+
+        per_sample_by_ds: dict[str, dict[tuple[str, str, str, str], dict]] = {}
+        auto_notes_by_ds: dict[str, dict[tuple[str, str, str, str], str]] = {}
+        for ds in {r["dataset"] for r in rows}:
+            ps_path = repo_root / "results" / "tables" / f"{ds}_all_methods_per_sample.jsonl"
+            recs = [
+                json.loads(line)
+                for line in ps_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ]
+            per_sample_by_ds[ds] = {
+                (rec["id"], rec["model"], rec["mode"], rec["method"]): rec for rec in recs
+            }
+            auto_notes_by_ds[ds] = {
+                (rev["id"], rev["model"], rev["mode"], rev["method"]): rev["nhan_xet"]
+                for rev in taxonomy.build_error_review_rows(recs)
+            }
+
+        valid_verdicts = {
+            "xac_nhan_dung",
+            "xac_nhan_khac_biet_bo_cuc",
+            "xac_nhan_chuan_hoa_ky_hieu",
+            "hieu_chinh_phan_loai",
+        }
+        for r in rows:
+            ds = r["dataset"]
+            key = (r["id"], r["model"], r["mode"], r["method"])
+            self.assertIn(key, per_sample_by_ds[ds], f"Missing in {ds} per_sample: {key}")
+            rec = per_sample_by_ds[ds][key]
+            self.assertFalse(rec["exact_match"])
+            self.assertEqual(r["gt"], rec["gt"])
+            self.assertEqual(r["prediction"], rec["prediction"])
+            self.assertEqual(r["auto_error_category"], taxonomy.classify_error_category(rec))
+            self.assertIn(r["ket_qua_xac_nhan"], valid_verdicts)
+            self.assertGreaterEqual(len(r["nhan_xet"].strip()), 40)
+            self.assertNotEqual(r["nhan_xet"].strip(), auto_notes_by_ds[ds][key].strip())
+
 
 if __name__ == "__main__":
     unittest.main()
