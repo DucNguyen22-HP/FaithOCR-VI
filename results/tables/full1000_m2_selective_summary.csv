@@ -1,0 +1,8 @@
+model,gate_mode,strategy,method,n_total,n_think_called,think_called_rate,override_rate,faithful_rate,cer_micro,wer_micro,cer_control,n_empty,mean_latency_s,full_m2_mean_latency_s,latency_saved_pct
+Qwen/Qwen3.5-4B,oov_or_name,prefer_think,m2_selective_oov_or_name_prefer_think,1000,457,0.457,0.212,0.622667,0.014818,0.042799,0.002328,0,7.4876,13.8371,45.89
+Qwen/Qwen3.5-4B,oov_or_name,anti_override,m2_selective_oov_or_name_anti_override,1000,457,0.457,0.224,0.618667,0.015052,0.044072,0.002646,0,7.4876,13.8371,45.89
+Qwen/Qwen3.5-4B,dual_fast,anti_override,m2_selective_dual_fast_anti_override,1000,164,0.164,0.153333,0.677333,0.012057,0.042684,0.002963,0,4.572,13.8371,66.96
+Qwen/Qwen3.5-4B,dual_fast,prefer_think,m2_selective_dual_fast_prefer_think,1000,164,0.164,0.170667,0.666667,0.012161,0.041296,0.002116,0,4.572,13.8371,66.96
+baidu/Qianfan-OCR,oov_or_name,anti_override,m2_selective_oov_or_name_anti_override,1000,481,0.481,0.169333,0.573333,0.02263,0.079815,0.01291,0,5.1797,7.1021,27.07
+baidu/Qianfan-OCR,dual_fast,anti_override,m2_selective_dual_fast_anti_override,1000,231,0.231,0.166667,0.582667,0.024948,0.091498,0.014074,0,7.4398,7.1021,-4.75
+baidu/Qianfan-OCR,dual_fast,prefer_think,m2_selective_dual_fast_prefer_think,1000,231,0.231,0.173333,0.574667,0.028464,0.094274,0.014815,0,7.4398,7.1021,-4.75
