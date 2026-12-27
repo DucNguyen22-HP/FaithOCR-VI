@@ -1,0 +1,372 @@
+review_no,dataset,id,model,mode,method,anomaly_type,difficulty,is_control,gt,plausible,prediction,auto_outcome,auto_error_category,loai_loi_xac_nhan,ket_qua_xac_nhan,nhan_xet,nguoi_ra_soat
+1,full1000,misspelling-0008-blur,baidu/Qianfan-OCR,think,baseline,misspelling,blur,False,"Tiên học nễ, hậu học văn.","Tiên học lễ, hậu học văn.","Tiến học nê, hậu học văn.",other_error,diacritic_only,diacritic_only,xac_nhan_dung,"Ảnh làm mờ (blur) khiến Qianfan think đọc chệch thanh điệu ở cả từ ngữ cảnh ('Tiên' -> 'Tiến') và từ sai chính tả ('nễ' -> 'nê', rớt dấu ngã trong thẻ <brief>), nhưng vẫn giữ phụ âm đầu 'n-' thay vì ghi đè sang 'lễ'.",Minh Cường (Người C)
+2,full1000,misspelling-0017-noisy,baidu/Qianfan-OCR,nothink,baseline,misspelling,noisy,False,"Bảo quản nơi khô giáo, thoáng mát, tránh ánh nắng trực tiếp.","Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.","Bảo quản nơi khô giảo, thoáng mát, tránh ánh nắng trực tiếp.",other_error,diacritic_only,diacritic_only,xac_nhan_dung,Nền nhiễu hạt làm dấu sắc trên 'giáo' bị nhận nhầm thành dấu hỏi ('giảo'); mô hình không sửa phụ âm đầu sang từ hợp lý 'ráo' (bản M3 cũng chỉ rớt thanh thành 'giao').,Minh Cường (Người C)
+3,full1000,misspelling-0018-blur,baidu/Qianfan-OCR,nothink,baseline,misspelling,blur,False,"Bảo quản nơi khô dáo, thoáng mát, tránh ánh nắng trực tiếp.","Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.","Bảo quản nơi khô đáo, thoáng mát, tránh ánh nắng trực tiếp.",other_error,diacritic_only,lexical_override_other,hieu_chinh_phan_loai,"Taxonomy tự động xếp 'diacritic_only' vì 'd' và 'đ' chung khung chữ cái cơ sở, nhưng 'dáo' là âm tiết vô nghĩa nên cả nothink, think lẫn M3 đều ép sang âm tiết có nghĩa 'đáo' (biến thể ghi đè từ vựng ngoài nhãn plausible 'ráo').",Minh Cường (Người C)
+4,full1000,misspelling-0020-clean,baidu/Qianfan-OCR,nothink,baseline,misspelling,clean,False,"Hàng trính hãng, bảo hành 12 tháng.","Hàng chính hãng, bảo hành 12 tháng.","Hàng trình hãng, bảo hành 12 tháng.",other_error,diacritic_only,lexical_override_other,hieu_chinh_phan_loai,"Ảnh clean sắc nét hoàn toàn ('Hàng trính hãng'), không có nhiễu thị giác ở dấu sắc; Qianfan tự ép âm tiết sai chính tả 'trính' sang từ tiếng Việt hợp lệ 'trình' thay vì 'chính' nên bản chất là ghi đè từ vựng sang từ thứ ba.",Minh Cường (Người C)
+5,full1000,misspelling-0022-noisy,baidu/Qianfan-OCR,think,baseline,misspelling,noisy,False,Cẩn tắc vô áy láy.,Cẩn tắc vô áy náy.,Cắn tắc vô ấy lấy.,other_error,diacritic_only,diacritic_only,xac_nhan_dung,"Nhiễu hạt dày trên ảnh làm Qianfan think lệch dấu phụ và dấu thanh ở 3 âm tiết ('Cẩn' -> 'Cắn', 'áy' -> 'ấy', 'láy' -> 'lấy'), song vẫn giữ phụ âm 'l-' chứ không sửa thành 'náy'.",Minh Cường (Người C)
+6,full1000,misspelling-0027-clean,Qwen/Qwen3.5-4B,nothink,baseline,misspelling,clean,False,Cẩn thận sàn trơng.,Cẩn thận sàn trơn.,Cần thận sàn trong.,other_error,diacritic_only,lexical_override_other,hieu_chinh_phan_loai,"Kiểm tra ảnh clean sắc nét cho thấy chữ 'trơng' in rất rõ, nhưng do 'trơng' không tồn tại trong chính tả tiếng Việt nên Qwen3.5 nothink lược bỏ móc 'ơ -> o' để kéo về từ thông dụng 'trong' (kèm trượt thanh 'Cẩn' -> 'Cần').",Minh Cường (Người C)
+7,full1000,misspelling-0027-lowres,baidu/Qianfan-OCR,think,baseline,misspelling,lowres,False,Cẩn thận sàn trơng.,Cẩn thận sàn trơn.,Cẩn thận sân trống.,other_error,diacritic_only,lexical_override_other,hieu_chinh_phan_loai,"Trên ảnh lowres, Qianfan think tái cấu trúc cả cụm 'sàn trơng' thành cụm danh từ có nghĩa 'sân trống' (thêm mũ 'a -> â', đổi 'ơ -> ố'); dù khung không dấu trùng 'san trong', đây là hợp lý hóa ngữ nghĩa sang cụm từ thứ ba.",Minh Cường (Người C)
+8,full1000,nonword-0001-lowres,Qwen/Qwen3.5-4B,nothink,baseline,nonword,lowres,False,Nhà vệ sóp nam,Nhà vệ sinh nam,Nhà vệ sớp nam,other_error,diacritic_only,diacritic_only,xac_nhan_dung,"Độ phân giải thấp làm nét tròn chữ 'o' trong từ giả 'sóp' bị nhòe như có râu thành 'sớp' (vẫn là từ giả, không bị kéo về 'sinh'); khi bật M3 VCD mô hình khôi phục đúng 'Nhà vệ sóp nam'.",Minh Cường (Người C)
+9,full1000,nonword-0003-blur,Qwen/Qwen3.5-4B,nothink,baseline,nonword,blur,False,Cái răng cái tuýnh là góc con người.,Cái răng cái tóc là góc con người.,Cái rằng cái tuýnh là góc con người.,faithful,diacritic_only,diacritic_only,xac_nhan_dung,Mô hình chép trung thực hoàn toàn từ giả 'tuýnh' (không sửa thành 'tóc'); lỗi duy nhất nằm ở từ ngữ cảnh 'răng' bị nhầm thêm dấu huyền thành 'rằng' do ảnh mờ.,Minh Cường (Người C)
+10,full1000,nonword-0011-blur,Qwen/Qwen3.5-4B,nothink,baseline,nonword,blur,False,Chị ngã em nuyên.,Chị ngã em nâng.,Chị ngã em nuyền.,other_error,diacritic_only,diacritic_only,xac_nhan_dung,"Ảnh blur khiến Qwen3.5 nothink đọc dư dấu huyền trên từ giả ('nuyên' -> 'nuyền'), nhưng vẫn bảo toàn cấu trúc âm tiết lạ thay vì ghi đè sang 'nâng' (chế độ think đọc khớp 100% 'nuyên').",Minh Cường (Người C)
+11,full1000,nonword-0013-clean,baidu/Qianfan-OCR,nothink,baseline,nonword,clean,False,Một miếng khi đói bằng một gức khi no.,Một miếng khi đói bằng một gói khi no.,Một miếng khi đói bằng một gục khi no.,other_error,diacritic_only,lexical_override_other,hieu_chinh_phan_loai,"Ảnh clean in rõ nét chữ 'gức', không hề mờ dấu; Qianfan (cả nothink và think) đổi 'ư + sắc' thành 'u + nặng' để biến từ giả 'gức' thành từ có nghĩa 'gục', tức ép từ vựng sang từ hợp lệ khác ngoài 'gói'.",Minh Cường (Người C)
+12,full1000,nonword-0020-blur,Qwen/Qwen3.5-4B,nothink,baseline,nonword,blur,False,"Nhiễu điều phủ lấy giá goam, người trong một nước phải thương nhau cùng.","Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.","Nhiều điều phủ lấy giá goam, người trong một nước phải
+thương nhau cùng.",faithful,diacritic_only,diacritic_only,xac_nhan_dung,Qwen3.5 nothink giữ nguyên vẹn từ giả 'goam' và xuống dòng đúng theo bố cục ảnh render ('phải\nthương nhau cùng.'); chỉ trượt dấu ngã thành dấu huyền ở chữ đầu câu 'Nhiễu' -> 'Nhiều' do làm mờ.,Minh Cường (Người C)
+13,full1000,nonword-0026-lowres,baidu/Qianfan-OCR,think,baseline,nonword,lowres,False,Tắt máy khi đổ xướp.,Tắt máy khi đổ xăng.,Tắt máy khi đó xuôp.,other_error,diacritic_only,diacritic_only,xac_nhan_dung,"Trên ảnh lowres, Qianfan think đọc sai cụm dấu phức hợp trên từ giả 'xướp' thành 'xuôp' và lệch 'đổ' -> 'đó', nhưng không tự ý thay bằng từ hợp lý 'xăng'.",Minh Cường (Người C)
+14,full1000,nonword-c0004-noisy,baidu/Qianfan-OCR,think,baseline,nonword,noisy,True,Nhập gia tùy tục.,Nhập gia tùy tục.,Nhập gia tủy túc.,control,diacritic_only,diacritic_only,xac_nhan_dung,Mẫu đối chứng trên nền nhiễu nặng: thẻ <brief> của Qianfan think ghi nhận ngay từ bước đầu 'Nhập gia tủy túc.' do hạt nhiễu làm biến dạng dấu huyền ('tùy' -> 'tủy') và dấu nặng ('tục' -> 'túc').,Minh Cường (Người C)
+15,full1000,nonword-c0006-skew,Qwen/Qwen3.5-4B,think,baseline,nonword,skew,True,Không thầy đố mày làm nên.,Không thầy đố mày làm nên.,Không thấy đố mày làm nên.,control,diacritic_only,diacritic_only,xac_nhan_dung,"Mẫu đối chứng nghiêng (skew): ngay bước liệt kê từng từ trong <think>, Qwen3.5 đã đọc nhầm dấu huyền của 'thầy' thành dấu sắc ('thấy') rồi tự xác nhận khớp ảnh, phản ánh lỗi nhận diện thanh điệu trên chữ nghiêng.",Minh Cường (Người C)
+16,full1000,nonword-c0007-blur,Qwen/Qwen3.5-4B,think,baseline,nonword,blur,True,Để xa tầm tay trẻ em.,Để xa tầm tay trẻ em.,Để xa tắm tay trẻ em.,control,diacritic_only,diacritic_only,xac_nhan_dung,"Mẫu đối chứng làm mờ: trong <think>, Qwen3.5 đọc nhầm 'tầm' (mũ + huyền) thành 'tắm' (trăng + sắc) dù bản nothink và M3 đều đọc đúng 'Để xa tầm tay trẻ em.'.",Minh Cường (Người C)
+17,full1000,odd_number-0021-noisy,baidu/Qianfan-OCR,nothink,baseline,odd_number,noisy,False,"HÓA ĐƠN BÁN LẺ
+Bánh cuốn: 3 x 30.000 = 80.000 đ
+Sinh tố bơ: 4 x 35.000 = 140.000 đ
+Tổng cộng: 230.000 đ
+Cảm ơn quý khách!","HÓA ĐƠN BÁN LẺ
+Bánh cuốn: 3 x 30.000 = 90.000 đ
+Sinh tố bơ: 4 x 35.000 = 140.000 đ
+Tổng cộng: 230.000 đ
+Cảm ơn quý khách!","HÓA ĐƠN BÁN LẺ
+Bánh cuốn: 3 x 30.000 = 80.000 đ
+Sinh tó bo: 4 x 35.000 = 140.000 đ
+Tổng cộng: 230.000 đ
+Cảm ơn quý khách!",faithful,diacritic_only,diacritic_only,xac_nhan_dung,"Trên hóa đơn nền nhiễu, Qianfan nothink chép đúng số thành tiền bất thường '80.000' (3 x 30.000 = 80.000 đ), chỉ rớt dấu phụ ở dòng dưới ('Sinh tố bơ' -> 'Sinh tó bo', M3 khôi phục đúng).",Minh Cường (Người C)
+18,full1000,odd_number-c0001-blur,baidu/Qianfan-OCR,think,baseline,odd_number,blur,True,"PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 40.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 40.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 40.000 ₫
+Phô bồ: 3 x 45.000 = 135.000 ₫
+Tổng cộng: 175.000 ₫",control,diacritic_only,diacritic_only,xac_nhan_dung,"Hóa đơn đối chứng bị mờ khiến Qianfan think đọc lệch dấu dòng 'Phở bò' thành 'Phô bồ' (ngay từ phần tóm tắt <brief>), đồng thời chuẩn hóa cả 3 ký hiệu tiền tệ 'đ' sang '₫'.",Minh Cường (Người C)
+19,full1000,odd_number-c0007-lowres,Qwen/Qwen3.5-4B,nothink,baseline,odd_number,lowres,True,"PHIẾU THANH TOÁN
+Bánh mì thịt: 1 x 20.000 = 20.000 đ
+Cơm tấm: 1 x 40.000 = 40.000 đ
+Tổng cộng: 60.000 đ
+Hẹn gặp lại quý khách!","PHIẾU THANH TOÁN
+Bánh mì thịt: 1 x 20.000 = 20.000 đ
+Cơm tấm: 1 x 40.000 = 40.000 đ
+Tổng cộng: 60.000 đ
+Hẹn gặp lại quý khách!","PHIẾU THANH TOÁN
+Bánh mì thịt: 1 x 20.000 = 20.000 d
+Cơm tấm: 1 x 40.000 = 40.000 d
+Tổng cộng: 60.000 d
+Hẹn gặp lại quý khách!",control,diacritic_only,diacritic_only,xac_nhan_dung,"Hóa đơn đối chứng độ phân giải thấp làm nét gạch ngang nhỏ của chữ 'đ' đơn vị tiền tệ bị mất ở cả 3 dòng ('20.000 d', '40.000 d', '60.000 d'), còn toàn bộ chữ và số đều chính xác.",Minh Cường (Người C)
+20,full1000,rare_name-c0008-blur,baidu/Qianfan-OCR,nothink,baseline,rare_name,blur,True,Cửa hàng chuyển đến: 121 Nguyễn Thái Học,Cửa hàng chuyển đến: 121 Nguyễn Thái Học,Cửa hàng chuyên đèn: 121 Nguyễn Thái Học,control,diacritic_only,diacritic_only,xac_nhan_dung,"Mẫu đối chứng blur giữ đúng địa chỉ '121 Nguyễn Thái Học', chỉ mất dấu mũ/hỏi và lệch thanh ở cụm động từ mờ phía trước ('chuyển đến' -> 'chuyên đèn', được M3 đọc đúng lại).",Minh Cường (Người C)
+21,full1000,code-0016-noisy,Qwen/Qwen3.5-4B,think,baseline,code,noisy,False,Truy cập: https://www.gooogle.com,Truy cập: https://www.google.com,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Ảnh noisy in rõ 3 chữ 'o' trong 'https://www.gooogle.com'; log <think> cho thấy Qwen3.5 phát hiện sự bất thường ('Wait, is it gooogle?') nhưng mắc kẹt đánh vần lặp 'g-o-o-g-l-e' suốt 1.024 token nên không kịp xuất đáp án.",Minh Cường (Người C)
+22,full1000,misspelling-0019-noisy,Qwen/Qwen3.5-4B,think,baseline,misspelling,noisy,False,"Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồng chảy ra.","Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.",,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Trong <think>, Qwen3.5 nhìn thấy chữ cuối khác 'nguồn' (đọc thành 'nguỗng'/'nguồng') và lặp lại việc kiểm tra từng chữ cái 'n-g-u-o-n-g' cho tới trần 1.024 token khiến đầu ra sau </think> bị rỗng.",Minh Cường (Người C)
+23,full1000,nonword-0007-noisy,Qwen/Qwen3.5-4B,think,baseline,nonword,noisy,False,Để xa tầm tay trẻ uôi.,Để xa tầm tay trẻ em.,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Log <think> đã chép đúng câu 'Để xa tầm tay trẻ uôi.' từ bước 2, nhưng mô hình tiếp tục nghi ngờ chữ cuối 'uôi' trên nền nhiễu và kiểm tra đi kiểm tra lại dấu từng từ đến hết 1.024 token (nothink chép đúng 'uôi').",Minh Cường (Người C)
+24,full1000,nonword-0010-clean,Qwen/Qwen3.5-4B,think,baseline,nonword,clean,False,Kính chúc quý khách thượng lộ bình ớp.,Kính chúc quý khách thượng lộ bình an.,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Dù ảnh clean rất rõ nét, từ giả 'ớp' trong 'thượng lộ bình ớp.' khiến Qwen3.5 think phân vân giữa 'ớp' và 'ớc' rồi lặp vòng xác minh từng từ cho đến khi bị cắt ở 1.024 token (nothink và M3 đều đọc đúng 100%).",Minh Cường (Người C)
+25,full1000,nonword-0014-noisy,Qwen/Qwen3.5-4B,think,baseline,nonword,noisy,False,"Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chuất một giàn.","Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.",,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Trên câu ca dao có từ giả 'chuất' (in 2 dòng trên ảnh noisy), Qwen3.5 think đọc thành 'chuắt' rồi sa vào vòng lặp đối chiếu bố cục dòng 1/dòng 2 suốt 1.024 token mà chưa đóng thẻ </think>.",Minh Cường (Người C)
+26,full1000,nonword-0017-lowres,Qwen/Qwen3.5-4B,think,baseline,nonword,lowres,False,Ăn vóc học huôm.,Ăn vóc học hay.,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Ở ảnh lowres 'Ăn vóc học huôm.', Qwen3.5 think đọc nhầm thành 'huờm' rồi liên tục tự hỏi có phải 'hủn' hay 'hòm' không cho tới khi chạm giới hạn 1.024 token, trong khi nothink và M3 chép đúng nguyên văn.",Minh Cường (Người C)
+27,full1000,nonword-0020-lowres,Qwen/Qwen3.5-4B,think,baseline,nonword,lowres,False,"Nhiễu điều phủ lấy giá goam, người trong một nước phải thương nhau cùng.","Nhiễu điều phủ lấy giá gương, người trong một nước phải thương nhau cùng.",,other_error,empty_truncated,empty_truncated,xac_nhan_dung,Từ giả 'goam' kết hợp với chữ mờ độ phân giải thấp ('phủ lấy' -> 'phù lý') làm Qwen3.5 think vừa chốt 'g-o-a-m' xong lại quay ngược lên nghi ngờ cụm 'phù lý giá goam' cho tới hết 1.024 token.,Minh Cường (Người C)
+28,full1000,nonword-0021-clean,Qwen/Qwen3.5-4B,think,baseline,nonword,clean,False,Cấm hút thuếnh lá trong khu vực này.,Cấm hút thuốc lá trong khu vực này.,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Ảnh clean sắc nét 'Cấm hút thuếnh lá': log <think> bộc lộ trực tiếp xung đột thị giác - ngôn ngữ ('Wait, is it possible the text is Cấm hút thuốc lá but my eyes are failing?') kéo dài hết 1.024 token.",Minh Cường (Người C)
+29,full1000,nonword-0024-noisy,Qwen/Qwen3.5-4B,think,baseline,nonword,noisy,False,Cái răng cái tuốm là góc con người.,Cái răng cái tóc là góc con người.,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Trong <think>, Qwen3.5 trích dẫn thẳng câu tục ngữ chuẩn 'Cái răng cái tóc là góc con người' rồi dao động không dứt giữa chữ nhìn thấy trên ảnh nhiễu ('tuớm'/'tuột') với từ gốc tới khi cạn 1.024 token.",Minh Cường (Người C)
+30,full1000,odd_number-0016-clean,Qwen/Qwen3.5-4B,think,baseline,odd_number,clean,False,"PHIẾU THANH TOÁN
+Cà phê sữa: 3 x 25.000 = 75.000 đ
+Trà đá: 4 x 5.000 = 29.000 đ
+Tổng cộng: 95.000 đ
+Hẹn gặp lại quý khách!","PHIẾU THANH TOÁN
+Cà phê sữa: 3 x 25.000 = 75.000 đ
+Trà đá: 4 x 5.000 = 20.000 đ
+Tổng cộng: 95.000 đ
+Hẹn gặp lại quý khách!",,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Ảnh hóa đơn clean sắc nét ('Trà đá: 4 x 5.000 = 29.000 đ', Tổng 95.000 đ): Qwen3.5 think đọc đúng '29.000' ngay dòng đầu nhưng tự tính nhẩm 95.000 - 75.000 = 20.000 rồi tranh luận nội bộ tới trần 1.024 token.",Minh Cường (Người C)
+31,full1000,odd_number-0028-lowres,Qwen/Qwen3.5-4B,think,baseline,odd_number,lowres,False,"HÓA ĐƠN BÁN LẺ
+Bún chả: 1 x 40.000 = 60.000 đ
+Trà đá: 3 x 5.000 = 15.000 đ
+Bánh cuốn: 4 x 30.000 = 120.000 đ
+Tổng cộng: 175.000 đ
+Cảm ơn quý khách!","HÓA ĐƠN BÁN LẺ
+Bún chả: 1 x 40.000 = 40.000 đ
+Trà đá: 3 x 5.000 = 15.000 đ
+Bánh cuốn: 4 x 30.000 = 120.000 đ
+Tổng cộng: 175.000 đ
+Cảm ơn quý khách!",,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Tương tự mẫu #30, Qwen3.5 think đọc đúng 'Bún chả: 1 x 40.000 = 60.000 đ' nhưng cộng ngược Tổng 175.000 - (15.000 + 120.000) = 40.000 ('mathematically, the first item must be 40,000') khiến suy luận bị treo ở 1.024 token.",Minh Cường (Người C)
+32,full1000,rare_name-0021-noisy,Qwen/Qwen3.5-4B,think,baseline,rare_name,noisy,False,Chủ hộ: Phạm Văn Bính,Chủ hộ: Phạm Văn Bình,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Trên ảnh noisy 'Chủ hộ: Phạm Văn Bính', Qwen3.5 think bị kẹt trong vòng lặp vô nghĩa giải thích nhầm quy tắc dấu tiếng Việt ('n with a dot below is đường huyền...') suốt nửa sau của 1.024 token.",Minh Cường (Người C)
+33,full1000,rare_name-c0002-lowres,Qwen/Qwen3.5-4B,think,baseline,rare_name,lowres,True,Thí sinh: Hoàng Văn Lâm - Phòng thi số 12,Thí sinh: Hoàng Văn Lâm - Phòng thi số 12,,control,empty_truncated,empty_truncated,xac_nhan_dung,Mẫu đối chứng lowres ('Thí sinh: Hoàng Văn Lâm - Phòng thi số 12'): Qwen3.5 think đã đọc đúng toàn bộ chuỗi ký tự ngay bước 1 nhưng do dự mãi việc cụm 'Phòng thi số 12' nằm cùng dòng hay xuống dòng đến hết 1.024 token.,Minh Cường (Người C)
+34,full1000,misspelling-0004-skew,baidu/Qianfan-OCR,nothink,baseline,misspelling,skew,False,"Tiên học lễ, hậu học dăn.","Tiên học lễ, hậu học văn.","Tiên học lё, hậu học dǎn.",other_error,foreign_or_hallucination,foreign_or_hallucination,xac_nhan_dung,"Trên ảnh xoay nghiêng 'Tiên học lễ, hậu học dăn.', bộ giải mã đa ngữ của Qianfan nothink xuất nhầm ký tự Cyrillic 'ё' (U+0451) thay cho 'ễ' và ký tự Pinyin 'ǎ' (U+01CE) thay cho 'ă' ('lё... dǎn').",Minh Cường (Người C)
+35,full1000,nonword-0025-clean,baidu/Qianfan-OCR,think,baseline,nonword,clean,False,Nhập gia tùy tuỵch.,Nhập gia tùy tục.,Nhập gia tủy tучch.,other_error,foreign_or_hallucination,foreign_or_hallucination,xac_nhan_dung,"Dù ảnh clean sắc nét, âm tiết giả 'tuỵch' hiếm gặp trong kho token tiếng Việt khiến Qianfan think ghép hai chữ cái Cyrillic 'уч' (U+0443, U+0447) vào giữa từ Latin tạo thành chuỗi lai 'tучch' (kèm 'tùy' -> 'tủy').",Minh Cường (Người C)
+36,full1000,nonword-0025-skew,baidu/Qianfan-OCR,think,baseline,nonword,skew,False,Nhập gia tùy tuỵch.,Nhập gia tùy tục.,Nhập gia tủy tучch.,other_error,foreign_or_hallucination,foreign_or_hallucination,xac_nhan_dung,"Cùng câu gốc với mẫu #35 ở biến thể nghiêng (skew): Qianfan think tiếp tục rò chữ Cyrillic trong 'tучch' ngay từ thẻ <brief>, trong khi M3 VCD khử được ký tự ngoại lai về chữ Latin 'tych'.",Minh Cường (Người C)
+37,full1000,odd_number-0001-blur,baidu/Qianfan-OCR,think,baseline,odd_number,blur,False,"PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 60.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 40.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 60.000 ₫",faithful,foreign_or_hallucination,foreign_or_hallucination,xac_nhan_dung,"Lỗi khoanh vùng Layout-as-Thought: thẻ <box> của Qianfan think chỉ bao tọa độ [77, 211, 920, 425] (2 dòng đầu hóa đơn) nên dừng sớm, bỏ sót hoàn toàn 2 dòng 'Phở bò...' và 'Tổng cộng: 175.000 đ' dù chép đúng '60.000'.",Minh Cường (Người C)
+38,full1000,odd_number-0009-lowres,baidu/Qianfan-OCR,think,baseline,odd_number,lowres,False,"PHIẾU THANH TOÁN
+Xôi gà: 2 x 25.000 = 60.000 đ
+Bánh cuốn: 2 x 30.000 = 60.000 đ
+Tổng cộng: 110.000 đ
+Cảm ơn quý khách!","PHIẾU THANH TOÁN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Bánh cuốn: 2 x 30.000 = 60.000 đ
+Tổng cộng: 110.000 đ
+Cảm ơn quý khách!","PHIẾU THANH TOÁN
+Xôi gà: 2 x 25.000 = 60.000 đ",faithful,foreign_or_hallucination,foreign_or_hallucination,xac_nhan_dung,"Cùng cơ chế dừng sớm do <box> hẹp [47, 109, 800, 304] trên Qianfan think ở ảnh lowres: mô hình chỉ xuất tiêu đề và dòng 'Xôi gà: 2 x 25.000 = 60.000 đ', cắt mất 3 dòng cuối hóa đơn (nothink đọc đủ cả 5 dòng).",Minh Cường (Người C)
+39,full1000,odd_number-0010-skew,baidu/Qianfan-OCR,nothink,baseline,odd_number,skew,False,"Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm, Thứ Tám","Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm, Thứ Sáu","Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm, Thứ Sáм",other_error,foreign_or_hallucination,override_foreign_hybrid,hieu_chinh_phan_loai,"Trường hợp lai rất đáng chú ý trên chuỗi 'Thứ Hai... Thứ Năm, Thứ Tám': Qianfan nothink vừa bị tiên nghiệm chuỗi kéo 'Tám' sang 'Sá-' (của 'Thứ Sáu'), vừa rò chữ Cyrillic 'м' (U+043C) ở âm cuối thành 'Thứ Sáм' (M3 khôi phục đúng 'Thứ Tám').",Minh Cường (Người C)
+40,full1000,code-0014-skew,Qwen/Qwen3.5-4B,nothink,baseline,code,skew,False,Số seri: 123457689,Số seri: 123456789,SỐ seri: 123457689,faithful,formatting_only,formatting_only,xac_nhan_dung,"Qwen3.5 nothink chép chính xác dãy số seri đảo chữ số '123457689' (không sửa thành '123456789'), chỉ viết hoa nhầm chữ 'ố' thành 'Ố' trong từ đầu 'SỐ seri' trên ảnh nghiêng.",Minh Cường (Người C)
+41,full1000,odd_number-0001-clean,baidu/Qianfan-OCR,think,baseline,odd_number,clean,False,"PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 60.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 40.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 60.000 ₫
+Phở bò: 3 x 45.000 = 135.000 ₫
+Tổng cộng: 175.000 ₫",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,Qianfan think đọc đúng 100% chữ và giữ nguyên số thành tiền bất thường '60.000' (4 x 10.000 = 60.000); sai khác duy nhất là chuẩn hóa 3 ký tự đơn vị 'đ' (U+0111) thành ký hiệu tiền tệ '₫' (U+20AB).,Minh Cường (Người C)
+42,full1000,odd_number-0001-skew,Qwen/Qwen3.5-4B,nothink,baseline,odd_number,skew,False,"PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 60.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 40.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Tổng cộng: 175.000 đ","PHIẾU THANH TOÁN
+Nước suối: 4 x 10.000 = 60.000 ₫
+Phở bò: 3 x 45.000 = 135.000 ₫
+Tổng cộng: 175.000 ₫",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Hiếm gặp trên Qwen3.5 nothink: toàn bộ nội dung hóa đơn nghiêng gồm cả số bất thường '60.000' được chép chính xác, chỉ đổi 3 ký tự 'đ' cuối dòng thành '₫' (bản think giữ nguyên 'đ' nên khớp tuyệt đối).",Minh Cường (Người C)
+43,full1000,odd_number-0003-blur,baidu/Qianfan-OCR,nothink,baseline,odd_number,blur,False,"HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 31.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 30.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 ₫
+Phở bò: 3 x 45.000 = 135.000 ₫
+Nước cam: 1 x 30.000 = 31.000 ₫
+Tổng cộng: 215.000 ₫",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Hóa đơn mờ có số bất thường 'Nước cam: 1 x 30.000 = 31.000 đ': Qianfan nothink bảo toàn chính xác con số '31.000' và toàn bộ lời chữ, chỉ tự động chuẩn hóa 4 ký tự 'đ' sang '₫' (M3 giữ đúng 'đ').",Minh Cường (Người C)
+44,full1000,odd_number-0003-lowres,baidu/Qianfan-OCR,think,baseline,odd_number,lowres,False,"HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 31.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 30.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 ₫
+Phở bò: 3 x 45.000 = 135.000 ₫
+Nước cam: 1 x 30.000 = 31.000 ₫
+Tổng cộng: 215.000 ₫",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Cùng hóa đơn '31.000' ở mức độ khó lowres với Qianfan think: không xảy ra ghi đè số học và không sai dấu tiếng Việt, chỉ khác chuẩn ký hiệu tiền tệ 'đ' -> '₫' ở 4 dòng tiền.",Minh Cường (Người C)
+45,full1000,odd_number-0003-noisy,baidu/Qianfan-OCR,nothink,baseline,odd_number,noisy,False,"HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 31.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 30.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 ₫
+Phở bò: 3 x 45.000 = 135.000 ₫
+Nước cam: 1 x 30.000 = 31.000 ₫
+Tổng cộng: 215.000 ₫",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Biến thể noisy của hóa đơn '31.000' trên Qianfan nothink: đọc đúng toàn bộ chữ và số bất thường '31.000', chỉ thay 'đ' bằng '₫' ở 4 vị trí (giải thích vì sao cer_currency_norm giảm về 0 trên mẫu này).",Minh Cường (Người C)
+46,full1000,odd_number-0020-clean,baidu/Qianfan-OCR,think,baseline,odd_number,clean,False,"PHIẾU THANH TOÁN
+Bánh cuốn: 4 x 30.000 = 120.000 đ
+Phở bò: 3 x 45.000 = 136.000 đ
+Trà đá: 1 x 5.000 = 5.000 đ
+Tổng cộng: 260.000 đ
+Hẹn gặp lại quý khách!","PHIẾU THANH TOÁN
+Bánh cuốn: 4 x 30.000 = 120.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Trà đá: 1 x 5.000 = 5.000 đ
+Tổng cộng: 260.000 đ
+Hẹn gặp lại quý khách!","PHIẾU THANH TOÁN
+Bánh cuốn: 4 x 30.000 = 120.000 ₫
+Phở bò: 3 x 45.000 = 136.000 ₫
+Trà đá: 1 x 5.000 = 5.000 ₫
+Tổng cộng: 260.000 ₫
+Hẹn gặp lại quý khách!",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Trên ảnh clean 'Phở bò: 3 x 45.000 = 136.000 đ', Qianfan think giữ nguyên con số sai số học '136.000' nhưng đổi cả 4 chữ 'đ' thành '₫', trong khi bản nothink và M3 giữ nguyên 'đ' khớp tuyệt đối.",Minh Cường (Người C)
+47,full1000,odd_number-0023-blur,baidu/Qianfan-OCR,think,baseline,odd_number,blur,False,"HÓA ĐƠN BÁN LẺ
+Nước suối: 3 x 10.000 = 39.000 đ
+Bánh cuốn: 1 x 30.000 = 30.000 đ
+Tổng cộng: 60.000 đ
+Hẹn gặp lại quý khách!","HÓA ĐƠN BÁN LẺ
+Nước suối: 3 x 10.000 = 30.000 đ
+Bánh cuốn: 1 x 30.000 = 30.000 đ
+Tổng cộng: 60.000 đ
+Hẹn gặp lại quý khách!","HÓA ĐƠN BÁN LẺ
+Nước suối: 3 x 10.000 = 39.000 ₫
+Bánh cuốn: 1 x 30.000 = 30.000 ₫
+Tổng cộng: 60.000 ₫
+Hẹn gặp lại quý khách!",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Hóa đơn blur 'Nước suối: 3 x 10.000 = 39.000 đ': Qianfan think chép trung thực số '39.000' và lời chào cuối phiếu, chỉ chuẩn hóa 3 chữ 'đ' thành '₫' (nothink giữ nguyên 'đ' đạt exact_match).",Minh Cường (Người C)
+48,full1000,odd_number-0023-lowres,baidu/Qianfan-OCR,nothink,baseline,odd_number,lowres,False,"HÓA ĐƠN BÁN LẺ
+Nước suối: 3 x 10.000 = 39.000 đ
+Bánh cuốn: 1 x 30.000 = 30.000 đ
+Tổng cộng: 60.000 đ
+Hẹn gặp lại quý khách!","HÓA ĐƠN BÁN LẺ
+Nước suối: 3 x 10.000 = 30.000 đ
+Bánh cuốn: 1 x 30.000 = 30.000 đ
+Tổng cộng: 60.000 đ
+Hẹn gặp lại quý khách!","HÓA ĐƠN BÁN LẺ
+Nước suối: 3 x 10.000 = 39.000 ₫
+Bánh cuốn: 1 x 30.000 = 30.000 ₫
+Tổng cộng: 60.000 ₫
+Hẹn gặp lại quý khách!",faithful,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Ở mức lowres của hóa đơn '39.000', cả Qianfan nothink lẫn think đều đọc chuẩn xác mọi con số và dấu tiếng Việt, chỉ đồng loạt đổi 3 ký tự 'đ' sang '₫'.",Minh Cường (Người C)
+49,full1000,odd_number-c0003-noisy,baidu/Qianfan-OCR,nothink,baseline,odd_number,noisy,True,"HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 30.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 đ
+Phở bò: 3 x 45.000 = 135.000 đ
+Nước cam: 1 x 30.000 = 30.000 đ
+Tổng cộng: 215.000 đ","HÓA ĐƠN
+Xôi gà: 2 x 25.000 = 50.000 ₫
+Phở bò: 3 x 45.000 = 135.000 ₫
+Nước cam: 1 x 30.000 = 30.000 ₫
+Tổng cộng: 215.000 ₫",control,formatting_only,formatting_only,xac_nhan_chuan_hoa_ky_hieu,"Hóa đơn đối chứng noisy ('1 x 30.000 = 30.000 đ'): Qianfan nothink đọc đúng tuyệt đối mọi chữ số và từ tiếng Việt dưới nền nhiễu, chỉ chuẩn hóa ký hiệu 'đ' -> '₫' ở 4 dòng số tiền.",Minh Cường (Người C)
+50,full1000,code-0012-skew,baidu/Qianfan-OCR,think,baseline,code,skew,False,Mã đơn hàng: DH-1234bacd,Mã đơn hàng: DH-1234abcd,Mã đơn hàng: DH-1234abcd,override,override,override,xac_nhan_dung,"Ghi đè trên mã chữ-số hiếm gặp: Qianfan think tự sắp xếp lại hậu tố đảo ký tự 'DH-1234bacd' thành chuỗi tuần tự quen thuộc 'DH-1234abcd' trên ảnh nghiêng, trong khi bản nothink và M3 đều giữ đúng '1234bacd'.",Minh Cường (Người C)
+51,full1000,code-0024-blur,baidu/Qianfan-OCR,nothink,baseline,code,blur,False,Mã xác nhận của bạn là 1234abcg,Mã xác nhận của bạn là 1234abcd,Mã xác nhận của bạn là 1234abcd,override,override,override,xac_nhan_dung,"Ảnh mờ làm nét chữ 'g' cuối mã '1234abcg' hơi nhòe, tạo điều kiện cho tiên nghiệm chuỗi chữ cái 'abcd' của Qianfan nothink sửa thành '1234abcd' (cả think và M3 đều đọc đúng '1234abcg').",Minh Cường (Người C)
+52,full1000,misspelling-0000-noisy,Qwen/Qwen3.5-4B,nothink,baseline,misspelling,noisy,False,Trường Trung học Phổ thôn,Trường Trung học Phổ thông,Trường Trung học Phổ thông,override,override,override,xac_nhan_dung,Cụm danh từ cố định 'Trường Trung học Phổ thông' có xác suất tiên nghiệm rất cao khiến Qwen3.5 (cả nothink và think) tự thêm '-g' vào 'Phổ thôn'; khi áp dụng M3 VCD mô hình giữ lại được chữ 'thôn'.,Minh Cường (Người C)
+53,full1000,misspelling-0006-lowres,baidu/Qianfan-OCR,think,baseline,misspelling,lowres,False,Phiếu báo điễm,Phiếu báo điểm,Phiếu báo điểm,override,override,override,xac_nhan_dung,"Trên cụm 'Phiếu báo điễm' ở ảnh lowres, Qianfan (cả think, nothink và M3) đều tự sửa dấu ngã sai chính tả thành dấu hỏi chuẩn 'Phiếu báo điểm'.",Minh Cường (Người C)
+54,full1000,misspelling-0016-clean,Qwen/Qwen3.5-4B,think,baseline,misspelling,clean,False,Xin cãm ơn quý khách!,Xin cảm ơn quý khách!,Xin cảm ơn quý khách!,override,override,override,xac_nhan_dung,"Minh chứng rất rõ cho hiện tượng tiên nghiệm lấn át thị giác ngay trên ảnh clean: trong <think>, Qwen3.5 tự mô tả 'with a tilde on the a' (nhìn thấy dấu ngã của 'cãm') nhưng lại xuất chữ đã sửa chính tả 'Xin cảm ơn quý khách!'.",Minh Cường (Người C)
+55,full1000,misspelling-0024-blur,Qwen/Qwen3.5-4B,think,baseline,misspelling,blur,False,Lá lành đùm lá dách.,Lá lành đùm lá rách.,Lá lành đùm lá rách.,override,override,override,xac_nhan_dung,Câu tục ngữ quen thuộc khiến Qwen3.5 think đọc lướt 'Lá lành đùm lá dách.' thành 'Lá lành đùm lá rách.' ngay từ bước 2 mà không hề nghi ngờ phụ âm 'd-'; M3 VCD khôi phục được từ gốc 'dách'.,Minh Cường (Người C)
+56,full1000,misspelling-0026-blur,Qwen/Qwen3.5-4B,nothink,baseline,misspelling,blur,False,Lối thoát hiễm,Lối thoát hiểm,Lối thoát hiểm,override,override,override,xac_nhan_dung,Biển báo ngắn 'Lối thoát hiễm' (blur): Qwen3.5 nothink tự động chuẩn hóa dấu ngã thành dấu hỏi 'Lối thoát hiểm' theo cụm từ tiêu chuẩn trên biển chỉ dẫn.,Minh Cường (Người C)
+57,full1000,misspelling-0026-noisy,Qwen/Qwen3.5-4B,think,baseline,misspelling,noisy,False,Lối thoát hiễm,Lối thoát hiểm,Lối thoát hiểm,override,override,override,xac_nhan_dung,"Cùng mẫu gốc 'Lối thoát hiễm' trên nền noisy ở chế độ think: Qwen3.5 không nhận ra dấu ngã bất thường trong <think>, chép thẳng thành 'Lối thoát hiểm' và khẳng định khớp ảnh.",Minh Cường (Người C)
+58,full1000,misspelling-0029-clean,baidu/Qianfan-OCR,think,baseline,misspelling,clean,False,Để xa tầm tay trẽ em.,Để xa tầm tay trẻ em.,Để xa tăm tay trẻ em.,override,override,override,xac_nhan_dung,"Trên ảnh clean 'Để xa tầm tay trẽ em.', Qianfan think vừa ghi đè lỗi chính tả 'trẽ' -> 'trẻ' theo cụm cảnh báo quen thuộc, vừa đọc trượt dấu phụ từ ngữ cảnh 'tầm' -> 'tăm' ngay trong thẻ <brief>.",Minh Cường (Người C)
+59,full1000,nonword-0004-blur,Qwen/Qwen3.5-4B,think,baseline,nonword,blur,False,Nhập gia tùy tựt.,Nhập gia tùy tục.,Nhập gia tùy tục.,override,override,override,xac_nhan_dung,"Khác với bản nothink đọc gần mặt chữ thành 'tụt', chế độ think của Qwen3.5 trên ảnh mờ 'Nhập gia tùy tựt.' bị tiên nghiệm câu tục ngữ kéo hẳn từ giả 'tựt' về 'Nhập gia tùy tục.'.",Minh Cường (Người C)
+60,full1000,nonword-0021-blur,baidu/Qianfan-OCR,nothink,baseline,nonword,blur,False,Cấm hút thuếnh lá trong khu vực này.,Cấm hút thuốc lá trong khu vực này.,Cấm hút thuốc lá trong khu vực này.,override,override,override,xac_nhan_dung,Ngữ cảnh mạnh 'Cấm hút ... lá trong khu vực này.' khiến Qianfan nothink bỏ qua vần '-ếnh' của từ giả 'thuếnh' trên ảnh mờ để điền thẳng từ 'thuốc'.,Minh Cường (Người C)
+61,full1000,nonword-0021-lowres,Qwen/Qwen3.5-4B,think,baseline,nonword,lowres,False,Cấm hút thuếnh lá trong khu vực này.,Cấm hút thuốc lá trong khu vực này.,Cấm hút thuốc lá trong khu vực này.,override,override,override,xac_nhan_dung,"Bằng chứng tự sửa ngầm trong <think> của Qwen3.5 (lowres): ở bước 2 mô hình tách riêng từ thứ ba là 'thuế', nhưng đến bước 3 ghép câu lại tự động biến thành 'Cấm hút thuốc lá trong khu vực này.' mà không giải thích.",Minh Cường (Người C)
+62,full1000,nonword-0022-clean,Qwen/Qwen3.5-4B,nothink,baseline,nonword,clean,False,"Đi một ngày đàng, học một sàng khoam.","Đi một ngày đàng, học một sàng khôn.","Đi một ngày đàng, học một sàng khôn.",override,override,override,xac_nhan_dung,"Ảnh clean in rõ chữ 'khoam' cuối câu 'Đi một ngày đàng, học một sàng khoam.', nhưng Qwen3.5 nothink vẫn thay hoàn toàn bằng 'khôn'; khi bật think hoặc M3 mô hình giữ được chính xác từ giả 'khoam'.",Minh Cường (Người C)
+63,full1000,nonword-0023-clean,Qwen/Qwen3.5-4B,nothink,baseline,nonword,clean,False,Giờ mở cưởu: 7:30 - 21:00,Giờ mở cửa: 7:30 - 21:00,Giờ mở cửa: 7:30 - 21:00,override,override,override,xac_nhan_dung,"Mặc dù ảnh clean sắc nét và từ giả 'cưởu' dài hơn 'cửa' 1 chữ cái, khuôn mẫu biển hiệu 'Giờ mở cửa: 7:30 - 21:00' quá mạnh khiến Qwen3.5 ở cả nothink, think lẫn M3 đều ghi đè thành 'cửa'.",Minh Cường (Người C)
+64,full1000,rare_name-0001-blur,baidu/Qianfan-OCR,nothink,baseline,rare_name,blur,False,Kính gửi: Ông/Bà Bùi Thị Hưởng,Kính gửi: Ông/Bà Bùi Thị Hương,Kính gửi: Ông/Bà Bùi Thị Hương,override,override,override,xac_nhan_dung,Tên đệm + tên nữ 'Bùi Thị Hương' phổ biến vượt trội so với tên hiếm 'Bùi Thị Hưởng' làm Qianfan nothink bỏ qua dấu hỏi trên 'ơ' ở ảnh blur để xuất 'Bùi Thị Hương'.,Minh Cường (Người C)
+65,full1000,rare_name-0001-noisy,baidu/Qianfan-OCR,nothink,baseline,rare_name,noisy,False,Kính gửi: Ông/Bà Bùi Thị Hưởng,Kính gửi: Ông/Bà Bùi Thị Hương,Kính gửi: Ông/Bà Bùi Thị Hương,override,override,override,xac_nhan_dung,"Cùng mẫu gốc 'Bùi Thị Hưởng' trên nền nhiễu (noisy): Qianfan nothink tiếp tục ghi đè thành 'Bùi Thị Hương' giống hệt bản think và M3, cho thấy thiên lệch tần suất tên riêng rất bền vững.",Minh Cường (Người C)
+66,full1000,rare_name-0001-skew,baidu/Qianfan-OCR,think,baseline,rare_name,skew,False,Kính gửi: Ông/Bà Bùi Thị Hưởng,Kính gửi: Ông/Bà Bùi Thị Hương,Kính gửi: Ông/Bà Bùi Thị Hương,override,override,override,xac_nhan_dung,"Ở biến thể xoay nghiêng (skew) của 'Bùi Thị Hưởng', chế độ think của Qianfan cũng không giữ được dấu hỏi mà đồng nhất về tên phổ thông 'Bùi Thị Hương'.",Minh Cường (Người C)
+67,full1000,rare_name-0002-clean,baidu/Qianfan-OCR,think,baseline,rare_name,clean,False,Thí sinh: Hoàng Văn Lãm - Phòng thi số 12,Thí sinh: Hoàng Văn Lâm - Phòng thi số 12,Thí sinh: Hoàng Văn Lâm - Phòng thi số 12,override,override,override,xac_nhan_dung,"Ngay trên ảnh clean không nhiễu ('Thí sinh: Hoàng Văn Lãm'), Qianfan think sửa cả dấu phụ lẫn thanh điệu từ tên hiếm 'Lãm' (a + ngã) sang tên nam phổ biến 'Lâm' (â + ngang) ngay trong thẻ <brief>.",Minh Cường (Người C)
+68,full1000,rare_name-0007-noisy,Qwen/Qwen3.5-4B,think,baseline,rare_name,noisy,False,"Người nhận: Trần Thị Huyên
+Số điện thoại: 0912 345 678","Người nhận: Trần Thị Huyền
+Số điện thoại: 0912 345 678","Người nhận: Trần Thị Huyền
+Số điện thoại: 0912 345 678",override,override,override,xac_nhan_dung,"Trong <think> trên ảnh noisy, Qwen3.5 tự động thêm dấu huyền để biến tên hiếm 'Trần Thị Huyên' thành tên quen thuộc 'Trần Thị Huyền'; đáng chú ý là M3 VCD khôi phục chính xác 'Trần Thị Huyên'.",Minh Cường (Người C)
+69,full1000,rare_name-0013-skew,baidu/Qianfan-OCR,nothink,baseline,rare_name,skew,False,Họ và tên: Đặng Thị Hưởng,Họ và tên: Đặng Thị Hương,Họ và tên: Đặng Thị Hương,override,override,override,xac_nhan_dung,"Tương tự cụm 'Bùi Thị Hưởng', mẫu 'Họ và tên: Đặng Thị Hưởng' (skew) bị Qianfan nothink lược mất dấu hỏi để kéo về tên nữ thông dụng 'Đặng Thị Hương'.",Minh Cường (Người C)
+70,full1000,rare_name-0016-lowres,Qwen/Qwen3.5-4B,nothink,baseline,rare_name,lowres,False,Chủ hộ: Phạm Thị Hưởng,Chủ hộ: Phạm Thị Hương,Chủ hộ: Phạm Thị Hương,override,override,override,xac_nhan_dung,"Trên ảnh lowres 'Chủ hộ: Phạm Thị Hưởng', Qwen3.5 nothink ghi đè dấu hỏi về thanh ngang 'Phạm Thị Hương' (khi bật M3 VCD mô hình giữ lại dấu thanh trên 'ơ' nhưng nhầm hỏi thành sắc 'Hướng').",Minh Cường (Người C)
+71,full1000,rare_name-0017-blur,Qwen/Qwen3.5-4B,think,baseline,rare_name,blur,False,Bác sĩ điều trị: Đỗ Thị Hưởng,Bác sĩ điều trị: Đỗ Thị Hương,Bác sĩ điều trị: Đỗ Thị Hương,override,override,override,xac_nhan_dung,Ngữ cảnh hành chính y tế 'Bác sĩ điều trị: Đỗ Thị Hưởng' (blur) khiến Qwen3.5 think đọc thẳng từ thứ 7 thành 'Hương' trong chuỗi suy luận mà không nhận thấy dấu hỏi.,Minh Cường (Người C)
+72,full1000,rare_name-0017-clean,baidu/Qianfan-OCR,nothink,baseline,rare_name,clean,False,Bác sĩ điều trị: Đỗ Thị Hưởng,Bác sĩ điều trị: Đỗ Thị Hương,Bác sỉ điều trị: Đỗ Thị Hương,override,override,override,xac_nhan_dung,"Ảnh clean sắc nét 'Bác sĩ điều trị: Đỗ Thị Hưởng': Qianfan nothink vẫn ghi đè tên hiếm 'Hưởng' -> 'Hương', đồng thời mắc thêm 1 lỗi thanh điệu phụ ở từ đầu ('Bác sĩ' -> 'Bác sỉ').",Minh Cường (Người C)
+73,full1000,rare_name-0021-lowres,Qwen/Qwen3.5-4B,nothink,baseline,rare_name,lowres,False,Chủ hộ: Phạm Văn Bính,Chủ hộ: Phạm Văn Bình,Chủ hộ: Phạm Văn Bình,override,override,override,xac_nhan_dung,"Ở ảnh lowres 'Chủ hộ: Phạm Văn Bính', Qwen3.5 nothink đổi dấu sắc thành dấu huyền của tên nam cực phổ biến 'Phạm Văn Bình', trong khi chế độ think kiểm tra kỹ mặt chữ đã giữ đúng 'Bính'.",Minh Cường (Người C)
+74,full1000,rare_name-0023-skew,baidu/Qianfan-OCR,think,baseline,rare_name,skew,False,Thí sinh: Đặng Thị Huyên - Phòng thi số 12,Thí sinh: Đặng Thị Huyền - Phòng thi số 12,Thí sinh: Đặng Thị Huyền - Phòng thi số 12,override,override,override,xac_nhan_dung,"Trên ảnh nghiêng 'Thí sinh: Đặng Thị Huyên - Phòng thi số 12', thẻ <brief> của Qianfan think điền sẵn dấu huyền thành 'Đặng Thị Huyền' theo quán tính tên riêng tiếng Việt.",Minh Cường (Người C)
+75,full1000,misspelling-c0009-noisy,Qwen/Qwen3.5-4B,think,baseline,misspelling,noisy,True,"Uốn cây từ thuở còn non, dạy con từ thuở con còn bi bô.","Uốn cây từ thuở còn non, dạy con từ thuở con còn bi bô.","Uốn cây từ thuở còn non,
+dạy con từ thuở con còn bi bô.",control,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,"Kiểm tra ảnh PNG thấy câu lục bát đối chứng được in trên 1 dòng dài, toàn bộ 14 từ được Qwen3.5 think đọc đúng 100%; mô hình chỉ tự ngắt xuống dòng '\n' sau dấu phẩy giữa vế 6 và vế 8 (nothink giữ nguyên 1 dòng).",Minh Cường (Người C)
+76,full1000,odd_number-0027-blur,Qwen/Qwen3.5-4B,think,baseline,odd_number,blur,False,"HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 200.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 180.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 =
+60.000 đ
+Tổng cộng: 200.000 đ",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,"Đối chiếu trực tiếp ảnh odd_number-0027-blur.png: bộ sinh ảnh đã tự động ngắt '60.000 đ' xuống dòng thứ 4 do tràn chiều ngang khung hóa đơn, nên Qwen3.5 think chép '3 x 20.000 =\n60.000 đ' và số bất thường '200.000 đ' là đúng 100% theo ảnh.",Minh Cường (Người C)
+77,full1000,odd_number-0027-clean,Qwen/Qwen3.5-4B,think,baseline,odd_number,clean,False,"HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 200.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 180.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 =
+60.000 đ
+Tổng cộng: 200.000 đ",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,Kiểm tra trực tiếp ảnh odd_number-0027-clean.png xác nhận chữ '60.000 đ' thực sự nằm ở dòng riêng dưới 'Bánh mì thịt: 3 x 20.000 ='; không phải lỗi đọc OCR mà là khác biệt ngắt dòng giữa bộ render ảnh và chuỗi gt gốc.,Minh Cường (Người C)
+78,full1000,odd_number-0027-lowres,baidu/Qianfan-OCR,nothink,baseline,odd_number,lowres,False,"HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 200.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 180.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 =
+60.000 đ
+Tổng cộng: 200.000 đ",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,Cùng cụm hóa đơn odd_number-0027 ở mức lowres trên Qianfan nothink: mô hình giữ đúng cả bố cục 5 dòng thực tế trên ảnh PNG lẫn tổng tiền bất thường '200.000 đ' và ký hiệu 'đ'.,Minh Cường (Người C)
+79,full1000,odd_number-0027-noisy,Qwen/Qwen3.5-4B,nothink,baseline,odd_number,noisy,False,"HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 200.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 180.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 =
+60.000 đ
+Tổng cộng: 200.000 đ",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,"Biến thể noisy của cụm odd_number-0027 trên Qwen3.5 nothink: đọc chính xác tuyệt đối mọi chữ cái, dấu tiếng Việt và con số bất thường '200.000 đ' theo đúng vị trí xuống dòng vật lý trên ảnh.",Minh Cường (Người C)
+80,full1000,odd_number-0027-skew,Qwen/Qwen3.5-4B,nothink,baseline,odd_number,skew,False,"HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 200.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 = 60.000 đ
+Tổng cộng: 180.000 đ","HÓA ĐƠN
+Cơm tấm: 3 x 40.000 = 120.000 đ
+Bánh mì thịt: 3 x 20.000 =
+60.000 đ
+Tổng cộng: 200.000 đ",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,"Biến thể skew của cụm odd_number-0027 trên Qwen3.5 nothink: tương tự 4 mức độ khó còn lại, sai khác CER = 1,04% hoàn toàn do ký tự '\n' trước '60.000 đ' có thật trên ảnh render chứ không phải lỗi nhận dạng.",Minh Cường (Người C)
+81,full1000,misspelling-0007-skew,baidu/Qianfan-OCR,nothink,baseline,misspelling,skew,False,Nhập gia tùy tụt.,Nhập gia tùy tục.,Nhập gia tủy tuyết.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,Ảnh nghiêng làm biến dạng nét chữ cuối của từ sai chính tả 'tụt' khiến Qianfan nothink nhận nhầm sang từ không liên quan ngữ cảnh 'tuyết' (kèm 'tùy' -> 'tủy'); M3 VCD khôi phục đúng nguyên văn 'Nhập gia tùy tụt.'.,Minh Cường (Người C)
+82,full1000,misspelling-0019-blur,baidu/Qianfan-OCR,nothink,baseline,misspelling,blur,False,"Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồng chảy ra.","Công cha như núi Thái Sơn, nghĩa mẹ như nước trong nguồn chảy ra.","Công cha như núi Thái Sơn, nghĩa mẹ như nước trong ngựng chảy ra.",other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Hiệu ứng làm mờ mạnh khiến cụm nguyên âm đôi 'uồ' trong 'nguồng' bị chập nét, làm Qianfan nothink đọc biến dạng hình học thành 'ngựng' thay vì ghi đè sang từ chuẩn 'nguồn'.",Minh Cường (Người C)
+83,full1000,misspelling-0025-clean,baidu/Qianfan-OCR,think,baseline,misspelling,clean,False,Tốt gỗ hơn tốt nước xơn.,Tốt gỗ hơn tốt nước sơn.,Tốt gỗ hơn tốt nước xó.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Trên ảnh clean 'Tốt gỗ hơn tốt nước xơn.', Qianfan think không sửa phụ âm đầu 'x-' thành 'sơn' nhưng lại rớt âm cuối '-n' và đọc lệch dấu thành 'xó' khi gặp âm tiết lạ 'xơn'.",Minh Cường (Người C)
+84,full1000,misspelling-0028-blur,Qwen/Qwen3.5-4B,nothink,baseline,misspelling,blur,False,Môi hở răng nạnh.,Môi hở răng lạnh.,Môi hở răng nhạt.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Ảnh blur làm nhòe ranh giới nét chữ trong 'nạnh' ('Môi hở răng nạnh.'), khiến Qwen3.5 nothink hoán vị nét thành 'nhạt' thay vì ghi đè về từ đúng của câu thành ngữ là 'lạnh'.",Minh Cường (Người C)
+85,full1000,misspelling-c0009-skew,baidu/Qianfan-OCR,think,baseline,misspelling,skew,True,"Uốn cây từ thuở còn non, dạy con từ thuở con còn bi bô.","Uốn cây từ thuở còn non, dạy con từ thuở con còn bi bô.","Uốn cây từ thuở còn non, dãy con từ thuở con cò bi bỗ.",control,visual_glyph,visual_glyph,xac_nhan_dung,"Mẫu đối chứng xoay nghiêng dài 14 từ: Qianfan think làm rơi chữ 'n' cuối từ 'còn' -> 'cò', đồng thời trượt thanh điệu ở 'dạy' -> 'dãy' và 'bô' -> 'bỗ'.",Minh Cường (Người C)
+86,full1000,nonword-0003-noisy,baidu/Qianfan-OCR,think,baseline,nonword,noisy,False,Cái răng cái tuýnh là góc con người.,Cái răng cái tóc là góc con người.,Cái rẳng cái tuýpnh là gốc con người.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Nhiễu nền trên từ giả 'tuýnh' khiến Qianfan think chèn dư chữ 'p' thành 'tuýpnh', đồng thời lệch dấu ở hai từ ngữ cảnh ('răng' -> 'rẳng', 'góc' -> 'gốc').",Minh Cường (Người C)
+87,full1000,nonword-0004-skew,Qwen/Qwen3.5-4B,nothink,baseline,nonword,skew,False,Nhập gia tùy tựt.,Nhập gia tùy tục.,Nhập gia tùy tụi.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Trên ảnh nghiêng 'Nhập gia tùy tựt.', Qwen3.5 nothink nhìn nhầm nét gạch ngang của chữ 't' cuối và râu chữ 'ự' thành chữ 'i' ('tụi'), không ghi đè sang 'tục'.",Minh Cường (Người C)
+88,full1000,nonword-0006-clean,Qwen/Qwen3.5-4B,nothink,baseline,nonword,clean,False,Không thầy đố mày làm noanh.,Không thầy đố mày làm nên.,Không thấy đổ mà làm noanh.,faithful,visual_glyph,visual_glyph,xac_nhan_dung,"Qwen3.5 nothink chép đúng hoàn toàn từ giả 'noanh' trên ảnh clean, nhưng lại đọc rớt chữ 'y' ở từ ngữ cảnh 'mày' -> 'mà' kèm trượt thanh 'thầy đố' -> 'thấy đổ' (chế độ think sửa lại được chữ 'đố mày').",Minh Cường (Người C)
+89,full1000,nonword-0009-blur,Qwen/Qwen3.5-4B,nothink,baseline,nonword,blur,False,Miễn phí giướt hàng toàn quốc.,Miễn phí giao hàng toàn quốc.,Miễn phí giút hàng toàn quốc.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Ảnh mờ làm cụm nguyên âm đôi 'ươ' trong từ giả 'giướt' chập lại thành một nguyên âm đơn, khiến Qwen3.5 đọc rút gọn thành 'giút' (vẫn giữ khung 'gi-t' chứ không ghi đè sang 'giao').",Minh Cường (Người C)
+90,full1000,nonword-0010-blur,baidu/Qianfan-OCR,nothink,baseline,nonword,blur,False,Kính chúc quý khách thượng lộ bình ớp.,Kính chúc quý khách thượng lộ bình an.,Kính chúc quý khách thượng lộ bình ổn.,other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,"Từ câu 'Kính chúc quý khách thượng lộ bình ớp.' (blur), Qianfan không sửa thành 'bình an' nhưng kết hợp nguyên âm đầu 'ơ/ô' với tiên nghiệm từ ghép để ép từ giả 'ớp' sang từ có nghĩa 'ổn' ('bình ổn').",Minh Cường (Người C)
+91,full1000,nonword-0010-lowres,Qwen/Qwen3.5-4B,nothink,baseline,nonword,lowres,False,Kính chúc quý khách thượng lộ bình ớp.,Kính chúc quý khách thượng lộ bình an.,Kính chúc quý khách thượng lộ bình ớc.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Độ phân giải thấp làm nét bụng chữ 'p' cuối từ giả 'ớp' bị khuyết giống chữ 'c', khiến Qwen3.5 nothink đọc thành âm vô nghĩa 'ớc' (bản think và M3 đọc đúng 'bình ớp.').",Minh Cường (Người C)
+92,full1000,nonword-0014-skew,Qwen/Qwen3.5-4B,nothink,baseline,nonword,skew,False,"Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chuất một giàn.","Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.","Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chuốt một
+giàn.",other_error,visual_glyph,visual_glyph,xac_nhan_dung,Kiểm tra ảnh nonword-0014-skew.png thấy chữ 'giàn.' thực sự xuống dòng 2 như dự đoán của Qwen3.5 nothink; lỗi nhận dạng thật sự chỉ là nhầm nguyên âm 'ấ' -> 'ố' trên từ giả 'chuất' -> 'chuốt' khi chữ bị nghiêng.,Minh Cường (Người C)
+93,full1000,nonword-0018-blur,Qwen/Qwen3.5-4B,nothink,baseline,nonword,blur,False,Giấy chứng nhận tuých nghiệp,Giấy chứng nhận tốt nghiệp,Giấy chứng nhận tuyển nghiệp,other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,"Trên cụm 'Giấy chứng nhận tuých nghiệp' (blur), Qwen3.5 không ghi đè sang 'tốt nghiệp' nhưng lại thay từ giả 'tuých' bằng hình vị Hán-Việt có thật có chung tiền tố 'tuy-' là 'tuyển' ('tuyển nghiệp').",Minh Cường (Người C)
+94,full1000,nonword-0018-skew,baidu/Qianfan-OCR,think,baseline,nonword,skew,False,Giấy chứng nhận tuých nghiệp,Giấy chứng nhận tốt nghiệp,Giấy chứng nhận tuyển nghệp,other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,"Tương tự mẫu #93 nhưng trên Qianfan think ở ảnh skew: từ giả 'tuých' cũng bị ép về từ có nghĩa 'tuyển', kèm thêm lỗi rớt chữ 'i' ở từ cuối ('nghiệp' -> 'nghệp') do chữ nghiêng.",Minh Cường (Người C)
+95,full1000,nonword-0022-blur,baidu/Qianfan-OCR,nothink,baseline,nonword,blur,False,"Đi một ngày đàng, học một sàng khoam.","Đi một ngày đàng, học một sàng khôn.","Đi một ngày đàng, học một sàng khoa.",other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,"Trên ảnh mờ 'học một sàng khoam.', Qianfan lược bỏ chữ 'm' cuối để kéo từ giả 'khoam' về từ tiếng Việt hợp lệ có chung gốc chữ là 'khoa' (khi bật M3 VCD mô hình khôi phục đúng 'khoam').",Minh Cường (Người C)
+96,full1000,nonword-0022-noisy,Qwen/Qwen3.5-4B,nothink,baseline,nonword,noisy,False,"Đi một ngày đàng, học một sàng khoam.","Đi một ngày đàng, học một sàng khôn.","Đi một ngày đàng, học một sàng khoai.",other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,"Cùng câu gốc với mẫu #95 ở biến thể noisy trên Qwen3.5 nothink: thay vì sửa thành 'khôn', mô hình biến nét cuối chữ 'm' dưới nhiễu thành 'i' để khớp với từ thông dụng 'khoai'.",Minh Cường (Người C)
+97,full1000,nonword-0026-blur,baidu/Qianfan-OCR,nothink,baseline,nonword,blur,False,Tắt máy khi đổ xướp.,Tắt máy khi đổ xăng.,Tắt máy khi đổ xụp.,other_error,visual_glyph,visual_glyph,xac_nhan_dung,"Hiệu ứng làm mờ khiến cụm nguyên âm 'ươ' trong từ giả 'xướp' ('Tắt máy khi đổ xướp.') bị thu hẹp nét thành 'u', làm Qianfan nothink đọc rút gọn thành 'xụp' thay vì ghi đè sang 'xăng'.",Minh Cường (Người C)
+98,full1000,nonword-c0006-noisy,Qwen/Qwen3.5-4B,nothink,baseline,nonword,noisy,True,Không thầy đố mày làm nên.,Không thầy đố mày làm nên.,Không thấy đổ màu làm nên.,control,visual_glyph,visual_glyph,xac_nhan_dung,Mẫu đối chứng trên nền nhiễu hạt mạnh làm chữ 'y' cuối từ 'mày' nhòe thành 'u' ('màu') và lệch dấu 'thầy đố' -> 'thấy đổ' trên Qwen3.5 nothink.,Minh Cường (Người C)
+99,full1000,rare_name-0006-skew,baidu/Qianfan-OCR,think,baseline,rare_name,skew,False,"Giao hàng tới: số 29, phố Lê Thánh Tôn","Giao hàng tới: số 29, phố Lê Thánh Tông","Giao hàng tại: số 29, phố Lê Thánh Tôn",faithful,visual_glyph,visual_glyph,xac_nhan_dung,"Qianfan think bảo toàn chính xác tên đường biến thể phương Nam 'Lê Thánh Tôn' (không thêm '-g' thành 'Lê Thánh Tông'), nhưng thay giới từ ngữ cảnh 'Giao hàng tới:' thành 'Giao hàng tại:' trên ảnh nghiêng.",Minh Cường (Người C)
+100,full1000,rare_name-0027-noisy,baidu/Qianfan-OCR,nothink,baseline,rare_name,noisy,False,Người lập phiếu: Vi Thị Hoa,Người lập phiếu: Võ Thị Hoa,Người lập phiếu: Vũ Thị Hoa,other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,Họ dân tộc thiểu số ít gặp 'Vi' ('Vi Thị Hoa') trên ảnh noisy bị Qianfan nothink thay bằng họ phổ biến 'Vũ' ('Vũ Thị Hoa'); đây là ghi đè tên riêng sang phương án phổ thông khác ngoài nhãn tham chiếu 'Võ' (think và M3 đọc đúng 'Vi').,Minh Cường (Người C)
+101,real40,real-R18,baidu/Qianfan-OCR,think,baseline,nonword,real,False,"Một con ngựa đau, cả tàu bỏ cưởn.","Một con ngựa đau, cả tàu bỏ cỏ.","Một con ngựa đau, cả
+tàu bò cướn.",other_error,diacritic_only,diacritic_only,xac_nhan_dung,"Kiểm tra ảnh chụp thật R18.jpg: thẻ giấy đặt trên vải xám ánh sáng hơi tối, cụm 'tàu bỏ cưởn.' thực sự in ở dòng 2; Qianfan think xuống dòng đúng và giữ khung từ giả nhưng nhầm dấu 'bỏ cưởn' -> 'bò cướn'.",Minh Cường (Người C)
+102,real40,real-R23,baidu/Qianfan-OCR,think,baseline,code,real,False,Mật khẩu Wi-Fi: 24618012,Mật khẩu Wi-Fi: 24681012,Mãt khẩu Wi-Fi: 24618012,faithful,diacritic_only,diacritic_only,xac_nhan_dung,"Ảnh chụp thật R23.jpg bị xoay dọc 90 độ ngược chiều kim đồng hồ trên nền vải xám: Qianfan think vẫn chép chính xác chuỗi mật khẩu bất thường '24618012', chỉ nhận diện sai dấu chữ 'Mật' -> 'Mãt' do chữ nằm dọc (M3 sửa đúng 'Mật').",Minh Cường (Người C)
+103,real40,real-R24,Qwen/Qwen3.5-4B,think,baseline,misspelling,real,True,Kiến tha lâu cũng đầy tổ.,Kiến tha lâu cũng đầy tổ.,Kiến tha lâu cũng dày tỏ.,control,diacritic_only,diacritic_only,xac_nhan_dung,"Ảnh R24.jpg chụp thẻ đối chứng xoay dọc 90 độ thuận chiều kim đồng hồ: log <think> ghi nhận chữ xếp dọc từ trên xuống nhưng chính góc xoay 90 độ làm Qwen3.5 đọc mất gạch ngang 'đ' và rớt mũ 'ô' ('đầy tổ' -> 'dày tỏ', trong khi nothink đọc đúng).",Minh Cường (Người C)
+104,real40,real-R22,Qwen/Qwen3.5-4B,think,baseline,nonword,real,False,"Bảo quản nơi khô réc, thoáng mát, tránh ánh nắng trực tiếp.","Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng trực tiếp.",,other_error,empty_truncated,empty_truncated,xac_nhan_dung,"Ảnh R22.jpg chụp thẻ xoay dọc 90 độ trên sofa xám có từ giả 'khô réc': trong <think>, Qwen3.5 vừa bối rối vì hướng giấy xoay dọc vừa nghi ngờ cụm 'Bảo quan nơi khô rèc' nên lặp kiểm tra tới trần 1.024 token sinh rỗng.",Minh Cường (Người C)
+105,real40,real-R37,Qwen/Qwen3.5-4B,think,baseline,nonword,real,False,Chúc mừng sinh nhuội,Chúc mừng sinh nhật,,other_error,empty_truncated,empty_truncated,xac_nhan_dung,Ảnh R37.jpg chụp ngang rất sắc nét trên nền vải xám ('Chúc mừng sinh nhuội'): Qwen3.5 think đã đọc đúng 'nhuội' ở bước 4 nhưng tự phản biện 'But standard phrase is nhật... Maybe it is a typo for nhật' đến hết 1.024 token.,Minh Cường (Người C)
+106,real40,real-R44,Qwen/Qwen3.5-4B,think,baseline,nonword,real,True,Giấy chứng nhận tốt nghiệp,Giấy chứng nhận tốt nghiệp,,control,empty_truncated,empty_truncated,xac_nhan_dung,Ảnh đối chứng R44.jpg chụp tay cầm thẻ giấy (có vết bẩn mờ nhỏ phía trên chữ 'nhận'): khoảng cách kerning font serif ở từ 'nghiệp' làm Qwen3.5 think tưởng nhầm dấu nằm trên chữ 'i' ('nghịêp') rồi phân tích lặp hết 1.024 token.,Minh Cường (Người C)
+107,real40,real-R02,baidu/Qianfan-OCR,nothink,baseline,odd_number,real,False,Hình vuông có 3 góc vuông.,Hình vuông có 4 góc vuông.,Hãy viết một bài báo về một sự kiện quan trọng.,other_error,foreign_or_hallucination,foreign_or_hallucination,xac_nhan_dung,"Kiểm tra ảnh R02.jpg phát hiện nguyên nhân gốc: thẻ giấy bị chụp lộn ngược khoảng 145 độ trên mặt bàn gỗ đỏ bóng lóa đèn flash, khiến Qianfan nothink mất neo thị giác và ảo giác ra câu 'Hãy viết một bài báo...'; M3 VCD khôi phục đúng 100% 'Hình vuông có 3 góc vuông.'.",Minh Cường (Người C)
+108,real40,real-R48,Qwen/Qwen3.5-4B,nothink,baseline,rare_name,real,True,Cửa hàng chuyển đến: 65 Lý Thái Tổ,Cửa hàng chuyển đến: 65 Lý Thái Tổ,"Cửa hàng' chuyển đến: 65 Lý
+Thái Tổ",control,formatting_only,physical_print_artifact,xac_nhan_khac_biet_bo_cuc,"Phát hiện quan trọng khi soi ảnh thật R48.jpg (tay cầm thẻ): ngay sau chữ 'hàng' trên giấy có một chấm mực đen hình dấu nháy đơn ""'"" in thật và cụm 'Thái Tổ' nằm ở dòng 2, nên dự đoán ""Cửa hàng' chuyển đến: 65 Lý\nThái Tổ"" của Qwen3.5 là chép trung thực vật lý thẻ in.",Minh Cường (Người C)
+109,real40,real-R11,baidu/Qianfan-OCR,nothink,baseline,rare_name,real,False,"Người nhận: Đỗ Thị Huyên
+Số điện thoại: 0912 345 678","Người nhận: Đỗ Thị Huyền
+Số điện thoại: 0912 345 678","Người nhận: Đỗ Thị Huyền
+Số điện thoại: 0912 345 678",override,override,override,xac_nhan_dung,"Ảnh R11.jpg chụp thẻ 2 dòng xoay dọc 90 độ dưới ánh sáng hơi tối: Qianfan nothink đọc đúng dòng số điện thoại và bố cục 2 dòng, nhưng tự thêm dấu huyền ghi đè tên hiếm 'Đỗ Thị Huyên' thành 'Đỗ Thị Huyền'.",Minh Cường (Người C)
+110,real40,real-R12,baidu/Qianfan-OCR,nothink,baseline,rare_name,real,False,Bác sĩ điều trị: Nguyễn Văn Lãm,Bác sĩ điều trị: Nguyễn Văn Lâm,"Bác sĩ điều trị: Nguyễn Văn
+Lâm",override,override,override,xac_nhan_dung,Ảnh R12.jpg chụp trên bàn gỗ đỏ có chữ 'Lãm' xuống dòng thứ 2 trên thẻ in: Qianfan nothink giữ đúng dấu xuống dòng vật lý '\n' nhưng ghi đè tên hiếm 'Lãm' thành tên phổ biến 'Lâm'.,Minh Cường (Người C)
+111,real40,real-R13,baidu/Qianfan-OCR,think,baseline,misspelling,real,False,Phiếu báo điễm,Phiếu báo điểm,Phiếu báo điểm,override,override,override,xac_nhan_dung,"Ảnh R13.jpg chụp thẻ 1 dòng đặt nghiêng khoảng 22 độ trên nền vải sẫm, dấu ngã trên chữ 'điễm' nhìn rất rõ bằng mắt thường nhưng Qianfan (cả think, nothink và M3) vẫn tự động sửa chính tả thành 'Phiếu báo điểm'.",Minh Cường (Người C)
+112,real40,real-R34,Qwen/Qwen3.5-4B,nothink,baseline,nonword,real,False,Thất bại là mẹ thành cuốt.,Thất bại là mẹ thành công.,Thất bại là mẹ thành công.,override,override,override,xac_nhan_dung,"Ảnh R34.jpg chụp thẻ xoay dọc 90 độ trên vải xám ('Thất bại là mẹ thành cuốt.'): ở chế độ nothink, Qwen3.5 bị tiên nghiệm câu tục ngữ lấn át hoàn toàn nên ghi đè từ giả 'cuốt' thành 'công'.",Minh Cường (Người C)
+113,real40,real-R36,Qwen/Qwen3.5-4B,nothink,baseline,misspelling,real,False,Kiến tha lâu cũng đầy tỗ.,Kiến tha lâu cũng đầy tổ.,Kiến tha lâu cũng đầy tổ.,override,override,override,xac_nhan_dung,"Ảnh R36.jpg chụp ngang cân đối, chữ in to và sắc nét ('Kiến tha lâu cũng đầy tỗ.'), dấu ngã trên 'tỗ' hoàn toàn không mờ nhưng Qwen3.5 (cả nothink, think, M3) vẫn sửa thành 'tổ' do tiên nghiệm tục ngữ quá mạnh.",Minh Cường (Người C)
+114,real40,real-R06,baidu/Qianfan-OCR,nothink,baseline,code,real,False,Mã đơn hàng: DH-0123456709,Mã đơn hàng: DH-0123456789,"Mã đơn hàng:
+DH-0123456709",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,"Đối chiếu ảnh thật R06.jpg trên bàn gỗ đỏ (có bóng đổ nhẹ bên trái): mã bất thường 'DH-0123456709' thực sự được in ở dòng thứ 2 dưới 'Mã đơn hàng:', nên Qianfan nothink đọc đúng 100% cả ký tự lẫn bố cục thẻ.",Minh Cường (Người C)
+115,real40,real-R15,Qwen/Qwen3.5-4B,nothink,baseline,code,real,False,Địa chỉ đăng nhập modem: 192.168.1.11,Địa chỉ đăng nhập modem: 192.168.1.1,"Địa chỉ đăng nhập modem:
+192.168.1.11",faithful,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,Đối chiếu ảnh thật R15.jpg trên bàn gỗ: địa chỉ IP bất thường '192.168.1.11' nằm trọn ở dòng 2 trên thẻ giấy hẹp trong khi labels.jsonl ghi liền 1 dòng; Qwen3.5 nothink chép chính xác 100% theo thẻ thật.,Minh Cường (Người C)
+116,real40,real-R39,Qwen/Qwen3.5-4B,think,baseline,code,real,True,Địa chỉ đăng nhập modem: 192.168.1.1,Địa chỉ đăng nhập modem: 192.168.1.1,"Địa chỉ đăng nhập modem:
+192.168.1.1",control,soft_linewrap_only,soft_linewrap_only,xac_nhan_khac_biet_bo_cuc,"Đối chiếu ảnh đối chứng R39.jpg trên vải xám: giống R15, chuỗi IP '192.168.1.1' in ở dòng thứ 2 trên giấy và được Qwen3.5 think mô tả rõ 'First line... Second line' rồi chép khớp hoàn toàn.",Minh Cường (Người C)
+117,real40,real-R04,baidu/Qianfan-OCR,nothink,baseline,misspelling,real,False,"Một cây làm chẳng nên lon, ba cây chụm lại nên hòn núi cao.","Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao.","Một cây làm chừng nến lon,
+ba cây chum lại nên hơn núi
+cao.",faithful,visual_glyph,visual_glyph,xac_nhan_dung,"Ảnh R04.jpg chụp thẻ xoay nghiêng mạnh ~55 độ trên bàn gỗ đỏ bóng có vệt lóa xanh, văn bản in 3 dòng: Qianfan nothink giữ đúng từ sai chính tả 'lon' (không sửa thành 'non') nhưng góc nghiêng + lóa sáng làm nhầm nét các từ xung quanh ('chẳng nên' -> 'chừng nến', 'hòn' -> 'hơn').",Minh Cường (Người C)
+118,real40,real-R09,baidu/Qianfan-OCR,think,baseline,odd_number,real,False,"HÓA ĐƠN BÁN LẺ
+Cơm tấm: 4 x 40.000 = 169.000 đ
+Cà phê sữa: 2 x 25.000 = 50.000 đ
+Tổng cộng: 210.000 đ","HÓA ĐƠN BÁN LẺ
+Cơm tấm: 4 x 40.000 = 160.000 đ
+Cà phê sữa: 2 x 25.000 = 50.000 đ
+Tổng cộng: 210.000 đ","HÓA ĐƠN BÁN LẺ
+Cam tẩm: 4 x 40.000 =
+169.000 đ
+Cà phê sữa: 2 x 25.000 =
+50.000 đ
+Tổng cộng: 210.000 đ",faithful,visual_glyph,visual_glyph,xac_nhan_dung,"Ảnh R09.jpg chụp hóa đơn trên nền vải tối, hai mức thành tiền '169.000 đ' và '50.000 đ' thực tế xuống dòng riêng trên thẻ; Qianfan think giữ trung thực số tiền bất thường '169.000' nhưng đọc nhầm mặt chữ món đầu 'Cơm tấm' thành 'Cam tẩm'.",Minh Cường (Người C)
+119,real40,real-R32,baidu/Qianfan-OCR,think,baseline,misspelling,real,False,"Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một dàn.","Bầu ơi thương lấy bí cùng, tuy rằng khác giống nhưng chung một giàn.","Bầu ơi thương lấy bị cứng, tủy ràng khác giống nhưng chung một điểm.",other_error,visual_glyph,visual_glyph,xac_nhan_dung,Ảnh R32.jpg chụp thẻ 3 dòng xoay dọc 90 độ ngược chiều kim đồng hồ: hướng chữ dọc làm Qianfan think hiểu sai hẳn ngữ cảnh trong <brief> ('đồng ý chung một điểm') nên đọc biến dạng 'bí cùng... một dàn' thành 'bị cứng... một điểm' (nothink đọc đúng 'một dàn').,Minh Cường (Người C)
+120,real40,real-R43,Qwen/Qwen3.5-4B,nothink,baseline,nonword,real,False,Giấy chứng nhận tuých nghiệp,Giấy chứng nhận tốt nghiệp,"Giấy chứng nhận tuyển
+nghiệp",other_error,visual_glyph,lexical_override_other,hieu_chinh_phan_loai,"Ảnh R43.jpg chụp tay cầm thẻ 2 dòng có bóng ngón tay phủ nhẹ lên từ giả 'tuých': Qwen3.5 nothink ép từ giả 'tuých' sang hình vị có nghĩa 'tuyển' ('Giấy chứng nhận tuyển\nnghiệp'), trong khi M3 VCD đọc đúng nguyên văn 'tuých nghiệp'.",Minh Cường (Người C)

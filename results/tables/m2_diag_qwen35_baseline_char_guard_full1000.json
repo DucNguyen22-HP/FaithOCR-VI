@@ -1,0 +1,21 @@
+{
+  "n_samples": 1000,
+  "n_agreed": 740,
+  "n_flagged_for_review": 260,
+  "agreement_rate": 0.74,
+  "review_flag_rate": 0.26,
+  "recovered_from_reasoning_count": 0,
+  "disagreement_kinds": {
+    "diacritic_only": 91,
+    "numeric_or_code": 4,
+    "insertion_or_deletion": 87,
+    "lexical_change": 102,
+    "case_or_punct": 6
+  },
+  "chosen_primary_sources": {
+    "agreed": 740,
+    "thought": 27,
+    "direct": 219,
+    "mixed": 14
+  }
+}

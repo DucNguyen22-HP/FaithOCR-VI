@@ -129,6 +129,33 @@ class TestThinkingSplitAndCLI(unittest.TestCase):
         self.assertEqual(pred_direct, "Ngô Thị Hòe")
         self.assertIsNone(reason_direct)
 
+        # Qwen3.5 think: suy luận chưa đóng thẻ </think> không được rò vào prediction
+        pred_qwen, reason_qwen = split_thinking_output(
+            "Let me examine each character carefully...",
+            enable_thinking=True,
+            model_family="qwen3_5",
+        )
+        self.assertEqual(pred_qwen, "")
+        self.assertEqual(reason_qwen, "Let me examine each character carefully...")
+
+        # Qianfan-OCR think: văn bản thuần không thẻ vẫn trả trực tiếp làm prediction
+        pred_qf_plain, reason_qf_plain = split_thinking_output(
+            "Trường Trung học Phổ thôn",
+            enable_thinking=True,
+            model_family="qianfan_ocr",
+        )
+        self.assertEqual(pred_qf_plain, "Trường Trung học Phổ thôn")
+        self.assertIsNone(reason_qf_plain)
+
+        # Qianfan-OCR think: đầu ra có thẻ layout nhưng thiếu </think> phải tách sang reasoning
+        pred_qf_layout, reason_qf_layout = split_thinking_output(
+            "<box><COORD_1><COORD_2></box><brief>\"Phổ thôn\"</brief>",
+            enable_thinking=True,
+            model_family="qianfan_ocr",
+        )
+        self.assertEqual(pred_qf_layout, "Phổ thôn")
+        self.assertIn("<box>", reason_qf_layout or "")
+
     def test_cli_preview_image_and_local_path_resolution(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

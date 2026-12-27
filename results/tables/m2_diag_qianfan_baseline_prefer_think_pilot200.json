@@ -1,17 +1,17 @@
 {
   "n_samples": 200,
-  "n_agreed": 146,
-  "n_flagged_for_review": 54,
-  "agreement_rate": 0.73,
-  "review_flag_rate": 0.27,
-  "recovered_from_reasoning_count": 104,
+  "n_agreed": 159,
+  "n_flagged_for_review": 41,
+  "agreement_rate": 0.795,
+  "review_flag_rate": 0.205,
+  "recovered_from_reasoning_count": 0,
   "disagreement_kinds": {
+    "diacritic_only": 27,
     "lexical_change": 41,
-    "diacritic_only": 38,
-    "insertion_or_deletion": 1
+    "insertion_or_deletion": 2
   },
   "chosen_primary_sources": {
-    "agreed": 146,
-    "thought": 54
+    "agreed": 159,
+    "thought": 41
   }
 }

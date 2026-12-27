@@ -822,7 +822,7 @@ def run_crosscheck_online(
     if quantization is not None:
         cfg_kwargs["quantization"] = quantization
 
-    runner = get_runner(config=RunnerConfig(**cfg_kwargs))
+    runner = get_runner(model, config=RunnerConfig(**cfg_kwargs))
     direct_rows: list[dict[str, Any]] = []
     think_rows: list[dict[str, Any]] = []
     try:

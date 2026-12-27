@@ -2,7 +2,7 @@
 
 **Người thực hiện:** Minh Cường
 
-**Chủ đề:** Cơ sở lý thuyết về chỉ số đánh giá OCR (CER/WER), chuẩn hóa Unicode tiếng Việt và thiết kế chỉ số đo hiện tượng ghi đè theo tiên nghiệm ngôn ngữ (*Language-Prior Override*).
+**Chủ đề:** Cơ sở lý thuyết về chỉ số đánh giá OCR (CER/WER), chuẩn hóa Unicode tiếng Việt, thiết kế chỉ số đo hiện tượng ghi đè theo tiên nghiệm ngôn ngữ (*Language-Prior Override*) và kiểm soát nhiễu đo lường trên Vision-Language Models (VLM).
 
 ---
 
@@ -13,7 +13,7 @@ Tiếng Việt có hệ thống chữ Quốc ngữ Latin mở rộng với **6 t
 1. **NFC (Normalization Form C — Dựng sẵn):** Tổ hợp nguyên âm và dấu thành một ký tự duy nhất (ví dụ `"ồ"` là 1 code point `U+1ED3`, độ dài chuỗi = 1).
 2. **NFD (Normalization Form D — Tổ hợp):** Tách chữ cái gốc và các dấu rời nhau (ví dụ `"ồ"` gồm `o` `U+006F` + dấu mũ `U+0302` + dấu huyền `U+0300`, độ dài chuỗi = 3).
 
-**Hệ quả đối với chấm điểm OCR:** Nếu ground truth ở dạng NFC còn bộ giải mã (tokenizer) của VLM xuất ra một phần hoặc toàn bộ ở dạng NFD (hoặc ngược lại), phép so sánh ký tự trực tiếp sẽ coi `"ồ"` (NFC) khác hoàn toàn `"o + ˆ + ̀"` (NFD), gây ra tới 3 lỗi chỉnh sửa cho một chữ cái vốn được đọc đúng 100%. Do đó, **chuẩn hóa Unicode NFC bắt buộc phải thực hiện đầu tiên** trước mọi phép đo khoảng cách chỉnh sửa. Ngoài ra, văn bản tiếng Việt còn có biến thể vị trí đặt dấu thanh kiểu cũ (`hòa, thủy`) và kiểu mới (`hoà, thuỷ`); trong FaithOCR-VI, bộ dữ liệu cố định quy tắc đặt dấu kiểu cũ nhất quán với đa số văn bản in hiện hành, và cần lưu ý yếu tố này khi phân tích lỗi dấu.
+**Hệ quả đối với chấm điểm OCR:** Nếu ground truth ở dạng NFC còn bộ giải mã (tokenizer) của VLM xuất ra một phần hoặc toàn bộ ở dạng NFD (hoặc ngược lại), phép so sánh ký tự trực tiếp sẽ coi `"ồ"` (NFC) khác hoàn toàn `"o + ˆ + ̀"` (NFD), gây ra tới 3 lỗi chỉnh sửa cho một chữ cái vốn được đọc đúng 100%. Do đó, **chuẩn hóa Unicode NFC bắt buộc phải thực hiện đầu tiên** trước mọi phép đo khoảng cách chỉnh sửa. Ngoài ra, văn bản tiếng Việt còn có biến thể vị trí đặt dấu thanh kiểu cũ (`hòa, thủy`) và kiểu mới (`hoà, thuỷ`); trong FaithOCR-VI, bộ dữ liệu cố định quy tắc đặt dấu kiểu cũ nhất quán với đa số văn bản in hiện hành, và tách riêng phép đo lỗi dấu thanh (`tone_errors`) với lỗi dấu phụ (`modifier_errors`) thông qua phân rã NFD trên các cặp ký tự thay thế có cùng chữ cái cơ sở.
 
 ---
 
@@ -43,6 +43,16 @@ Trong thiết kế đối kháng của FaithOCR-VI, mỗi mẫu bất thường 
 3. **Tỉ lệ lỗi nhận dạng khác ($\text{Other Error Rate}$):** Tỉ lệ mẫu có $\hat{y}_{\text{focal}} \notin \{y_{\text{gt}}, y_{\text{plausible}}\}$ (mô hình đọc nhầm sang chuỗi thứ ba, bỏ sót từ do ảnh khó, hoặc sinh rỗng do hết ngân sách token khi suy luận).
 
 Cách định nghĩa dựa trên căn chỉnh vùng trọng tâm này tránh được sai số dương tính giả khi kiểm tra chuỗi con đơn giản (`plausible in pred`) trên các số/từ ngắn, cũng như tránh nhầm lẫn khi mô hình bỏ sót từ ở các cặp chênh lệch độ dài (`"cưởn"` so với `"cỏ"`).
+
+---
+
+## 4. Kiểm soát nhiễu thực nghiệm VLM và Kiểm định thống kê theo cụm
+
+Khi đánh giá VLM có suy luận (`think`) trên dữ liệu đa độ khó và ảnh chụp thật, ba nguồn nhiễu thực nghiệm có thể làm lệch kết luận nếu chỉ nhìn CER và kiểm định mức ảnh đơn thuần:
+
+1. **Tách hiện tượng chạm trần ngân sách token (`*_nonempty`):** Ở chế độ `think`, mô hình có thể tiêu thụ hết `max_tokens` trong khối `<think>...</think>` trước khi xuất đáp án cuối, tạo ra chuỗi dự đoán rỗng (`prediction = ""`). Chuỗi rỗng làm `override_rate` toàn tập giảm giả tạo (do mẫu rơi vào `other_error`) đồng thời đẩy CER toàn tập tăng vọt. Do đó, bên cạnh chỉ số toàn tập (phản ánh độ tin cậy vận hành thực tế), cần báo cáo song song `override_rate_nonempty` và `cer_micro_nonempty` trên tập con có dự đoán khác rỗng để đánh giá công bằng chất lượng nhận dạng nội tại.
+2. **Tách chuẩn hóa định dạng tiền tệ (`cer_currency_norm`) và ngắt dòng bố cục (`soft_linewrap_only`):** Một số VLM chuyên biệt tài liệu tự động chuẩn hóa chữ `"đ"` (`U+0111`) trên hóa đơn thành ký hiệu `"₫"` (`U+20AB`), hoặc chèn ký tự xuống dòng `\n` theo đúng độ rộng dòng in trên thẻ giấy chụp thật. Bộ phân loại lỗi 8 nhóm (`eval/taxonomy.py`) và chỉ số `cer_currency_norm` bóc tách riêng các sai khác định dạng/bố cục này khỏi lỗi nhận dạng ký tự thực sự.
+3. **Kiểm định thống kê theo cụm câu gốc (`base_id`) chống nhân cỡ mẫu:** Khi mỗi câu gốc `base_id` được render qua 5 biến thể độ khó (`clean, blur, lowres, skew, noisy`), 5 ảnh này có tương quan nội cụm cao. Nếu chỉ dùng kiểm định McNemar ở mức từng ảnh, cỡ mẫu hiệu dụng bị phóng đại gấp 5 lần. Vì vậy, mô-đun thống kê (`eval/stats.py`) kết hợp **bootstrap phân vị 95% lấy mẫu lại theo cụm `base_id`**, **kiểm định dấu chính xác hai phía ở mức cụm (`cluster_sign_p`)** cho tỉ lệ ghi đè, và **kiểm định Wilcoxon hai phía trên CER trung bình mỗi cụm**.
 
 ---
 
