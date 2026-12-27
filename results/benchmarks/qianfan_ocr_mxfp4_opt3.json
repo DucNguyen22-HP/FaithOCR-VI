@@ -1,0 +1,97 @@
+{
+  "model_family": "qianfan_ocr",
+  "config": {
+    "model": "baidu/Qianfan-OCR",
+    "local_weights_dir": "./models_weights",
+    "quantization": "mxfp4_w4a16",
+    "quantization_config": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "mamba_cache_dtype": "auto",
+    "mamba_ssm_cache_dtype": "auto",
+    "dtype": "auto",
+    "max_model_len": 4096,
+    "gpu_memory_utilization": null,
+    "enable_extensible_kv_cache": false,
+    "tensor_parallel_size": 1,
+    "cpu_offload_gb": 0.0,
+    "enable_prefix_caching": true,
+    "enable_chunked_prefill": true,
+    "async_scheduling": true,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 2048,
+    "optimization_level": 3,
+    "performance_mode": "interactivity",
+    "enforce_eager": false,
+    "enable_flashinfer_autotune": false,
+    "spec_method": null,
+    "spec_tokens": null,
+    "speculative_config": null,
+    "language_model_only": false,
+    "limit_mm_per_prompt": null,
+    "mm_processor_cache_gb": 1.0,
+    "mm_processor_kwargs": null,
+    "max_dynamic_patch": 4,
+    "trust_remote_code": false,
+    "seed": 0
+  },
+  "vllm_version": "0.34.0",
+  "torch_version": "2.14.0+cu132",
+  "load_time_s": 44.152,
+  "vram_before_load": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_total_gib": 7.996,
+    "vram_used_gib": 0.454,
+    "vram_free_gib": 7.316
+  },
+  "vram_after_load": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_total_gib": 7.996,
+    "vram_used_gib": 7.437,
+    "vram_free_gib": 0.334
+  },
+  "cases": {
+    "ocr_image_nothink": {
+      "prompt_tokens": 824,
+      "completion_tokens": 140,
+      "latency_s": 2.943,
+      "tokens_per_second": 47.58,
+      "text_preview": "FAITHOCR-VI BENCHMARK DOCUMENT #2026\nTen don vi: Cong ty Co phan Cong nghe Tri tue Nhan tao\nMa so thue: 0109200588 - Ngay cap: 10/12/2026\nNoi dung: Thu nghiem nhan dang van ban bang Qwen3.5-4B.\nTong thanh toan: 12,450,000 VND (Da bao gom VA"
+    },
+    "ocr_image_think": {
+      "prompt_tokens": 825,
+      "completion_tokens": 397,
+      "latency_s": 6.996,
+      "tokens_per_second": 56.74,
+      "has_reasoning": true,
+      "reasoning_chars": 927,
+      "text_preview": "FAITHOCR-VI BENCHMARK DOCUMENT #2026\nTen don vi: Cong ty Co phan Cong nghe Tri tue Nhan tao\nMa so thue: 0109200588 - Ngay cap: 10/12/2026\nNoi dung: Thu nghiem nhan dang van ban bang Qwen3.5-4B.\nTong thanh toan: 12,450,000 VND (Da bao gom VA"
+    },
+    "text_single_nothink": {
+      "prompt_tokens": 55,
+      "completion_tokens": 256,
+      "latency_s": 4.423,
+      "tokens_per_second": 57.88
+    },
+    "text_single_think": {
+      "prompt_tokens": 56,
+      "completion_tokens": 371,
+      "latency_s": 6.226,
+      "tokens_per_second": 59.59,
+      "has_reasoning": true
+    },
+    "text_batch4_nothink": {
+      "batch_size": 4,
+      "total_prompt_tokens": 188,
+      "total_completion_tokens": 776,
+      "wall_latency_s": 4.001,
+      "aggregate_decode_tok_per_s": 193.95,
+      "total_tok_per_s": 240.94
+    }
+  },
+  "vram_peak_after_bench": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_total_gib": 7.996,
+    "vram_used_gib": 7.563,
+    "vram_free_gib": 0.207
+  }
+}
