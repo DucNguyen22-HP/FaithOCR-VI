@@ -7,5 +7,5 @@
 *_weights
 *_doc*
 *.docx
-benchmarks
 __pycache__
+paper/*
