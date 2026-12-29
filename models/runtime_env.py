@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 from typing import Any, Literal, Sequence
 
@@ -171,6 +172,19 @@ def ensure_runtime_env(*, force: bool = False) -> OSEnv:
     os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
     os.environ.setdefault("VLLM_NO_USAGE_STATS", "1")
     os.environ.setdefault("CUDA_LAUNCH_BLOCKING", "0")
+
+    warnings.filterwarnings(
+        "ignore",
+        category=FutureWarning,
+        module=r"torch\.jit\._script",
+    )
+    jit_warn_rule = "ignore::FutureWarning:torch.jit._script"
+    existing_pw = os.environ.get("PYTHONWARNINGS", "")
+    pw_parts = [part.strip() for part in existing_pw.split(",") if part.strip()]
+    if jit_warn_rule not in pw_parts:
+        pw_parts.append(jit_warn_rule)
+        os.environ["PYTHONWARNINGS"] = ",".join(pw_parts)
+
     _RUNTIME_INITIALIZED = True
     return os_env
 
