@@ -213,6 +213,123 @@ class TestLiveInference(unittest.TestCase):
         self.assertIsNone(live_inference._RUNNER_STATE["model"])
         self.assertIsNone(live_inference._RUNNER_STATE["backend"])
 
+    def test_get_or_load_runner_reuses_warm_vllm_when_auto_even_with_low_free_vram(
+        self,
+    ) -> None:
+        sentinel_runner = object()
+        live_inference._RUNNER_STATE.update(
+            {
+                "model": "Qwen/Qwen3.5-4B",
+                "backend": "vllm",
+                "runner": sentinel_runner,
+                "quantization": "fp8_per_tensor",
+            }
+        )
+        with (
+            patch.object(
+                live_inference,
+                "_query_nvidia_smi",
+                return_value={"vram_free_gib": 1.5, "vram_total_gib": 8.0},
+            ),
+            patch.object(live_inference, "release_live_runner") as mock_release,
+            patch.object(live_inference, "_select_live_backend") as mock_select,
+        ):
+            backend_used, runner = live_inference.get_or_load_runner(
+                "Qwen/Qwen3.5-4B", backend="auto"
+            )
+        self.assertEqual(backend_used, "vllm")
+        self.assertIs(runner, sentinel_runner)
+        mock_release.assert_not_called()
+        mock_select.assert_not_called()
+
+    def test_get_or_load_runner_releases_before_selecting_backend_on_model_switch(
+        self,
+    ) -> None:
+        events: list[str] = []
+        vram_state = {"free": 1.5}
+        new_runner = object()
+
+        live_inference._RUNNER_STATE.update(
+            {
+                "model": "Qwen/Qwen3.5-4B",
+                "backend": "vllm",
+                "runner": object(),
+                "quantization": "fp8_per_tensor",
+            }
+        )
+
+        def fake_release(*, wait_for_vram: bool = True, max_wait_s: float = 6.0) -> None:
+            del max_wait_s
+            self.assertTrue(wait_for_vram)
+            events.append("release")
+            vram_state["free"] = 6.9
+            live_inference._RUNNER_STATE.update(
+                {"model": None, "backend": None, "runner": None, "quantization": None}
+            )
+
+        def fake_select(requested: str = "auto") -> str:
+            events.append(f"select:{requested}:free={vram_state['free']}")
+            return "vllm" if vram_state["free"] >= live_inference.VLLM_MIN_FREE_VRAM_GIB else "hf_4bit"
+
+        fake_runners_mod = types.ModuleType("models.runners")
+        fake_runners_mod.get_runner = lambda _m, config=None: new_runner  # type: ignore[attr-defined]
+        fake_cfg = SimpleNamespace(quantization="mxfp4_w4a16")
+
+        with (
+            patch.object(live_inference, "release_live_runner", side_effect=fake_release),
+            patch.object(live_inference, "_select_live_backend", side_effect=fake_select),
+            patch.object(live_inference, "_build_single_image_config", return_value=fake_cfg),
+            patch.object(live_inference, "ensure_runtime_env"),
+            patch.dict(sys.modules, {"models.runners": fake_runners_mod}),
+        ):
+            backend_used, runner = live_inference.get_or_load_runner(
+                "baidu/Qianfan-OCR", backend="auto"
+            )
+
+        self.assertEqual(events, ["release", "select:auto:free=6.9"])
+        self.assertEqual(backend_used, "vllm")
+        self.assertIs(runner, new_runner)
+        self.assertEqual(live_inference._RUNNER_STATE["model"], "baidu/Qianfan-OCR")
+        self.assertEqual(live_inference._RUNNER_STATE["backend"], "vllm")
+        self.assertEqual(live_inference._RUNNER_STATE["quantization"], "mxfp4_w4a16")
+
+    def test_release_live_runner_waits_for_vllm_vram_reclaim(self) -> None:
+        old_runner = object()
+        closed: list[object] = []
+        live_inference._RUNNER_STATE.update(
+            {
+                "model": "Qwen/Qwen3.5-4B",
+                "backend": "vllm",
+                "runner": old_runner,
+                "quantization": "fp8_per_tensor",
+            }
+        )
+
+        fake_runners_mod = types.ModuleType("models.runners")
+        fake_runners_mod.close_runner = lambda r: closed.append(r)  # type: ignore[attr-defined]
+        smi_seq = iter(
+            [
+                {"vram_free_gib": 1.5, "vram_total_gib": 8.0},
+                {"vram_free_gib": 1.6, "vram_total_gib": 8.0},
+                {"vram_free_gib": 6.8, "vram_total_gib": 8.0},
+            ]
+        )
+
+        with (
+            patch.dict(sys.modules, {"models.runners": fake_runners_mod}),
+            patch.object(
+                live_inference,
+                "_query_nvidia_smi",
+                side_effect=lambda: next(smi_seq),
+            ),
+            patch.object(live_inference.time, "sleep") as mock_sleep,
+        ):
+            live_inference.release_live_runner()
+
+        self.assertEqual(closed, [old_runner])
+        self.assertIsNone(live_inference._RUNNER_STATE["runner"])
+        mock_sleep.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

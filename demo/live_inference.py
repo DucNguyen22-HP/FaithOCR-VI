@@ -24,6 +24,7 @@ import importlib.util
 import re
 import threading
 import time
+import unicodedata
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Literal
@@ -170,7 +171,37 @@ def is_live_gpu_available(min_vram_gib: float = 6.0) -> tuple[bool, str]:
     return True, f"{gpu_name} ({vram_total:.2f} GiB VRAM)"
 
 
-def release_live_runner() -> None:
+def _wait_for_vram_reclaim(
+    free_before_gib: float | None,
+    *,
+    max_wait_s: float = 6.0,
+    poll_interval_s: float = 0.25,
+) -> None:
+    """Chờ tiến trình con (vLLM EngineCore) thoát hẳn và trả VRAM về driver CUDA/WSL2."""
+    if free_before_gib is None or free_before_gib >= VLLM_MIN_FREE_VRAM_GIB:
+        return
+    deadline = time.monotonic() + max_wait_s
+    prev_free = free_before_gib
+    stable_hits = 0
+    while time.monotonic() < deadline:
+        smi = _query_nvidia_smi()
+        if not smi or smi.get("vram_free_gib") is None:
+            return
+        free_now = float(smi["vram_free_gib"])
+        if free_now >= VLLM_MIN_FREE_VRAM_GIB:
+            return
+        if free_now >= free_before_gib + 1.0:
+            if abs(free_now - prev_free) < 0.05:
+                stable_hits += 1
+                if stable_hits >= 2:
+                    return
+            else:
+                stable_hits = 0
+        prev_free = free_now
+        time.sleep(poll_interval_s)
+
+
+def release_live_runner(*, wait_for_vram: bool = True, max_wait_s: float = 6.0) -> None:
     """Đóng và giải phóng runner (`vllm` hoặc `hf_4bit`) đang cache trên GPU."""
     runner = _RUNNER_STATE.get("runner")
     backend = _RUNNER_STATE.get("backend")
@@ -178,6 +209,12 @@ def release_live_runner() -> None:
     _RUNNER_STATE["backend"] = None
     _RUNNER_STATE["runner"] = None
     _RUNNER_STATE["quantization"] = None
+
+    free_before_gib: float | None = None
+    if runner is not None and backend == "vllm" and wait_for_vram:
+        smi_before = _query_nvidia_smi()
+        if smi_before and smi_before.get("vram_free_gib") is not None:
+            free_before_gib = float(smi_before["vram_free_gib"])
 
     if runner is not None:
         if backend == "vllm":
@@ -192,14 +229,31 @@ def release_live_runner() -> None:
         del runner
 
     gc.collect()
+    gc.collect()
     try:
         import sys
 
         torch_mod = sys.modules.get("torch")
         if torch_mod is not None and torch_mod.cuda.is_available():
-            torch_mod.cuda.empty_cache()
+            try:
+                torch_mod.cuda.synchronize()
+            except Exception:
+                pass
+            try:
+                torch_mod.cuda.empty_cache()
+            except Exception:
+                pass
+            ipc_collect = getattr(torch_mod.cuda, "ipc_collect", None)
+            if callable(ipc_collect):
+                try:
+                    ipc_collect()
+                except Exception:
+                    pass
     except Exception:
         pass
+
+    if backend == "vllm" and wait_for_vram:
+        _wait_for_vram_reclaim(free_before_gib, max_wait_s=max_wait_s)
 
 
 def _build_single_image_config(model: str) -> Any:
@@ -433,22 +487,26 @@ def get_or_load_runner(
             f"Mô hình không được hỗ trợ cho live demo: {model!r}. "
             f"Chọn trong {SUPPORTED_LIVE_MODELS}."
         )
+    if backend not in ("auto", "vllm", "hf_4bit"):
+        raise ValueError(
+            f"Backend không hợp lệ: {backend!r}. Chọn trong ('auto', 'vllm', 'hf_4bit')."
+        )
+
+    cached_runner = _RUNNER_STATE["runner"]
+    cached_model = _RUNNER_STATE["model"]
+    cached_backend = _RUNNER_STATE["backend"]
+    if cached_runner is not None and cached_model == model:
+        if backend == "auto" or backend == cached_backend:
+            return cached_backend, cached_runner
+
+    if _RUNNER_STATE["runner"] is not None:
+        release_live_runner(wait_for_vram=True)
 
     resolved_backend = _select_live_backend(backend)
     if resolved_backend is None:
         raise RuntimeError(
             f"Không tìm thấy backend phù hợp cho yêu cầu {backend!r}."
         )
-
-    if (
-        _RUNNER_STATE["model"] == model
-        and _RUNNER_STATE["backend"] == resolved_backend
-        and _RUNNER_STATE["runner"] is not None
-    ):
-        return resolved_backend, _RUNNER_STATE["runner"]
-
-    if _RUNNER_STATE["runner"] is not None:
-        release_live_runner()
 
     ensure_runtime_env()
     if resolved_backend == "hf_4bit":
@@ -492,7 +550,7 @@ def _result_to_row(
         "model": model,
         "mode": mode,
         "method": method,
-        "prediction": str(res.text or ""),
+        "prediction": unicodedata.normalize("NFC", str(res.text or "")),
         "num_tokens": int(res.completion_tokens),
         "latency_s": round(float(res.latency_s), 4),
         "tokens_per_second": round(float(res.tokens_per_second), 2),
