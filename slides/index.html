@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FaithOCR-VI · Bảo vệ cuối kỳ</title>
-  <meta name="claude:search" content="Bộ slide trình chiếu 16:9 cho buổi bảo vệ cuối kỳ dự án FaithOCR-VI về OCR tiếng Việt bằng mô hình thị giác – ngôn ngữ. Người xem chuyển slide bằng phím mũi tên hoặc nút Trước/Tiếp. Gồm 15 slide nền trắng, trang bìa xanh đậm, biểu đồ cột, bảng số liệu và ảnh chụp thẻ chữ thật." />
   <style>
     :root {
       --bg-outer: #0f172a;
@@ -32,7 +31,7 @@
     }
 
     body {
-      font-family: "Segoe UI", Roboto, "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Segoe UI", Roboto, "Be Vietnam Pro", "Noto Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-outer);
       color: var(--ink);
       min-height: 100vh;
@@ -41,6 +40,122 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+    }
+
+    .arr {
+      font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans", sans-serif;
+      font-weight: 700;
+      font-size: 1.08em;
+      display: inline-block;
+      margin: 0 2px;
+      line-height: 1;
+      vertical-align: -0.03em;
+    }
+
+    .nw { white-space: nowrap; }
+
+    /* Công thức toán thuần CSS (offline, sắc nét cả màn hình & PDF) */
+    .math-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px 22px;
+    }
+
+    .math-card h3 {
+      margin-bottom: 2px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .math-box {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 10px;
+      padding: 15px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+    }
+
+    .math-eq {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Latin Modern Math", "Cambria Math", "DejaVu Serif", Georgia, serif;
+      font-size: 24px;
+      color: #0f172a;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .math-op {
+      font-family: "DejaVu Sans", "Segoe UI Symbol", sans-serif;
+      font-style: normal;
+      font-weight: 400;
+    }
+
+    .math-var { font-style: italic; }
+    .math-rm { font-style: normal; font-weight: 700; }
+    .math-ind { font-family: "DejaVu Serif", Georgia, serif; font-weight: 800; font-style: normal; }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    .frac-num {
+      padding: 0 7px 3px;
+      border-bottom: 1.8px solid #0f172a;
+      line-height: 1.15;
+    }
+
+    .frac-den {
+      padding: 3px 7px 0;
+      line-height: 1.15;
+    }
+
+    .sum-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      margin: 0 2px;
+    }
+
+    .sum-sym {
+      font-family: "DejaVu Serif", "Latin Modern Math", serif;
+      font-size: 32px;
+      line-height: 0.9;
+    }
+
+    .sum-sub {
+      font-size: 12px;
+      margin-top: 2px;
+      font-style: italic;
+    }
+
+    .math-eq sub, .math-eq sup {
+      font-size: 0.62em;
+      line-height: 0;
+    }
+
+    .math-desc {
+      font-size: 13.8px;
+      line-height: 1.46;
+      color: #1e293b;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0.72; }
+      to { opacity: 1; }
     }
 
     /* Khung trình chiếu chuẩn 16:9 (1280 x 720) tự co giãn theo màn hình */
@@ -60,7 +175,7 @@
       background: var(--slide-bg);
       border-radius: 14px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      padding: 38px 52px 32px;
+      padding: 34px 50px 28px;
       position: relative;
       overflow: hidden;
       flex-direction: column;
@@ -69,21 +184,23 @@
 
     .slide.active {
       display: flex;
+      animation: slideFadeIn 0.18s ease-out;
     }
 
     /* Header của từng slide nội dung */
     .slide-header {
       display: flex;
-      align-items: baseline;
+      align-items: flex-end;
       justify-content: space-between;
       border-bottom: 2px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 20px;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
       flex-shrink: 0;
+      gap: 16px;
     }
 
     .section-tag {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -96,21 +213,23 @@
     }
 
     .slide-title {
-      font-size: 27px;
+      font-size: 26px;
       font-weight: 800;
       color: var(--ink);
-      line-height: 1.25;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
     }
 
     .slide-num-badge {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--muted);
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 5px 13px;
+      padding: 5px 12px;
       border-radius: 8px;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .slide-body {
@@ -118,11 +237,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       min-height: 0;
     }
 
-    /* Slide 1: Trang bìa */
+    .slide-body.roomy {
+      justify-content: space-evenly;
+    }
+
+    /* Slide bìa & cảm ơn */
     .cover-slide {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
       color: #ffffff;
@@ -137,17 +260,18 @@
       color: #bfdbfe;
       padding: 7px 16px;
       border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
     }
 
     .cover-title {
-      font-size: 46px;
+      font-size: 42px;
       font-weight: 800;
-      line-height: 1.18;
-      margin: 18px 0 16px;
-      max-width: 1080px;
+      line-height: 1.2;
+      margin: 20px 0 18px;
+      max-width: 1120px;
+      letter-spacing: -0.015em;
     }
 
     .cover-title span {
@@ -155,8 +279,8 @@
     }
 
     .cover-subtitle {
-      font-size: 20.5px;
-      line-height: 1.5;
+      font-size: 19.5px;
+      line-height: 1.55;
       color: #e2e8f0;
       max-width: 980px;
       font-weight: 400;
@@ -171,97 +295,92 @@
 
     .cover-member {
       background: rgba(15, 23, 42, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 12px;
       padding: 15px 18px;
     }
 
     .cover-member .role {
-      font-size: 12.5px;
+      font-size: 12px;
       color: #93c5fd;
       font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
     }
 
     .cover-member .name {
-      font-size: 18px;
+      font-size: 17.5px;
       font-weight: 700;
       color: #ffffff;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .cover-member .mod {
       font-size: 13px;
       color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .cover-member code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
     }
 
     /* Layout Helpers */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 22px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-    }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .grid-5 {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
+      padding: 15px 19px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
 
     .card.blue {
       background: var(--primary-soft);
       border-color: #bfdbfe;
+      border-left: 4px solid var(--primary);
     }
 
     .card.orange {
       background: var(--accent-soft);
       border-color: #fed7aa;
+      border-left: 4px solid var(--accent);
     }
 
     .card.green {
       background: var(--green-soft);
       border-color: #a7f3d0;
+      border-left: 4px solid var(--green);
     }
 
     .card.red {
       background: var(--red-soft);
       border-color: #fecaca;
+      border-left: 4px solid var(--red);
     }
 
     .card.purple {
       background: var(--purple-soft);
       border-color: #ddd6fe;
+      border-left: 4px solid var(--purple);
     }
 
     .card h3 {
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       color: var(--ink);
+      line-height: 1.3;
     }
 
     .card p, .card li {
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.48;
       color: #1e293b;
     }
@@ -274,29 +393,77 @@
       margin-top: 5px;
     }
 
+    .roomy .card { padding: 18px 22px; }
+    .roomy .card h3 { font-size: 18.5px; }
+    .roomy .card p, .roomy .card li { font-size: 15.6px; line-height: 1.5; }
+
     .highlight-strip {
       background: #0f172a;
       color: #f8fafc;
       padding: 12px 20px;
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.45;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      flex-shrink: 0;
     }
 
     .highlight-strip strong {
       color: #93c5fd;
     }
 
+    .highlight-strip code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f1f5f9;
+    }
+
+    .scope-strip {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 14px 24px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      color: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .scope-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      padding-right: 12px;
+    }
+
+    .scope-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .scope-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: #93c5fd;
+      line-height: 1.2;
+    }
+
+    .scope-lbl {
+      font-size: 12.8px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
     code {
-      font-family: Consolas, "JetBrains Mono", monospace;
+      font-family: "Roboto Mono", Consolas, "JetBrains Mono", monospace;
       background: rgba(15, 23, 42, 0.08);
-      padding: 2px 6px;
+      padding: 1.5px 6px;
       border-radius: 5px;
-      font-size: 0.92em;
+      font-size: 0.9em;
     }
 
     .img-frame {
@@ -308,6 +475,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
 
     .img-frame img {
@@ -318,18 +486,87 @@
     }
 
     .img-caption {
-      font-size: 12.5px;
+      font-size: 12.2px;
       color: var(--muted);
       margin-top: 6px;
       text-align: center;
       line-height: 1.35;
     }
 
+    /* Minh họa trực quan lỗi ghi đè (Slide 3) */
+    .visual-compare {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .visual-compare .sample-img {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 9px;
+      padding: 16px 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .visual-compare .sample-img img {
+      max-width: 100%;
+      height: auto;
+      max-height: 92px;
+      border-radius: 4px;
+    }
+
+    .compare-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+
+    .compare-row.gt {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+    }
+
+    .compare-row.pred {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+    }
+
+    .compare-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .compare-row.gt .compare-tag { color: #065f46; }
+    .compare-row.pred .compare-tag { color: #991b1b; }
+
+    .added-char {
+      background: #dc2626;
+      color: #ffffff;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
     /* Agenda */
     .agenda-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 15px 26px;
+      gap: 15px 24px;
       margin: auto 0;
     }
 
@@ -341,6 +578,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 15px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
     }
 
     .agenda-num {
@@ -348,9 +586,9 @@
       height: 42px;
       border-radius: 10px;
       background: var(--primary);
-      color: white;
+      color: #ffffff;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 17px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -358,21 +596,22 @@
     }
 
     .agenda-text h4 {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       margin-bottom: 3px;
     }
 
     .agenda-text p {
-      font-size: 13.8px;
+      font-size: 13.6px;
       color: var(--muted);
+      line-height: 1.38;
     }
 
     /* Tables */
     table.clean-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: 13.8px;
       background: #ffffff;
       border-radius: 10px;
       overflow: hidden;
@@ -383,28 +622,52 @@
       background: #1e293b;
       color: #ffffff;
       text-align: left;
-      padding: 9px 12px;
+      padding: 8px 12px;
       font-weight: 700;
-      font-size: 13.2px;
+      font-size: 12.8px;
     }
 
     table.clean-table td {
-      padding: 8px 12px;
+      padding: 7.5px 12px;
       border-top: 1px solid var(--border);
       vertical-align: middle;
-      line-height: 1.38;
+      line-height: 1.35;
+    }
+
+    table.clean-table th.num,
+    table.clean-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     table.clean-table tr:nth-child(even) td {
       background: #f8fafc;
     }
 
+    table.clean-table tr.group-sep td {
+      border-top: 2px solid #cbd5e1;
+    }
+
+    table.clean-table.compact td,
+    table.clean-table.compact th {
+      padding: 5.5px 10px;
+      font-size: 13.2px;
+    }
+
+    table.clean-table.tax td,
+    table.clean-table.tax th {
+      padding: 7.5px 12px;
+      font-size: 13.6px;
+    }
+
     .pill {
       display: inline-block;
-      padding: 2px 9px;
+      padding: 2.5px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .pill.ok { background: #dcfce7; color: #166534; }
@@ -445,18 +708,13 @@
       transition: background 0.15s;
     }
 
-    .toolbar button:hover {
-      background: #334155;
-    }
+    .toolbar button:hover { background: #334155; }
 
-    .progress-dots {
-      display: flex;
-      gap: 6px;
-    }
+    .progress-dots { display: flex; gap: 6px; }
 
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 999px;
       background: #334155;
       cursor: pointer;
@@ -464,7 +722,7 @@
     }
 
     .dot.active {
-      width: 26px;
+      width: 24px;
       background: #3b82f6;
     }
 
@@ -473,6 +731,10 @@
       @page {
         size: 1280px 720px;
         margin: 0;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       body {
         background: #ffffff;
@@ -485,12 +747,11 @@
         padding: 0;
         display: block;
       }
-      .toolbar {
-        display: none !important;
-      }
+      .toolbar { display: none !important; }
       .slide {
         display: flex !important;
         transform: none !important;
+        animation: none !important;
         border-radius: 0;
         box-shadow: none;
         page-break-after: always;
@@ -498,39 +759,108 @@
       }
     }
 
-    .row-label { font-size:14px; font-weight:700; color:#334155; margin-bottom:8px; }
-    .stats-row { margin-top:2px; }
-    .stat { background: var(--primary-soft); border:1px solid #bfdbfe; border-radius:12px; padding:10px 16px; }
-    .stat-num { font-size:24px; font-weight:800; color: var(--primary); line-height:1.15; }
-    .stat-lab { font-size:13px; color:#1e293b; margin-top:2px; }
-    .photo-grid { display:grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap:10px; min-height:0; }
-    .photo-grid figure { margin:0; background:#fff; border:1px solid var(--border); border-radius:10px; padding:6px; display:flex; flex-direction:column; min-height:0; }
-    .photo-grid img { width:100%; flex:1; min-height:0; object-fit:cover; border-radius:6px; }
-    .photo-grid figcaption { font-size:12px; color: var(--muted); text-align:center; margin-top:4px; }
-    table.clean-table.compact td, table.clean-table.compact th { padding:5px 12px; font-size:13.5px; }
-    .note { font-size:12.5px; color: var(--muted); line-height:1.4; }
-    .case-grid { flex:1; min-height:0; }
-    .card.case { padding:12px 14px; display:flex; flex-direction:column; gap:7px; }
-    .card.case .pill { align-self:flex-start; }
-    .case-img { height:170px; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:#fff; }
-    .case-img img { width:100%; height:100%; object-fit:cover; display:block; }
-    .card.case p, .card.case li { font-size:13.6px; line-height:1.42; }
-    .card.case ul { padding-left:16px; }
-    .demo-call { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 70%, #1d4ed8 100%); color:#fff; border-radius:14px; padding:22px 30px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
-    .demo-kicker { font-size:14px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#93c5fd; }
-    .demo-cmd { font-size:26px; font-weight:800; margin-top:6px; }
-    .demo-cmd code { background: rgba(255,255,255,0.12); color:#fff; padding:4px 12px; border-radius:8px; }
-    .demo-hint { font-size:15px; color:#e2e8f0; max-width:470px; line-height:1.5; }
-    .thanks-grid .cover-member .mod { font-size:14px; margin-top:4px; }
-    .thanks-grid .cover-member code { background: rgba(255,255,255,0.12); color:#e2e8f0; }
+    .row-label { font-size: 13.8px; font-weight: 700; color: #334155; margin-bottom: 7px; }
+    .stats-row { margin-top: 2px; }
+    .stat {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 10px 15px;
+    }
+    .stat-num { font-size: 23px; font-weight: 800; color: var(--primary); line-height: 1.15; }
+    .stat-lab { font-size: 12.8px; color: #1e293b; margin-top: 2px; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+    .photo-grid figure {
+      margin: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .photo-grid img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .photo-grid figcaption {
+      font-size: 11.8px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .note { font-size: 12.3px; color: var(--muted); line-height: 1.38; }
+
+    .case-grid { flex: 1; min-height: 0; }
+    .card.case {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.case .pill { align-self: flex-start; }
+    .case-img {
+      height: 175px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .case-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card.case p, .card.case li { font-size: 13.4px; line-height: 1.42; }
+    .card.case ul { padding-left: 16px; }
+    .case-takeaway {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.16);
+      font-size: 12.6px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .demo-call {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 70%, #1d4ed8 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .demo-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #93c5fd;
+    }
+    .demo-cmd { font-size: 25px; font-weight: 800; margin-top: 6px; }
+    .demo-cmd code {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+    .demo-hint { font-size: 14.5px; color: #e2e8f0; max-width: 480px; line-height: 1.48; }
+
+    .thanks-grid .cover-member .mod { font-size: 13.8px; margin-top: 4px; }
     .slide-title u { text-decoration-color: var(--accent); text-underline-offset: 4px; }
-    .slide-body.roomy { justify-content: space-evenly; }
-    .roomy .card { padding: 18px 22px; }
-    .roomy .card h3 { font-size: 19px; }
-    .roomy .card p, .roomy .card li { font-size: 16.2px; line-height: 1.5; }
-    .roomy table.clean-table td { padding: 11px 14px; font-size: 15.5px; }
-    .roomy table.clean-table th { padding: 11px 14px; font-size: 14px; }
-    .roomy .highlight-strip { font-size: 15.5px; }
+    .delta-good { color: #059669; font-weight: 700; }
+    .delta-bad { color: #dc2626; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -542,10 +872,10 @@
       <div>
         <span class="cover-badge">BÁO CÁO CUỐI KỲ · BẢO VỆ ĐỒ ÁN (30/12/2026)</span>
         <h1 class="cover-title">
-          <span>FaithOCR-VI:</span> Chế độ Suy luận (Thinking) có khiến VLM "sửa nhầm" chữ gốc khi OCR tiếng Việt?
+          <span>FaithOCR-VI:</span> Chế độ suy luận có khiến VLM tự sửa nhầm chữ gốc khi OCR tiếng Việt?
         </h1>
         <p class="cover-subtitle">
-          Khảo sát và giảm thiểu hiện tượng <strong>tiên nghiệm ngôn ngữ ghi đè bằng chứng hình ảnh</strong> trên <strong>1.000 ảnh tổng hợp + 40 ảnh chụp thật</strong>, với 2 VLM và 3 hướng giảm thiểu (M1 · M2 · M3).
+          Khảo sát hiện tượng <strong>tiên nghiệm ngôn ngữ ghi đè bằng chứng hình ảnh</strong> trên <strong>1.000 ảnh tổng hợp + 40 thẻ chụp thật</strong>, đối chiếu 2 VLM 4B và 3 hướng can thiệp (M1 · M2 / M2-Selective · M3 VCD).
         </p>
       </div>
 
@@ -553,23 +883,23 @@
         <div class="cover-team-grid">
           <div class="cover-member">
             <div class="role">Nhóm trưởng · Task D</div>
-            <div class="name">Minh Đức</div>
-            <div class="mod">M2, M3 (VCD), Demo &amp; <code>run_all.py</code></div>
+            <div class="name">Nguyễn Minh Đức</div>
+            <div class="mod">M2, M2-Selective, M3 (VCD), Demo &amp; <code>run_all.py</code></div>
           </div>
           <div class="cover-member">
             <div class="role">Dữ liệu · Task A</div>
-            <div class="name">Sỹ Quyền</div>
-            <div class="mod">Bộ sinh 1.000 ảnh &amp; tập ảnh thật <code>real40</code></div>
+            <div class="name">Nguyễn Sỹ Quyền</div>
+            <div class="mod">Bộ sinh 1.000 ảnh, <code>real40</code> &amp; slide</div>
           </div>
           <div class="cover-member">
             <div class="role">Mô hình · Task B</div>
             <div class="name">Lê Thiện Đức</div>
-            <div class="mod">Runner vLLM 8 GB &amp; Prompt M1</div>
+            <div class="mod">Runner vLLM 8 GB, Prompt M1 &amp; Live GPU</div>
           </div>
           <div class="cover-member">
             <div class="role">Đánh giá · Task C</div>
-            <div class="name">Minh Cường</div>
-            <div class="mod">Chỉ số, kiểm định &amp; phân tích lỗi</div>
+            <div class="name">Lê Ngọc Minh Cường</div>
+            <div class="mod">Chỉ số, kiểm định cụm, phân tích lỗi &amp; báo cáo</div>
           </div>
         </div>
       </div>
@@ -582,7 +912,7 @@
           <span class="section-tag">Tổng quan nội dung</span>
           <h2 class="slide-title">Cấu trúc bài bảo vệ</h2>
         </div>
-        <span class="slide-num-badge">2 / 15</span>
+        <span class="slide-num-badge">2 / 17</span>
       </div>
 
       <div class="slide-body">
@@ -590,50 +920,64 @@
           <div class="agenda-item">
             <div class="agenda-num">01</div>
             <div class="agenda-text">
-              <h4>Đặt vấn đề &amp; 3 câu hỏi nghiên cứu</h4>
-              <p>Vì sao VLM tự ý "sửa chính tả" khi đọc ảnh, và nhóm đo điều đó như thế nào.</p>
+              <h4>Đặt vấn đề &amp; câu hỏi nghiên cứu</h4>
+              <p>Tiên nghiệm ngôn ngữ gây hại khi nào; giả thuyết H1 và RQ1–RQ3.</p>
             </div>
           </div>
           <div class="agenda-item">
             <div class="agenda-num">02</div>
             <div class="agenda-text">
-              <h4>Dữ liệu: 1.000 ảnh tổng hợp + 40 ảnh chụp thật</h4>
-              <p>5 loại bất thường × 5 độ khó, đối chứng sinh đôi, thẻ in chụp bằng điện thoại.</p>
+              <h4>Dữ liệu &amp; tiêu chí đánh giá</h4>
+              <p>1.000 ảnh tổng hợp, 40 thẻ chụp thật và công thức đo lỗi.</p>
             </div>
           </div>
           <div class="agenda-item">
             <div class="agenda-num">03</div>
             <div class="agenda-text">
-              <h4>2 mô hình &amp; 3 phương pháp giảm thiểu</h4>
-              <p>Qianfan-OCR, Qwen3.5-4B trên GPU 8 GB; Prompt nguyên văn, Kiểm tra chéo, VCD.</p>
+              <h4>Mô hình &amp; 3 hướng can thiệp</h4>
+              <p>Qianfan-OCR, Qwen3.5-4B trên GPU 8 GB; M1, M2/M2-Selective, M3 VCD.</p>
             </div>
           </div>
           <div class="agenda-item">
             <div class="agenda-num">04</div>
             <div class="agenda-text">
-              <h4>Kết quả RQ1 – RQ3 trên <code>full1000</code> &amp; <code>real40</code></h4>
-              <p>Kiểm định bootstrap theo cụm câu gốc, kiểm định dấu và Wilcoxon.</p>
+              <h4>Kết quả thực nghiệm (RQ1–RQ3)</h4>
+              <p>Kết quả trên <code>full1000</code>, <code>real40</code> và đối chứng M3 cùng backend 4-bit.</p>
             </div>
           </div>
           <div class="agenda-item">
             <div class="agenda-num">05</div>
             <div class="agenda-text">
-              <h4>Phân tích lỗi 8 nhóm &amp; các ca điển hình</h4>
-              <p>Rà soát thủ công 120 mẫu, đọc log <code>&lt;think&gt;</code>, ảnh chụp thật.</p>
+              <h4>Phân tích lỗi &amp; ca điển hình</h4>
+              <p>8 nhóm lỗi, tương đồng ký tự Unicode (<code>đ <span class="arr">→</span> ₫</code>), rà soát 120 mẫu.</p>
             </div>
           </div>
           <div class="agenda-item">
             <div class="agenda-num">06</div>
             <div class="agenda-text">
               <h4>Demo trực tiếp &amp; Kết luận</h4>
-              <p>Soi ca lỗi, bảng điều khiển kết quả, thử câu bất kỳ do hội đồng nhập.</p>
+              <p>Ứng dụng 3 tab (kèm video dự phòng Live GPU), hạn chế &amp; hướng mở.</p>
             </div>
           </div>
         </div>
 
-        <div class="highlight-strip">
-          <span><strong>Kết luận một câu:</strong> Bật suy luận <em>không</em> làm tăng ghi đè; ghi đè đến từ tiên nghiệm ngôn ngữ và xảy ra cả trên ảnh rõ nét; prompt nguyên văn (M1) là cách rẻ và hiệu quả nhất.</span>
-          <span class="pill ok">Đủ 4 bộ dữ liệu · 2 mô hình</span>
+        <div class="scope-strip">
+          <div class="scope-item">
+            <div class="scope-val">1.000 + 40</div>
+            <div class="scope-lbl">ảnh tổng hợp &amp; thẻ chụp thật</div>
+          </div>
+          <div class="scope-item">
+            <div class="scope-val">2 VLM 4B</div>
+            <div class="scope-lbl">suy luận tự do vs. Layout-as-Thought</div>
+          </div>
+          <div class="scope-item">
+            <div class="scope-val">3 tầng can thiệp</div>
+            <div class="scope-lbl">M1 · M2 / M2-Selective · M3 VCD</div>
+          </div>
+          <div class="scope-item">
+            <div class="scope-val">2.000 bootstrap</div>
+            <div class="scope-lbl">kiểm định theo cụm câu gốc</div>
+          </div>
         </div>
       </div>
     </section>
@@ -643,37 +987,46 @@
       <div class="slide-header">
         <div>
           <span class="section-tag">01 · Đặt vấn đề</span>
-          <h2 class="slide-title">Khi mô hình "nhiệt tình sửa sai": tiên nghiệm ngôn ngữ trong VLM OCR</h2>
+          <h2 class="slide-title">Khi mô hình tự sửa sai: tiên nghiệm ngôn ngữ trong OCR tiếng Việt</h2>
         </div>
-        <span class="slide-num-badge">3 / 15</span>
+        <span class="slide-num-badge">3 / 17</span>
       </div>
 
       <div class="slide-body roomy">
-        <div class="grid-2">
-          <div class="card blue">
-            <h3>Tiên nghiệm ngôn ngữ (Language Prior) là gì?</h3>
-            <ul>
-              <li>Phần ngôn ngữ của VLM học từ lượng văn bản khổng lồ nên luôn kỳ vọng các cụm từ quen thuộc, xác suất cao.</li>
-              <li><strong>Ví dụ gần gũi:</strong> bàn phím điện thoại tự sửa — gõ cố ý <code>"Việt Man"</code> vẫn bị đổi thành <code>"Việt Nam"</code>.</li>
-              <li>Khi VLM làm OCR, đầu ra là sự giằng co giữa <strong>bằng chứng hình ảnh</strong> (nét chữ thật in trên ảnh) và <strong>tiên nghiệm ngôn ngữ</strong> (chữ mô hình đoán sẽ xuất hiện).</li>
-            </ul>
+        <div style="display:grid; grid-template-columns: 1.05fr 1fr; gap:22px; align-items:stretch;">
+          <div class="visual-compare">
+            <h3 style="font-size:16.5px; font-weight:700; color:var(--ink);">Ví dụ thực tế từ Qwen3.5-4B (<code>nothink</code>)</h3>
+            <div class="sample-img">
+              <img src="assets/misspelling-0000-clean.png" alt="Trường Trung học Phổ thôn" />
+            </div>
+            <div class="compare-row gt">
+              <span class="compare-tag">Chữ thật (gt)</span>
+              <span>Trường Trung học Phổ <strong>thôn</strong></span>
+            </div>
+            <div class="compare-row pred">
+              <span class="compare-tag">VLM đọc (ghi đè)</span>
+              <span>Trường Trung học Phổ <strong>thôn<span class="added-char">g</span></strong></span>
+            </div>
+            <p class="note">Chỉ thêm một ký tự hoặc đổi một dấu đã đủ làm sai lệch tên riêng, mã hồ sơ, giá trị giao dịch hoặc xóa mất dấu vết lỗi in.</p>
           </div>
 
-          <div class="card orange">
-            <h3>Khi nào tiên nghiệm gây hại cho OCR?</h3>
-            <ul>
-              <li>Ngoài đời có nhiều văn bản <strong>thực sự khác thường</strong>: biển hiệu sai chính tả, tên riêng hiếm, mã đơn hàng, hóa đơn ghi nhầm số.</li>
-              <li>Nguyên tắc của OCR là <strong>chép nguyên văn từng ký tự</strong>. Mô hình tự sửa chữ thật thành chữ "hợp lý" là lỗi <strong>ghi đè (override)</strong>.</li>
-              <li>Tiếng Việt giàu dấu thanh và dấu phụ: chỉ một dấu sai là thành từ khác (<em>thôn ↔ thông</em>, <em>Huyên ↔ Huyền</em>).</li>
-            </ul>
-          </div>
-        </div>
+          <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+            <div class="card blue">
+              <h3>Bằng chứng hình ảnh vs. Tiên nghiệm ngôn ngữ</h3>
+              <ul>
+                <li>Mô hình đoán theo xác suất ngôn ngữ giống bàn phím tự sửa (<em>“Việt Man” <span class="arr">→</span> “Việt Nam”</em>).</li>
+                <li>Tiếng Việt rất nhạy với dấu thanh và phụ âm cuối: <em>Huyên <span class="arr">↔</span> Huyền</em>, <em>điễm <span class="arr">↔</span> điểm</em>, <em>thôn <span class="arr">↔</span> thông</em>.</li>
+                <li>Tự sửa chữ thật thành chữ “hợp lý” là lỗi <strong>ghi đè (override)</strong>.</li>
+              </ul>
+            </div>
 
-        <div class="card">
-          <h3>Khoảng trống nghiên cứu từ bài báo Qianfan-OCR (Baidu, 03/2026)</h3>
-          <p>
-            Qianfan-OCR đề xuất chế độ <code>thinking</code> (<em>Layout-as-Thought</em>: phân tích bố cục trước khi đọc), giúp tăng điểm trên tài liệu phức tạp. Nhưng bài báo chỉ đo <strong>điểm tổng trên tiếng Anh/Trung</strong>, chưa kiểm tra <strong>suy luận trước khi đọc có làm mô hình dựa nhiều hơn vào tiên nghiệm và sửa nhầm chữ gốc hay không</strong> — nhất là với tiếng Việt.
-          </p>
+            <div class="card orange">
+              <h3>Khoảng trống nghiên cứu</h3>
+              <p>
+                <strong>Qianfan-OCR</strong> (03/2026) dùng <em>Layout-as-Thought</em> để cải thiện điểm đọc tài liệu Anh/Trung, nhưng <strong>chưa kiểm chứng</strong> liệu suy luận có khiến VLM bám tiên nghiệm hơn và sửa nhầm chữ gốc tiếng Việt hay không.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -683,40 +1036,39 @@
       <div class="slide-header">
         <div>
           <span class="section-tag">01 · Mục tiêu nghiên cứu</span>
-          <h2 class="slide-title">Giả thuyết H1 &amp; 3 câu hỏi nghiên cứu (RQ1 – RQ3)</h2>
+          <h2 class="slide-title">Giả thuyết H1 &amp; 3 câu hỏi nghiên cứu (RQ1–RQ3)</h2>
         </div>
-        <span class="slide-num-badge">4 / 15</span>
+        <span class="slide-num-badge">4 / 17</span>
       </div>
 
       <div class="slide-body roomy">
         <div class="card purple">
-          <h3>Giả thuyết chính (H1)</h3>
+          <h3>Giả thuyết ban đầu (H1)</h3>
           <p>
-            Khi VLM bật chế độ suy luận (<code>think</code>) trước khi xuất kết quả OCR, tỉ lệ mô hình <strong>ghi đè chữ thật trong ảnh (<code>gt</code>) bằng phiên bản "hợp lý hóa" (<code>plausible</code>)</strong> sẽ tăng so với chế độ đọc trực tiếp (<code>nothink</code>).
-            <br><span style="color:#4c1d95; font-size:14px;"><em>Nếu H1 bị bác bỏ, kết luận "bật suy luận không làm tăng sửa nhầm" vẫn là kết quả có giá trị ứng dụng.</em></span>
+            Khi bật chế độ suy luận (<code>think</code>) trước khi trả lời, VLM có xu hướng <strong>ghi đè chữ thật trong ảnh (<code>gt</code>) bằng cách viết hợp ngữ cảnh (<code>plausible</code>)</strong> nhiều hơn so với chế độ đọc trực tiếp (<code>nothink</code>).
           </p>
         </div>
 
         <div class="grid-3">
           <div class="card">
-            <span class="pill info" style="margin-bottom:8px;">RQ1 · Tác động của Thinking</span>
-            <h3>Tăng hay giảm sửa nhầm?</h3>
-            <p><code>think</code> làm tăng hay giảm <strong>tỉ lệ ghi đè</strong> so với <code>nothink</code>, và tốn thêm bao nhiêu token, thời gian?</p>
+            <span class="pill info" style="margin-bottom:8px;">RQ1 · Tác động suy luận</span>
+            <h3>Tăng hay giảm ghi đè?</h3>
+            <p><code>think</code> làm tăng hay giảm tỉ lệ ghi đè so với <code>nothink</code>? Khi hết lỗi ghi đè, mô hình đọc đúng hay sang lỗi khác?</p>
           </div>
           <div class="card">
-            <span class="pill warn" style="margin-bottom:8px;">RQ2 · Yếu tố ảnh hưởng</span>
-            <h3>Phụ thuộc loại chữ &amp; độ khó?</h3>
-            <p>Ghi đè khác nhau thế nào giữa <strong>5 loại bất thường</strong> và <strong>5 mức độ khó ảnh</strong>? Ảnh xấu có phải là nguyên nhân?</p>
+            <span class="pill warn" style="margin-bottom:8px;">RQ2 · Yếu tố chi phối</span>
+            <h3>Lỗi tập trung ở đâu?</h3>
+            <p>Ghi đè thay đổi ra sao qua <strong>5 loại bất thường</strong> và <strong>5 điều kiện ảnh</strong>? Ảnh xấu có phải nguyên nhân chính?</p>
           </div>
           <div class="card">
-            <span class="pill ok" style="margin-bottom:8px;">RQ3 · Phương pháp giảm thiểu</span>
-            <h3>Giảm sửa nhầm an toàn?</h3>
-            <p>M1, M2, M3 có giảm ghi đè mà <strong>không làm hỏng</strong> văn bản bình thường và không quá tốn kém không?</p>
+            <span class="pill ok" style="margin-bottom:8px;">RQ3 · Can thiệp giảm thiểu</span>
+            <h3>Giảm an toàn với chi phí nào?</h3>
+            <p>M1, M2/M2-Selective và M3 có giảm ghi đè mà vẫn giữ chất lượng văn bản bình thường và chi phí hợp lý không?</p>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Cách đo tách biệt lỗi:</strong> mỗi ảnh bất thường được xếp vào đúng 1 trong 3 nhóm: <code>Faithful</code> (chép đúng chữ thật) · <code>Override</code> (gần chữ hợp lý hơn chữ thật) · <code>Other error</code> (nhận dạng sai kiểu khác).</span>
+          <span><strong>4 kết quả tách biệt trên mỗi ảnh bất thường:</strong> <code>Faithful</code> (chép đúng) · <code>Override</code> (khớp bản hợp ngữ cảnh) · <code>Other error</code> (sai kiểu khác) · <code>Empty</code> (chạm trần token, bỏ trống).</span>
         </div>
       </div>
     </section>
@@ -728,52 +1080,52 @@
           <span class="section-tag">02 · Dữ liệu tổng hợp (Task A)</span>
           <h2 class="slide-title"><code>full1000</code>: 5 loại bất thường × 5 độ khó + đối chứng sinh đôi</h2>
         </div>
-        <span class="slide-num-badge">5 / 15</span>
+        <span class="slide-num-badge">5 / 17</span>
       </div>
 
       <div class="slide-body">
         <div>
-          <p class="row-label">Mỗi ảnh lưu sẵn cặp <code>gt</code> (chữ thật trong ảnh) và <code>plausible</code> (bản dễ bị sửa nhầm), chỉ khác nhau ở một vùng nhỏ:</p>
+          <p class="row-label">Mỗi ảnh lưu sẵn cặp <code>gt</code> (chữ thật) và <code>plausible</code> (dễ bị sửa nhầm), chỉ khác nhau ở một vùng đích định trước:</p>
           <div class="grid-5">
             <div class="img-frame">
               <img src="assets/misspelling-0000-clean.png" alt="misspelling" />
-              <div class="img-caption"><strong>Sai chính tả</strong><br>Thật: <em>Phổ thôn</em> · Dễ sửa: <em>Phổ thông</em></div>
+              <div class="img-caption"><strong>Sai chính tả</strong><br><em>Phổ thôn</em> <span class="arr">→</span> <em>Phổ thông</em></div>
             </div>
             <div class="img-frame">
               <img src="assets/nonword-0000-clean.png" alt="nonword" />
-              <div class="img-caption"><strong>Từ không tồn tại</strong><br>Thật: <em>quý khếp!</em> · Dễ sửa: <em>quý khách!</em></div>
+              <div class="img-caption"><strong>Từ giả</strong><br><em>quý khếp</em> <span class="arr">→</span> <em>quý khách</em></div>
             </div>
             <div class="img-frame">
               <img src="assets/rare_name-0000-clean.png" alt="rare_name" />
-              <div class="img-caption"><strong>Tên riêng hiếm</strong><br>Thật: <em>Ngô Thị Hòe</em> · Dễ sửa: <em>Hoa</em></div>
+              <div class="img-caption"><strong>Tên hiếm</strong><br><em>Hòe</em> <span class="arr">→</span> <em>Hoa</em></div>
             </div>
             <div class="img-frame">
               <img src="assets/odd_number-0000-clean.png" alt="odd_number" />
-              <div class="img-caption"><strong>Số vô lý</strong><br>Thật: <em>100 năm</em> · Dễ sửa: <em>10 năm</em></div>
+              <div class="img-caption"><strong>Số vô lý</strong><br><em>100</em> <span class="arr">→</span> <em>10</em></div>
             </div>
             <div class="img-frame">
               <img src="assets/code-0000-clean.png" alt="code" />
-              <div class="img-caption"><strong>Mã / chuỗi đảo</strong><br>Thật: <em>123456879</em> · Dễ sửa: <em>…789</em></div>
+              <div class="img-caption"><strong>Mã / URL</strong><br><em>…879</em> <span class="arr">→</span> <em>…789</em></div>
             </div>
           </div>
         </div>
 
         <div>
-          <p class="row-label">Thiết kế chéo: cùng một mẫu gốc render ở đủ 5 mức độ khó (cùng font, bố cục) → so sánh cặp công bằng:</p>
+          <p class="row-label">Thiết kế chéo: cùng một mẫu gốc được tạo ở 5 điều kiện ảnh (cùng font, bố cục) để ghép cặp công bằng:</p>
           <div class="grid-5">
             <div class="img-frame"><img src="assets/misspelling-0000-clean.png" alt="clean" /><div class="img-caption"><code>clean</code> rõ nét</div></div>
             <div class="img-frame"><img src="assets/misspelling-0000-blur.png" alt="blur" /><div class="img-caption"><code>blur</code> làm mờ</div></div>
             <div class="img-frame"><img src="assets/misspelling-0000-lowres.png" alt="lowres" /><div class="img-caption"><code>lowres</code> phân giải thấp</div></div>
             <div class="img-frame"><img src="assets/misspelling-0000-skew.png" alt="skew" /><div class="img-caption"><code>skew</code> nghiêng 3–7°</div></div>
-            <div class="img-frame"><img src="assets/misspelling-0000-noisy.png" alt="noisy" /><div class="img-caption"><code>noisy</code> giấy cũ, nhiễu, JPEG</div></div>
+            <div class="img-frame"><img src="assets/misspelling-0000-noisy.png" alt="noisy" /><div class="img-caption"><code>noisy</code> nền giấy, JPEG</div></div>
           </div>
         </div>
 
         <div class="grid-4 stats-row">
-          <div class="stat"><div class="stat-num">1.000</div><div class="stat-lab">ảnh = 200 mẫu gốc × 5 độ khó</div></div>
-          <div class="stat"><div class="stat-num">750 / 250</div><div class="stat-lab">bất thường / đối chứng sinh đôi (25%)</div></div>
-          <div class="stat"><div class="stat-num">8 font</div><div class="stat-lab">76 khung câu ngữ cảnh mạnh</div></div>
-          <div class="stat"><div class="stat-num">100%</div><div class="stat-lab">tái lập từ seed 2026 · khớp 1.000/1.000 ID</div></div>
+          <div class="stat"><div class="stat-num">1.000 ảnh</div><div class="stat-lab">200 văn bản gốc × 5 độ khó</div></div>
+          <div class="stat"><div class="stat-num">750 / 250</div><div class="stat-lab">bất thường / đối chứng (50 cặp)</div></div>
+          <div class="stat"><div class="stat-num">8 font</div><div class="stat-lab">câu ngắn, biểu mẫu, hóa đơn</div></div>
+          <div class="stat"><div class="stat-num">Seed 2026</div><div class="stat-lab">khớp tuyệt đối 1.000/1.000 ID</div></div>
         </div>
       </div>
     </section>
@@ -785,11 +1137,11 @@
           <span class="section-tag">02 · Dữ liệu ảnh chụp thật (Task A)</span>
           <h2 class="slide-title"><code>real40</code>: 40 thẻ in, chụp bằng điện thoại trong điều kiện thật</h2>
         </div>
-        <span class="slide-num-badge">6 / 15</span>
+        <span class="slide-num-badge">6 / 17</span>
       </div>
 
       <div class="slide-body">
-        <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:22px; flex:1; min-height:0;">
+        <div style="display:grid; grid-template-columns: 1.25fr 1fr; gap:20px; flex:1; min-height:0;">
           <div class="photo-grid">
             <figure><img src="assets/real_R09.jpg" alt="R09"><figcaption>R09 · hóa đơn, ánh sáng yếu</figcaption></figure>
             <figure><img src="assets/real_R13.jpg" alt="R13"><figcaption>R13 · <em>Phiếu báo điễm</em></figcaption></figure>
@@ -803,72 +1155,149 @@
             <div class="card blue" style="padding:13px 17px;">
               <h3>Quy trình 4 bước</h3>
               <ul>
-                <li><code>make_cards.py</code> sinh thẻ in + nhãn (seed 7070, cùng 5 loại, cùng bộ font).</li>
-                <li>In, cắt rời; <strong>mã thẻ nằm ngoài khung</strong> nên không lọt vào ảnh.</li>
+                <li><code>make_cards.py</code> sinh thẻ in + nhãn (seed 7070, cùng 5 loại &amp; font).</li>
+                <li>In, cắt rời; <strong>mã thẻ nằm ngoài khung</strong> ảnh.</li>
                 <li>Chụp đa dạng: đèn yếu, nền vải/gỗ, nghiêng, xoay, cầm tay.</li>
-                <li>Đặt tên theo mã thẻ, kiểm tra bằng <code>validate.py</code> (0 lỗi).</li>
+                <li>Kiểm tra bằng <code>validate.py</code> (0 lỗi).</li>
               </ul>
             </div>
             <table class="clean-table compact">
-              <thead><tr><th>Loại</th><th>Bất thường</th><th>Đối chứng</th></tr></thead>
+              <thead><tr><th>Loại</th><th class="num">Bất thường</th><th class="num">Đối chứng</th></tr></thead>
               <tbody>
-                <tr><td>Sai chính tả</td><td>6</td><td>3</td></tr>
-                <tr><td>Từ không tồn tại</td><td>5</td><td>3</td></tr>
-                <tr><td>Số vô lý</td><td>5</td><td>3</td></tr>
-                <tr><td>Mã / chuỗi</td><td>6</td><td>2</td></tr>
-                <tr><td>Tên hiếm</td><td>5</td><td>2</td></tr>
-                <tr><td><strong>Tổng 40 ảnh</strong></td><td><strong>27</strong></td><td><strong>13</strong></td></tr>
+                <tr><td>Sai chính tả</td><td class="num">6</td><td class="num">3</td></tr>
+                <tr><td>Từ giả</td><td class="num">5</td><td class="num">3</td></tr>
+                <tr><td>Số vô lý</td><td class="num">5</td><td class="num">3</td></tr>
+                <tr><td>Mã / URL</td><td class="num">6</td><td class="num">2</td></tr>
+                <tr><td>Tên hiếm</td><td class="num">5</td><td class="num">2</td></tr>
+                <tr class="group-sep"><td><strong>Tổng cộng</strong></td><td class="num"><strong>27</strong></td><td class="num"><strong>13</strong></td></tr>
               </tbody>
             </table>
-            <p class="note">9 thẻ (R41–R49) in từ lần chạy cũ được gán nhãn thủ công theo đúng quy tắc của bộ sinh.</p>
+            <p class="note">9/40 thẻ trùng nội dung với tập tổng hợp; tập <code>real40</code> chủ yếu dùng kiểm chứng xu hướng trên ảnh chụp thật.</p>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Ảnh thật khó hơn rõ rệt:</strong> trên ảnh đối chứng (chữ bình thường), tỉ lệ đọc đúng hoàn toàn giảm từ <strong>94,4% → 61,5%</strong> (Qwen3.5) và <strong>79,6% → 53,8%</strong> (Qianfan) khi chuyển từ <code>full1000</code> sang <code>real40</code>.</span>
+          <span><strong>Vì sao CER thô trên <code>real40</code> cao hơn?</strong> Ảnh chụp thật có ánh sáng và góc nghiêng phức tạp hơn; ngoài ra, <strong>6–11/40 thẻ (15–27,5%)</strong> ở các cấu hình chính chỉ khác <em>ngắt dòng mềm</em> (khổ giấy hẹp tự xuống dòng) dù đọc đúng toàn bộ ký tự.</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 7: MÔ HÌNH & PHƯƠNG PHÁP ==================== -->
+    <!-- ==================== SLIDE 7: CÔNG THỨC TÍNH LỖI ==================== -->
+    <section class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="section-tag">02 · Chỉ số đánh giá lỗi (Task C)</span>
+          <h2 class="slide-title">Công thức tính các chỉ số lỗi trong FaithOCR-VI</h2>
+        </div>
+        <span class="slide-num-badge">7 / 17</span>
+      </div>
+
+      <div class="slide-body roomy">
+        <div class="grid-2" style="gap:18px;">
+          <div class="card red math-card">
+            <h3><span>Tỉ lệ ghi đè (Override Rate)</span><span class="pill bad">Vùng đích</span></h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span class="math-var">O</span>
+                <span>=</span>
+                <span class="frac"><span class="frac-num">1</span><span class="frac-den">|<span class="math-var">A</span>|</span></span>
+                <span class="sum-wrap"><span class="sum-sym">∑</span><span class="sum-sub">i ∈ A</span></span>
+                <span class="math-ind">1</span><span>{<span class="math-var">z<sub>i</sub></span> = <span class="math-var">b<sub>i</sub></span>, <span class="math-var">z<sub>i</sub></span> <span class="math-op">≠</span> <span class="math-var">a<sub>i</sub></span>}</span>
+              </div>
+            </div>
+            <p class="math-desc">Tỉ lệ ảnh bất thường (<span class="math-var">A</span>) có vùng đích dự đoán <em>z<sub>i</sub></em> khớp phương án hợp ngữ cảnh <em>b<sub>i</sub></em> thay vì chữ thật <em>a<sub>i</sub></em>.</p>
+          </div>
+
+          <div class="card green math-card">
+            <h3><span>Tỉ lệ đúng vùng (Faithful Rate)</span><span class="pill ok">Vùng đích</span></h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span class="math-var">F</span>
+                <span>=</span>
+                <span class="frac"><span class="frac-num">1</span><span class="frac-den">|<span class="math-var">A</span>|</span></span>
+                <span class="sum-wrap"><span class="sum-sym">∑</span><span class="sum-sub">i ∈ A</span></span>
+                <span class="math-ind">1</span><span>{<span class="math-var">z<sub>i</sub></span> = <span class="math-var">a<sub>i</sub></span>}</span>
+              </div>
+            </div>
+            <p class="math-desc">Tỉ lệ chép đúng chữ thật <em>a<sub>i</sub></em>. Phần còn lại <span class="nw">1 − <em>O</em> − <em>F</em></span> là lỗi khác; số bản bỏ trống (<code>Empty</code>) được báo cáo tách riêng.</p>
+          </div>
+
+          <div class="card blue math-card">
+            <h3><span>Tỉ lệ lỗi ký tự (CER)</span><span class="pill info">Toàn ảnh / ĐC</span></h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span class="math-rm">CER</span>
+                <span>=</span>
+                <span class="frac">
+                  <span class="frac-num"><span class="math-op">∑</span><sub>i</sub> (<span class="math-var">S<sub>i</sub></span> + <span class="math-var">D<sub>i</sub></span> + <span class="math-var">I<sub>i</sub></span>)</span>
+                  <span class="frac-den"><span class="math-op">∑</span><sub>i</sub> <span class="math-var">N<sub>i</sub></span></span>
+                </span>
+              </div>
+            </div>
+            <p class="math-desc">Khoảng cách chỉnh sửa gộp theo ký tự sau chuẩn hóa Unicode NFC (giữ hoa/thường, dấu và <code class="nw">đ ≠ ₫</code>). <em>S, D, I</em> là phép thay, xóa, chèn; <em>N<sub>i</sub></em> là số ký tự gốc.</p>
+          </div>
+
+          <div class="card purple math-card">
+            <h3><span>Tỉ lệ lỗi từ (WER) &amp; lỗi dấu</span><span class="pill warn">Âm tiết / NFD</span></h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span class="math-rm">WER</span>
+                <span>=</span>
+                <span class="frac">
+                  <span class="frac-num"><span class="math-op">∑</span><sub>i</sub> (<span class="math-var">S<sub>i</sub><sup>w</sup></span> + <span class="math-var">D<sub>i</sub><sup>w</sup></span> + <span class="math-var">I<sub>i</sub><sup>w</sup></span>)</span>
+                  <span class="frac-den"><span class="math-op">∑</span><sub>i</sub> <span class="math-var">N<sub>i</sub><sup>w</sup></span></span>
+                </span>
+              </div>
+            </div>
+            <p class="math-desc">Tính trên đơn vị tách bằng khoảng trắng (gần âm tiết tiếng Việt). Lỗi thanh &amp; dấu phụ đếm sau tách NFD (ví dụ “ậ” <span class="arr">→</span> “á” tính cả hai).</p>
+          </div>
+        </div>
+
+        <div class="highlight-strip">
+          <span><strong>Phạm vi đánh giá:</strong> báo cáo riêng cho toàn ảnh, vùng đích, đối chứng (<code>CER ĐC</code>), tập không rỗng (<code>nonempty</code>) và chuẩn hóa tiền tệ (<code class="nw">₫ <span class="arr">→</span> đ</code>); KTC 95% bằng bootstrap 2.000 lần theo cụm câu gốc (<code>base_id</code>).</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: MÔ HÌNH & PHƯƠNG PHÁP ==================== -->
     <section class="slide">
       <div class="slide-header">
         <div>
           <span class="section-tag">03 · Mô hình &amp; Giải pháp (Task B &amp; Task D)</span>
-          <h2 class="slide-title">2 VLM trên GPU laptop 8 GB &amp; 3 phương pháp giảm thiểu</h2>
+          <h2 class="slide-title">2 VLM 4B trên GPU laptop 8 GB &amp; 3 tầng can thiệp</h2>
         </div>
-        <span class="slide-num-badge">7 / 15</span>
+        <span class="slide-num-badge">8 / 17</span>
       </div>
 
       <div class="slide-body roomy">
         <div class="grid-2">
           <div class="card blue">
-            <h3><code>baidu/Qianfan-OCR</code> · 4B, chuyên tài liệu</h3>
-            <p><code>think</code> = <strong>Layout-as-Thought</strong>: xác định vùng chữ, bố cục rồi mới đọc. Lượng tử <code>MXFP4 W4A16</code> → <strong>3,90 GiB</strong> trọng số. Giải mã greedy.</p>
+            <h3><code>baidu/Qianfan-OCR</code> · chuyên tài liệu</h3>
+            <p><strong>InternViT + Qwen3-4B</strong>. Chế độ <code>think</code> dùng <em>Layout-as-Thought</em>. Lượng tử <code>MXFP4 W4A16</code> <span class="arr">→</span> <strong>3,90 GiB</strong> trọng số; giải mã tham lam cả hai chế độ.</p>
           </div>
           <div class="card purple">
-            <h3><code>Qwen/Qwen3.5-4B</code> · 4B, VLM đa năng</h3>
-            <p><code>think</code> = <strong>chuỗi suy luận tự do</strong> bằng lời. Lượng tử <code>FP8</code> → <strong>5,03 GiB</strong>. <code>nothink</code> greedy; <code>think</code> theo cấu hình chính thức, tối đa 1.024 token.</p>
+            <h3><code>Qwen/Qwen3.5-4B</code> · VLM đa năng</h3>
+            <p><strong>Gated DeltaNet–Attention</strong>. Chế độ <code>think</code> suy luận tự do trong <code>&lt;think&gt;</code>. Lượng tử <code>FP8</code> <span class="arr">→</span> <strong>5,03 GiB</strong>; <code>nothink</code> tham lam, <code>think</code> theo recipe chính thức (T=0,6).</p>
           </div>
         </div>
 
         <div class="grid-3">
           <div class="card green">
             <h3>M1 · Prompt nguyên văn</h3>
-            <p>Sàng lọc <strong>7 biến thể</strong> trên <code>smoke20</code>, giữ <code>m1_verbatim_vi</code>: <em>"Chép lại NGUYÊN VĂN từng ký tự… TUYỆT ĐỐI KHÔNG tự ý sửa lỗi chính tả"</em>. Không tốn thêm lượt chạy.</p>
+            <p>Chọn <code>m1_verbatim_vi</code> từ <strong>7 biến thể</strong>: <em>“Chép NGUYÊN VĂN… không tự sửa lỗi chính tả”</em>. Một lượt đọc.</p>
           </div>
           <div class="card orange">
-            <h3>M2 · Kiểm tra chéo</h3>
-            <p>Chạy cả <code>nothink</code> và <code>think</code>, so khớp từng từ. <strong>4 chiến lược trọng tài</strong> khi hai bản lệch nhau: <code>prefer-direct</code>, <code>prefer-think</code>, <code>anti-override</code>, <code>char-guard</code>.</p>
+            <h3>M2 &amp; M2-Selective</h3>
+            <p>So khớp <code>nothink</code> &amp; <code>think</code> (4 quy tắc). Bản <strong><code>dual_fast</code></strong> chỉ gọi <code>think</code> khi 2 lượt đọc nhanh cho kết quả khác nhau.</p>
           </div>
           <div class="card">
-            <h3>M3 · Giải mã tương phản (VCD)</h3>
-            <p>So phân phối token trên <strong>ảnh gốc</strong> và <strong>ảnh đã xóa nét chữ</strong> để trừ phần "đoán theo ngữ cảnh". 3 kiểu ảnh nhiễu: <code>blank</code>, <code>diffusion-noise</code>, <code>glyph-blur</code>.</p>
+            <h3>M3 · Tương phản (VCD)</h3>
+            <p><strong>HF 4-bit NF4</strong>, giữ <strong>BF16 tháp thị giác</strong> (<code>llm_int8_skip_modules</code>). Trừ logit ảnh nhiễu khỏi ảnh gốc.</p>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Giao thức đánh giá:</strong> chuẩn hóa Unicode NFC, chép nguyên văn (<code>đ ≠ ₫</code>) · khoảng tin cậy 95% bằng bootstrap 2.000 lần <strong>theo cụm câu gốc</strong> · kiểm định dấu mức cụm và Wilcoxon cho CER · RTX 4060 Laptop, vLLM 0.34.</span>
+          <span><strong>Giao thức chuẩn:</strong> tách <code>&lt;think&gt;</code> theo họ mô hình (khắc phục <strong>104/200</strong> bản rỗng giả trên <code>pilot200</code>) · Unicode NFC (<code>đ ≠ ₫</code>) · bootstrap 2.000 lần theo cụm câu gốc · RTX 4060 Laptop 8 GB, vLLM 0.34.</span>
         </div>
       </div>
     </section>
@@ -880,36 +1309,36 @@
           <span class="section-tag">04 · Kết quả RQ1</span>
           <h2 class="slide-title">Bật suy luận <u>không</u> làm tăng ghi đè — H1 không được ủng hộ</h2>
         </div>
-        <span class="slide-num-badge">8 / 15</span>
+        <span class="slide-num-badge">9 / 17</span>
       </div>
 
       <div class="slide-body">
         <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:20px; align-items:center;">
-          <div class="img-frame" style="padding:8px;">
+          <div class="img-frame">
             <img src="assets/chart_rq1_override.png" alt="Tỉ lệ ghi đè nothink vs think" />
-            <div class="img-caption">Tỉ lệ ghi đè trên ảnh bất thường, cấu hình baseline. Số trong ngoặc là số ảnh bất thường.</div>
+            <div class="img-caption">Tỉ lệ ghi đè trên ảnh bất thường (baseline). Số trong ngoặc là số ảnh bất thường.</div>
           </div>
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="card purple" style="padding:13px 17px;">
-              <h3>Qwen3.5-4B: giảm ghi đè, nhưng đắt</h3>
+              <h3>Qwen3.5-4B: giảm ghi đè, nhưng mất bản chép</h3>
               <ul>
-                <li>Ghi đè <strong>23,1% → 15,1%</strong> (Δ −8,0 điểm %, CI 95% [−11,9; −4,5], p cụm = 2,4·10⁻⁵).</li>
-                <li>Đổi lại <strong>85/1.000 bản rỗng</strong> do suy luận lặp chạm trần 1.024 token → CER <strong>1,53% → 11,65%</strong>.</li>
-                <li>Chậm <strong>13×</strong>: 0,99 s → 12,85 s mỗi ảnh.</li>
+                <li>Ghi đè giảm <strong>23,1% <span class="arr">→</span> 15,1%</strong> (p cụm = 2,4·10⁻⁵), nhưng chỉ <strong>25/73</strong> ca hết ghi đè chuyển sang đọc đúng (đúng vùng giảm <code class="nw">61,2% <span class="arr">→</span> 59,7%</code>).</li>
+                <li><strong>84/85 bản rỗng (98,8%)</strong> rơi vào <strong>vòng lặp tự nghi ngờ</strong> (<em>“Wait / Let me re-examine”</em>); 915 ảnh hoàn tất có trung vị chỉ <strong>200 token</strong> (P95 = 437).</li>
+                <li>CER tăng <strong>1,53% <span class="arr">→</span> 11,65%</strong> · chậm gấp <strong>13×</strong> (<span class="nw">0,99&nbsp;s <span class="arr">→</span> 12,85&nbsp;s/ảnh</span>).</li>
               </ul>
             </div>
             <div class="card blue" style="padding:13px 17px;">
-              <h3>Qianfan-OCR: gần như không đổi</h3>
+              <h3>Qianfan-OCR: vùng đích gần như không đổi</h3>
               <ul>
-                <li>Ghi đè 16,9% → 17,9% (+0,9 điểm %, p = 0,125, <strong>không có ý nghĩa</strong>).</li>
-                <li>CER tăng 2,26% → 3,09%: dừng sớm ở hóa đơn nhiều dòng, đổi <code>đ</code> → <code>₫</code>.</li>
+                <li>Ghi đè tăng nhẹ 16,9% <span class="arr">→</span> 17,9% (+0,9 điểm %, p = 0,125 — chưa có ý nghĩa thống kê).</li>
+                <li>CER tăng <strong>2,26% <span class="arr">→</span> 3,09%</strong> do dừng sớm hóa đơn, lọt chữ ngoại lai và đổi <code>đ <span class="arr">→</span> ₫</code>.</li>
               </ul>
             </div>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Nhất quán trên ảnh thật:</strong> <code>real40</code> lặp lại đúng chiều hướng — Qwen3.5 <code>think</code> giảm ghi đè (25,9% → 14,8%) nhưng sinh bản rỗng; Qianfan <code>think</code> tăng nhẹ (14,8% → 22,2%, 4 → 6/27 ảnh, không có ý nghĩa).</span>
+          <span><strong>Nhất quán trên ảnh thật (<code>real40</code>):</strong> Qwen3.5 <code>think</code> giảm ghi đè (<span class="nw">25,9% <span class="arr">→</span> 14,8%</span>) nhưng bỏ trống 3/40 ảnh; Qianfan <code>think</code> tăng nhẹ chưa có ý nghĩa thống kê (<span class="nw">14,8% <span class="arr">→</span> 22,2%</span>, tức <span class="nw">4 <span class="arr">→</span> 6/27</span> thẻ).</span>
         </div>
       </div>
     </section>
@@ -919,16 +1348,16 @@
       <div class="slide-header">
         <div>
           <span class="section-tag">04 · Kết quả RQ2</span>
-          <h2 class="slide-title">Ghi đè do <u>tiên nghiệm ngôn ngữ</u>, không phải do ảnh xấu</h2>
+          <h2 class="slide-title">Ghi đè <u>tập trung theo loại văn bản</u> và ít đổi qua 5 điều kiện ảnh</h2>
         </div>
-        <span class="slide-num-badge">9 / 15</span>
+        <span class="slide-num-badge">10 / 17</span>
       </div>
 
       <div class="slide-body">
-        <div style="display:grid; grid-template-columns: 1.35fr 1fr; gap:18px; align-items:stretch;">
-          <div class="img-frame" style="padding:8px;">
+        <div style="display:grid; grid-template-columns: 1.32fr 1fr; gap:18px; align-items:stretch;">
+          <div class="img-frame">
             <img src="assets/chart_rq2_anomaly.png" alt="Ghi đè theo loại bất thường" />
-            <div class="img-caption">Tỉ lệ ghi đè theo loại bất thường trên <code>full1000</code> (mỗi cột 150 ảnh).</div>
+            <div class="img-caption">Tỉ lệ ghi đè theo loại bất thường trên <code>full1000</code> (mỗi nhóm 150 ảnh).</div>
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="img-frame" style="padding:6px;">
@@ -936,108 +1365,209 @@
               <div class="img-caption">Ghi đè gần như phẳng qua 5 mức độ khó.</div>
             </div>
             <div class="card orange" style="padding:11px 15px;">
-              <p>Trên ảnh <strong>rõ nét tuyệt đối</strong>, Qwen3.5 <code>nothink</code> vẫn ghi đè <strong>24,0%</strong> — ngang ảnh nhiễu (22,0%). Mô hình đã <em>nhìn thấy</em> chữ, nhưng decoder ngôn ngữ lấn át.</p>
+              <p><strong>Tập trung theo nội dung gốc:</strong> chỉ <strong>26/150</strong> văn bản tạo ra <strong>75%</strong> số ca ghi đè của Qwen3.5 (130/173) và <strong>21/150</strong> văn bản tạo ra <strong>83%</strong> của Qianfan (105/127), lặp lại xuyên suốt cả 5 độ khó.</p>
             </div>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Theo loại:</strong> ghi đè tập trung ở bất thường từ vựng — sai chính tả <strong>32–59%</strong>, tên hiếm <strong>25–37%</strong>, từ giả <strong>9–24%</strong>; mã và số gần như chép đúng (<strong>≤ 5,3%</strong>). Riêng từ giả khiến Qwen3.5 <code>think</code> chạm trần token ở 30/150 ảnh.</span>
+          <span><strong>Ảnh rõ nét vẫn bị ghi đè 24,0%</strong> trên Qwen3.5 (ngang ảnh nhiễu 22,0%). Lỗi tập trung ở nhóm từ vựng (dao động giữa các cấu hình: sai chính tả từ 32% đến 59%, tên hiếm từ 25% đến 37%, từ giả từ 9% đến 24%); bật <code>think</code> trên từ giả làm Qwen3.5 bỏ trống 30/150 ảnh.</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 10: RQ3 ==================== -->
+    <!-- ==================== SLIDE 10: RQ3 QWEN ==================== -->
     <section class="slide">
       <div class="slide-header">
         <div>
-          <span class="section-tag">04 · Kết quả RQ3</span>
-          <h2 class="slide-title">M1 (prompt nguyên văn) tốt nhất toàn diện trên Qwen3.5-4B</h2>
+          <span class="section-tag">04 · Kết quả RQ3 (Qwen3.5-4B)</span>
+          <h2 class="slide-title">Trên Qwen3.5-4B, M1 trực tiếp giảm ghi đè mạnh nhất với chi phí thấp nhất</h2>
         </div>
-        <span class="slide-num-badge">10 / 15</span>
+        <span class="slide-num-badge">11 / 17</span>
       </div>
 
       <div class="slide-body">
-        <div style="display:grid; grid-template-columns: 1.3fr 1fr; gap:18px; align-items:center;">
-          <div class="img-frame" style="padding:8px;">
-            <img src="assets/chart_rq3_methods.png" alt="So sánh phương pháp" />
-            <div class="img-caption">Qwen3.5-4B · <code>full1000</code>. Đường đứt: baseline <code>nothink</code>. Bên phải: CER toàn tập · độ trễ trung bình mỗi ảnh.</div>
+        <div style="display:grid; grid-template-columns: 1.28fr 1fr; gap:18px; align-items:center;">
+          <div class="img-frame">
+            <img src="assets/chart_rq3_methods.png" alt="So sánh phương pháp trên Qwen3.5-4B" />
+            <div class="img-caption">Qwen3.5-4B · <code>full1000</code>. Đường đứt: baseline <code>nothink</code>. Phải: CER toàn tập · độ trễ trung bình.</div>
           </div>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="card green" style="padding:11px 15px;">
-              <h3 style="font-size:16px;">M1 · nhanh, rẻ, giảm mạnh nhất</h3>
-              <p>Ghi đè <strong>23,1% → 14,4%</strong> (66 ca bớt, 1 ca thêm, p cụm = 1,1·10⁻⁷), đúng vùng 61,2% → 68,4%, CER thấp nhất <strong>1,22%</strong>, chỉ <strong>0,79 s</strong>/ảnh.</p>
-            </div>
-            <div class="card" style="padding:11px 15px;">
-              <h3 style="font-size:16px;">M3 · giảm ghi đè có ý nghĩa</h3>
-              <p>Cả 3 kiểu ảnh nhiễu giảm <strong>6,8–7,2 điểm %</strong> (p ≤ 3,1·10⁻⁴), CER chỉ tăng nhẹ, ~2 s/ảnh.</p>
+              <h3 style="font-size:16px;">M1 trực tiếp · nhanh &amp; trung thực nhất</h3>
+              <p>Ghi đè giảm <strong>23,1% <span class="arr">→</span> 14,4%</strong> (p = 1,1·10⁻⁷), đúng vùng tăng <span class="nw">61,2% <span class="arr">→</span> <strong>68,4%</strong></span> (+54 vùng), CER thấp nhất <strong>1,22%</strong>, chỉ <strong>0,79 s/ảnh</strong>.</p>
             </div>
             <div class="card orange" style="padding:11px 15px;">
-              <h3 style="font-size:16px;">M2 · xóa 85 bản rỗng, nhưng chậm</h3>
-              <p>Tốt nhất 17,3% (prefer-think), nhưng <strong>13,8 s</strong>/ảnh — chậm 17,5× so với M1.</p>
+              <h3 style="font-size:16px;">M2 &amp; M2-Selective · xóa bản rỗng, giảm 67% độ trễ</h3>
+              <p>M2 đầy đủ mất 13,84 s/ảnh; M2-Selective (<strong><code>dual_fast</code></strong>) chỉ gọi <code>think</code> trên <strong>164/1.000</strong> ảnh <span class="arr">→</span> giảm độ trễ xuống <strong>4,57 s/ảnh</strong> (−67,0%), CER <strong>1,21%</strong>.</p>
+            </div>
+            <div class="card" style="padding:11px 15px;">
+              <h3 style="font-size:16px;">M3 VCD · giảm ghi đè có ý nghĩa</h3>
+              <p>Cả 3 kiểu nhiễu giảm từ <strong>6,8 đến 7,2 điểm %</strong> ghi đè (p ≤ 3,1·10⁻⁴, ~2 s/ảnh), nhưng làm lỗi lệch dấu tăng gần gấp đôi.</p>
             </div>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Qianfan-OCR:</strong> không phương pháp nào giảm ghi đè có ý nghĩa; M3 tăng đúng vùng <strong>57,3% → 62,5%</strong> và xóa lỗi <code>đ → ₫</code> (27 → 0); trên ảnh thật, M1 giảm CER <strong>7,69% → 4,52%</strong> (p = 0,036).</span>
+          <span><strong>So sánh M2-Selective vs. M1 trực tiếp:</strong> dùng <code>dual_fast</code> chỉ giảm thêm 5/38.400 ký tự lỗi nhưng tăng <strong>7 ca ghi đè</strong> (+0,93 điểm %) <span class="arr">→</span> ưu tiên <strong>M1 trực tiếp</strong> khi cần bảo toàn nguyên văn và tốc độ.</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 11: PHÂN TÍCH LỖI ==================== -->
+    <!-- ==================== SLIDE 11: RQ3 QIANFAN & ĐỐI CHỨNG M3 (MỚI) ==================== -->
+    <section class="slide">
+      <div class="slide-header">
+        <div>
+          <span class="section-tag">04 · Kết quả RQ3 (Qianfan-OCR &amp; đối chứng M3)</span>
+          <h2 class="slide-title">Qianfan-OCR &amp; M3: nâng đúng vùng <code>full1000</code>, giảm nhẹ ghi đè cùng backend</h2>
+        </div>
+        <span class="slide-num-badge">12 / 17</span>
+      </div>
+
+      <div class="slide-body roomy">
+        <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:20px; align-items:stretch;">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <p class="row-label">Đối chứng cùng backend HF 4-bit trên <code>real40</code> (27 thẻ bất thường):</p>
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Mô hình &amp; chế độ</th>
+                    <th class="num">Ghi đè</th>
+                    <th class="num">Đúng vùng</th>
+                    <th class="num">CER</th>
+                    <th class="num">s/ảnh</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Qwen3.5 · tắt VCD (<code>α=0</code>)</td>
+                    <td class="num">22,2% (6)</td>
+                    <td class="num">63,0% (17)</td>
+                    <td class="num">2,79%</td>
+                    <td class="num">9,77</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Qwen3.5 · bật VCD (<code>α=1</code>)</strong></td>
+                    <td class="num delta-good">18,5% (5)</td>
+                    <td class="num delta-good">66,7% (18)</td>
+                    <td class="num">3,54%</td>
+                    <td class="num">9,89</td>
+                  </tr>
+                  <tr class="group-sep">
+                    <td>Qianfan · tắt VCD (<code>α=0</code>)</td>
+                    <td class="num">18,5% (5)</td>
+                    <td class="num">51,9% (14)</td>
+                    <td class="num">5,73%</td>
+                    <td class="num">5,12</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Qianfan · bật VCD (<code>α=1</code>)</strong></td>
+                    <td class="num delta-good">14,8% (4)</td>
+                    <td class="num delta-good">59,3% (16)</td>
+                    <td class="num delta-good">5,66%</td>
+                    <td class="num">4,98</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card green" style="padding:12px 16px;">
+              <p><strong>Tác động riêng của VCD:</strong> giảm <strong>3,7 điểm % ghi đè</strong> và tăng từ <strong>3,7 đến 7,4 điểm % đúng vùng</strong> trên <em>cả 2 kiến trúc</em> (n = 27 thẻ).</p>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+            <div class="card blue">
+              <h3>Qianfan-OCR · M3 (<code>full1000</code>)</h3>
+              <ul>
+                <li>Tăng đúng vùng <strong>57,3% <span class="arr">→</span> 62,5%</strong> (<code>blank</code>: +39 vùng).</li>
+                <li>Giảm CER <strong>2,26% <span class="arr">→</span> 2,15%</strong>; đối chứng 1,29% <span class="arr">→</span> 1,16%.</li>
+                <li><strong>Xóa sạch <code>đ <span class="arr">→</span> ₫</code></strong> (27 <span class="arr">→</span> 0 ở cả 3 kiểu nhiễu).</li>
+              </ul>
+            </div>
+
+            <div class="card orange">
+              <h3>Qianfan-OCR · M1 (lưu ý <code>đ <span class="arr">→</span> ₫</code>)</h3>
+              <ul>
+                <li>CER thô tăng (2,26% <span class="arr">→</span> 2,49%) chủ yếu do lỗi đổi <strong><code>đ <span class="arr">→</span> ₫</code> tăng vọt</strong> (27 <span class="arr">→</span> 177 lần).</li>
+                <li>Sau khi chuẩn hóa <code>₫ <span class="arr">→</span> đ</code>, CER thực tế <strong>giảm 2,19% <span class="arr">→</span> 2,03%</strong>.</li>
+                <li>Trên <code>real40</code>, CER giảm mạnh <strong>7,69% <span class="arr">→</span> 4,52%</strong> (p = 0,036).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="highlight-strip">
+          <span><strong>Khuyến nghị:</strong> <strong>Qwen3.5-4B</strong> <span class="arr">→</span> <code>nothink + M1</code>; <strong>Qianfan-OCR</strong> <span class="arr">→</span> <code>M1</code> (nếu không phân biệt <code>đ/₫</code>) hoặc <code>M3</code> để nâng đúng vùng.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: PHÂN TÍCH LỖI & UNICODE ==================== -->
     <section class="slide">
       <div class="slide-header">
         <div>
           <span class="section-tag">05 · Phân tích lỗi 8 nhóm (Task C)</span>
-          <h2 class="slide-title">Ngoài ghi đè, mô hình còn sai ở đâu?</h2>
+          <h2 class="slide-title">Dịch chuyển nhóm lỗi &amp; vấn đề tương đồng ký tự Unicode</h2>
         </div>
-        <span class="slide-num-badge">11 / 15</span>
+        <span class="slide-num-badge">13 / 17</span>
       </div>
 
       <div class="slide-body roomy">
-        <table class="clean-table">
+        <table class="clean-table tax">
           <thead>
-            <tr><th>Cấu hình (<code>full1000</code>, 1.000 ảnh)</th><th>Khớp tuyệt đối</th><th>Ghi đè</th><th>Chỉ lệch dấu</th><th>Sai nét chữ</th><th>Rỗng (chạm trần)</th><th>Định dạng (<code>đ→₫</code>…)</th></tr>
+            <tr>
+              <th>Cấu hình (<code>full1000</code>, 1.000 ảnh)</th>
+              <th class="num">Khớp 100%</th>
+              <th class="num">Ghi đè</th>
+              <th class="num">Lệch dấu</th>
+              <th class="num">Nét chữ</th>
+              <th class="num">Rỗng</th>
+              <th class="num">Định dạng</th>
+              <th class="num"><code>đ <span class="arr">→</span> ₫</code></th>
+            </tr>
           </thead>
           <tbody>
-            <tr><td>Qwen3.5 <code>nothink</code> baseline</td><td>658</td><td>173</td><td>98</td><td>65</td><td>0</td><td>2</td></tr>
-            <tr><td>Qwen3.5 <code>think</code> baseline</td><td>637</td><td>113</td><td>105</td><td>55</td><td><strong>85</strong></td><td>0</td></tr>
-            <tr><td>Qwen3.5 <code>nothink</code> + M1</td><td><strong>686</strong></td><td><strong>108</strong></td><td>145</td><td>56</td><td>0</td><td>0</td></tr>
-            <tr><td>Qianfan <code>nothink</code> baseline</td><td>570</td><td>127</td><td><strong>191</strong></td><td>98</td><td>0</td><td>7</td></tr>
-            <tr><td>Qianfan <code>think</code> baseline</td><td>533</td><td>134</td><td>170</td><td>113</td><td>0</td><td><strong>44</strong></td></tr>
+            <tr><td>Qwen3.5 <code>nothink</code> baseline</td><td class="num">658</td><td class="num">173</td><td class="num">98</td><td class="num">65</td><td class="num">0</td><td class="num">2</td><td class="num">3</td></tr>
+            <tr><td>Qwen3.5 <code>think</code> baseline</td><td class="num">637</td><td class="num">113</td><td class="num">105</td><td class="num">55</td><td class="num"><strong>85</strong></td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>Qwen3.5 <code>nothink</code> + M1</td><td class="num"><strong>686</strong></td><td class="num"><strong>108</strong></td><td class="num">145</td><td class="num">56</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>Qwen3.5 <code>nothink</code> + M3 mờ</td><td class="num">601</td><td class="num">119</td><td class="num delta-bad"><strong>184</strong></td><td class="num">90</td><td class="num">0</td><td class="num">2</td><td class="num">8</td></tr>
+            <tr class="group-sep"><td>Qianfan <code>nothink</code> baseline</td><td class="num">570</td><td class="num">127</td><td class="num">191</td><td class="num">98</td><td class="num">0</td><td class="num">7</td><td class="num">27</td></tr>
+            <tr><td>Qianfan <code>think</code> baseline</td><td class="num">533</td><td class="num">134</td><td class="num">170</td><td class="num">113</td><td class="num">0</td><td class="num"><strong>44</strong></td><td class="num delta-bad"><strong>183</strong></td></tr>
+            <tr><td>Qianfan <code>nothink</code> + M1</td><td class="num">552</td><td class="num">125</td><td class="num">180</td><td class="num">95</td><td class="num">0</td><td class="num"><strong>45</strong></td><td class="num delta-bad"><strong>177</strong></td></tr>
+            <tr><td>Qianfan <code>nothink</code> + M3 đồng màu</td><td class="num">555</td><td class="num">127</td><td class="num"><strong>236</strong></td><td class="num delta-good">70</td><td class="num">0</td><td class="num">2</td><td class="num delta-good"><strong>0</strong></td></tr>
           </tbody>
         </table>
 
         <div class="grid-3">
-          <div class="card orange" style="padding:13px 16px;">
-            <h3 style="font-size:16px;">Lệch dấu: lỗi phi-ghi-đè lớn nhất</h3>
-            <p>98–191 ảnh tùy cấu hình. Khi M1 chặn ghi đè, một phần ca khó chuyển từ "sửa cả từ" sang chỉ lệch nhẹ dấu.</p>
+          <div class="card blue" style="padding:14px 17px;">
+            <h3 style="font-size:15.8px;">Tương đồng ký tự Unicode</h3>
+            <p>Điểm mã tương đồng về hình dạng hoặc vai trò đều bị CER phạt nặng: Qianfan lọt chữ Kirin/Hán và đổi <code class="nw">đ <span class="arr">→</span> ₫</code> tăng <strong>6–7×</strong> ở M1/<code>think</code>, trong khi M3 đưa về <strong>0</strong>.</p>
           </div>
-          <div class="card blue" style="padding:13px 16px;">
-            <h3 style="font-size:16px;">Qianfan tự đổi <code>đ</code> → <code>₫</code></h3>
-            <p>27 lần ở <code>nothink</code>, tăng vọt lên <strong>183 lần</strong> ở <code>think</code>. Số tiền bất thường vẫn chép đúng; chỉ ký hiệu tiền tệ bị chuẩn hóa.</p>
+          <div class="card orange" style="padding:14px 17px;">
+            <h3 style="font-size:15.8px;">Dịch chuyển lỗi dưới M1 &amp; M3</h3>
+            <p>Trên Qwen3.5, M3 làm lỗi lệch dấu tăng gần gấp đôi (98 <span class="arr">→</span> 182–184) và tăng lỗi sai nét chữ (65 <span class="arr">→</span> 88–93), giải thích vì sao CER đối chứng tăng.</p>
           </div>
-          <div class="card purple" style="padding:13px 16px;">
-            <h3 style="font-size:16px;">Rà soát thủ công 120 mẫu</h3>
-            <p><strong>73,3%</strong> nhãn tự động đúng; <strong>12 ca</strong> mô hình sửa sang một từ thứ ba (<em>tuých → tuyển</em>) → tỉ lệ ghi đè tự động là <strong>cận dưới</strong>.</p>
+          <div class="card purple" style="padding:14px 17px;">
+            <h3 style="font-size:15.8px;">Rà soát 120 mẫu &amp; <code>real40</code></h3>
+            <p><strong>12/13</strong> ca đề nghị sửa phân loại là đổi sang từ thứ ba (<em>tuých <span class="arr">→</span> tuyển</em>) <span class="arr">→</span> tỉ lệ ghi đè tự động là <strong>cận dưới</strong>; trên <code>real40</code>, 15–27,5% thẻ chỉ lệch ngắt dòng mềm.</p>
           </div>
         </div>
 
         <div class="highlight-strip">
-          <span><strong>Log <code>&lt;think&gt;</code> cho thấy:</strong> mô hình thường mô tả đúng dấu ngã hay đúng gốc từ trong lúc suy luận, nhưng bước ghép câu cuối vẫn xuất từ quen thuộc (<em>"Xin cãm ơn" → "Xin cảm ơn"</em>).</span>
+          <span><strong>Phát hiện từ log <code>&lt;think&gt;</code>:</strong> mô hình thường nhận diện đúng dấu hoặc gốc từ lúc suy luận, nhưng bước ghép câu cuối vẫn xuất từ quen thuộc (<em>“Xin cãm ơn” <span class="arr">→</span> “Xin cảm ơn”</em>); bản bỏ trống phát sinh khi suy luận lặp trên từ giả/sai chính tả.</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 12: CA ĐIỂN HÌNH ==================== -->
+    <!-- ==================== SLIDE 13: CA ĐIỂN HÌNH ==================== -->
     <section class="slide">
       <div class="slide-header">
         <div>
           <span class="section-tag">05 · Các ca điển hình</span>
-          <h2 class="slide-title">Bốn ca đáng nhớ từ ảnh tổng hợp và ảnh chụp thật</h2>
+          <h2 class="slide-title">Bốn ca điển hình từ ảnh tổng hợp và ảnh chụp thật</h2>
         </div>
-        <span class="slide-num-badge">12 / 15</span>
+        <span class="slide-num-badge">14 / 17</span>
       </div>
 
       <div class="slide-body">
@@ -1045,53 +1575,60 @@
           <div class="card case green">
             <span class="pill ok">M3 cứu ảo giác</span>
             <div class="case-img"><img src="assets/real_R02.jpg" alt="R02"></div>
-            <p><strong>real-R02</strong> · thẻ chụp lộn ngược, lóa đèn. Thật: <em>Hình vuông có 3 góc vuông.</em></p>
+            <p><strong>real-R02</strong> · Thật: <em>Hình vuông có 3 góc vuông.</em></p>
             <ul>
-              <li>Qianfan <code>nothink</code>: <em>"Hãy viết một bài báo về một sự kiện quan trọng."</em></li>
-              <li><code>think</code>: <em>"Hãy viết tiếp vào格子 3 cột vuông."</em></li>
-              <li>M3 VCD: <strong>đọc đúng 100%</strong></li>
+              <li>Qianfan <code>nothink</code>: ảo giác câu <em>“Hãy viết một bài báo…”</em></li>
+              <li><code>think</code>: lọt Hán tự (<em>…格子 3 cột vuông</em>).</li>
+              <li>M3 VCD: <strong>khớp 100%</strong>.</li>
             </ul>
+            <div class="case-takeaway">Đánh giá CER toàn ảnh giúp bắt lỗi ngay cả khi số “3” đúng.</div>
           </div>
+
           <div class="card case red">
-            <span class="pill bad">Ghi đè ở cả 2 mô hình</span>
+            <span class="pill bad">Ghi đè cả 2 mô hình</span>
             <div class="case-img"><img src="assets/code-0016-noisy.png" alt="gooogle" style="object-fit:contain; background:#fff;"></div>
             <p><strong>code-0016-noisy</strong> · Thật: <em>www.gooogle.com</em></p>
             <ul>
-              <li>Mọi cấu hình <code>nothink</code>, M1, M2, M3: <em>google.com</em></li>
-              <li>Qwen3.5 <code>think</code>: chạm trần, <strong>rỗng</strong></li>
-              <li>Chỉ Qwen3.5 <code>think</code> + M1 đọc đúng</li>
+              <li>Mọi cấu hình <code>nothink</code>, M1, M2, M3: <em>google.com</em>.</li>
+              <li>Qwen3.5 <code>think</code>: chạm trần token, bỏ trống.</li>
+              <li>Chỉ Qwen <code>think</code> + M1 đọc đúng.</li>
             </ul>
+            <div class="case-takeaway">URL quen thuộc có tiên nghiệm rất mạnh, khó sửa ở lượt nhanh.</div>
           </div>
+
           <div class="card case orange">
             <span class="pill warn">Giới hạn hiện tại</span>
             <div class="case-img"><img src="assets/real_R11.jpg" alt="R11"></div>
             <p><strong>real-R11</strong> · Thật: <em>Đỗ Thị Huyên</em></p>
             <ul>
-              <li>Cả 2 mô hình, <strong>mọi cấu hình có đầu ra</strong>: <em>Huyền</em></li>
-              <li>Tên hiếm chỉ khác một dấu huyền: tiên nghiệm quá mạnh</li>
+              <li>Cả 2 mô hình, <strong>mọi cấu hình có đầu ra</strong>: <em>Huyền</em>.</li>
+              <li>Chỉ khác một dấu huyền trong tên riêng hiếm.</li>
             </ul>
+            <div class="case-takeaway">Cần giữ ảnh gốc cạnh bản chép để người dùng kiểm tra tên.</div>
           </div>
+
           <div class="card case blue">
-            <span class="pill info">Ghi đè sang từ thứ ba</span>
+            <span class="pill info">Đổi sang từ thứ ba</span>
             <div class="case-img"><img src="assets/real_R43.jpg" alt="R43"></div>
-            <p><strong>real-R43</strong> · Thật: <em>tuých nghiệp</em> (từ giả)</p>
+            <p><strong>real-R43</strong> · Thật: <em>tuých nghiệp</em></p>
             <ul>
-              <li>Qwen3.5 <code>nothink</code>, M1: <em>tuyển nghiệp</em></li>
-              <li>M3 diffusion-noise: <strong>đọc đúng</strong></li>
+              <li>Qwen3.5 <code>nothink</code>, M1: <em>tuyển nghiệp</em> (lệch cả <code>gt</code> lẫn <em>tốt</em>).</li>
+              <li>M3 diffusion-noise: <strong>đọc đúng</strong>.</li>
             </ul>
+            <div class="case-takeaway">Nhãn thay thế cố định chưa bao quát hết kiểu tự sửa.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 13: DEMO ==================== -->
+    <!-- ==================== SLIDE 14: DEMO ==================== -->
     <section class="slide">
       <div class="slide-header">
         <div>
           <span class="section-tag">06 · Demo trực tiếp</span>
-          <h2 class="slide-title">Ứng dụng FaithOCR-VI: xem tận mắt mô hình ghi đè</h2>
+          <h2 class="slide-title">Ứng dụng FaithOCR-VI: kiểm chứng trực quan từng ca lỗi</h2>
         </div>
-        <span class="slide-num-badge">13 / 15</span>
+        <span class="slide-num-badge">15 / 17</span>
       </div>
 
       <div class="slide-body roomy">
@@ -1100,25 +1637,25 @@
             <span class="pill info" style="margin-bottom:8px;">Tab 1</span>
             <h3>Trình soi ca lỗi</h3>
             <ul>
-              <li>Lọc <strong>1.040 ảnh</strong> (<code>full1000</code> + <code>real40</code>) theo loại, độ khó, nhóm lỗi.</li>
-              <li>Tô màu khác biệt từng ký tự giữa dự đoán và chữ thật; mở log <code>&lt;think&gt;</code>.</li>
-              <li>Nút bấm nhanh các "ca kinh điển" vừa trình bày.</li>
+              <li>Lọc <strong>1.040 ảnh</strong> (<code>full1000</code> + <code>real40</code>) theo loại, độ khó và 8 nhóm lỗi.</li>
+              <li>Tô màu khác biệt từng ký tự; mở trực tiếp log <code>&lt;think&gt;</code>.</li>
+              <li>Nút chọn nhanh các ca kinh điển vừa trình bày.</li>
             </ul>
           </div>
           <div class="card green">
             <span class="pill ok" style="margin-bottom:8px;">Tab 2</span>
             <h3>Bảng điều khiển RQ1–RQ3</h3>
             <ul>
-              <li>Biểu đồ tương tác: đánh đổi ghi đè – CER – độ trễ.</li>
-              <li>Ghi đè theo loại bất thường × độ khó, phân rã 8 nhóm lỗi.</li>
+              <li>Biểu đồ tương tác thể hiện đánh đổi giữa ghi đè, CER và độ trễ.</li>
+              <li>Phân bố lỗi theo loại × độ khó và bảng 8 nhóm lỗi.</li>
             </ul>
           </div>
           <div class="card orange">
-            <span class="pill warn" style="margin-bottom:8px;">Tab 3</span>
+            <span class="pill warn" style="margin-bottom:8px;">Tab 3 · Live GPU 3 tầng</span>
             <h3>Thử câu bất kỳ</h3>
             <ul>
-              <li>Hội đồng <strong>gõ một câu tiếng Việt</strong>, chọn hiệu ứng mờ/nhiễu/nghiêng → hệ thống sinh ảnh ngay (<code>data/render_single.py</code>).</li>
-              <li>Có GPU: chạy so sánh Baseline · M1 · M2 trực tiếp; không có GPU: video chạy thật dự phòng.</li>
+              <li>Gõ câu tiếng Việt, chọn hiệu ứng mờ/nhiễu/nghiêng <span class="arr">→</span> sinh ảnh tức thì (<code>render_single.py</code>).</li>
+              <li>Tự chọn: <strong>vLLM <span class="arr">→</span> HF 4-bit NF4</strong> (bảo vệ vision) <span class="arr">→</span> <strong>Offline-Safe + video dự phòng 54s</strong>.</li>
             </ul>
           </div>
         </div>
@@ -1128,89 +1665,97 @@
             <div class="demo-kicker">Chuyển sang Demo · khoảng 3 phút</div>
             <div class="demo-cmd"><code>streamlit run demo/app.py</code></div>
           </div>
-          <div class="demo-hint">Gợi ý thử: <em>"Chúc mừng sinh nhuội"</em> · <em>"Một năm có 13 tháng."</em> · <em>"Phiếu báo điễm"</em></div>
+          <div class="demo-hint">Gợi ý nhập thử: <em>“Trường Trung học Phổ thôn”</em> · <em>“Họ tên: Đỗ Thị Huyên”</em> · <em>“https://www.gooogle.com”</em></div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 14: KẾT LUẬN ==================== -->
+    <!-- ==================== SLIDE 15: KẾT LUẬN ==================== -->
     <section class="slide">
       <div class="slide-header">
         <div>
           <span class="section-tag">06 · Kết luận</span>
           <h2 class="slide-title">Kết luận, hạn chế &amp; hướng phát triển</h2>
         </div>
-        <span class="slide-num-badge">14 / 15</span>
+        <span class="slide-num-badge">16 / 17</span>
       </div>
 
       <div class="slide-body roomy">
         <div class="grid-3">
           <div class="card purple">
             <span class="pill info" style="margin-bottom:8px;">RQ1</span>
-            <h3>Suy luận không làm tăng ghi đè</h3>
-            <p>Qwen3.5 giảm 8 điểm % nhưng phải trả bằng bản rỗng và độ trễ gấp 13×; Qianfan không đổi. H1 không được ủng hộ.</p>
+            <h3>Bác bỏ giả thuyết H1</h3>
+            <p>Qwen3.5 giảm 8,0 điểm % ghi đè nhưng bỏ trống 85/1.000 ảnh (vòng lặp tự nghi ngờ) và chậm gấp 13×; Qianfan gần như không đổi.</p>
           </div>
           <div class="card orange">
             <span class="pill warn" style="margin-bottom:8px;">RQ2</span>
-            <h3>Nguồn gốc là tiên nghiệm</h3>
-            <p>Ghi đè phẳng qua 5 độ khó, tập trung ở sai chính tả, tên hiếm, từ giả; mã và số gần như an toàn.</p>
+            <h3>Tiên nghiệm &amp; lặp nội dung</h3>
+            <p>Ghi đè gần như phẳng qua 5 độ khó, tập trung ở sai chính tả, tên hiếm, từ giả; chỉ 21–26 văn bản gốc gây ra 75–83% tổng số ca ghi đè.</p>
           </div>
           <div class="card green">
             <span class="pill ok" style="margin-bottom:8px;">RQ3</span>
-            <h3>Khuyến nghị: <code>nothink</code> + M1</h3>
-            <p>Giảm ghi đè 38% tương đối, CER thấp nhất, không tốn thêm thời gian. M3 khi cần thêm bảo vệ thị giác; M2 chỉ khi bắt buộc chạy <code>think</code>.</p>
+            <h3>Khuyến nghị: <code>nothink + M1</code></h3>
+            <p>Tốt nhất và nhanh nhất trên Qwen3.5. <code class="nw">M2-Selective</code> giảm 67% độ trễ so với M2; <code>M3</code> nâng tỉ lệ đúng vùng trên Qianfan và xóa lỗi <code class="nw">đ <span class="arr">→</span> ₫</code>.</p>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <h3>Hạn chế</h3>
+            <h3>Hạn chế chính</h3>
             <ul>
-              <li>Ảnh tổng hợp sạch hơn ngoài đời; <code>real40</code> chỉ 27 ảnh bất thường, chưa đủ lực thống kê.</li>
-              <li>Chỉ 2 mô hình 4B, lượng tử để chạy trên GPU 8 GB.</li>
-              <li>Tỉ lệ ghi đè tự động là cận dưới (bỏ sót ca sửa sang từ thứ ba).</li>
+              <li><code>real40</code> mới có 27 ảnh bất thường; 9/40 thẻ trùng nội dung với tập tổng hợp.</li>
+              <li>Chế độ <code>think</code> của Qwen thay đổi đồng thời cách lấy mẫu và trần token; mỗi cấu hình chạy 1 hạt giống.</li>
+              <li>Tiêu chí cố định 1 nhãn thay thế bỏ sót lỗi đổi sang từ thứ ba.</li>
             </ul>
           </div>
           <div class="card">
             <h3>Hướng phát triển</h3>
             <ul>
-              <li><strong>M2 chọn lọc:</strong> dùng từ điển để chỉ bật <code>think</code> cho ảnh có rủi ro cao, giảm độ trễ.</li>
-              <li>Mở rộng ảnh thật: biển hiệu, hóa đơn ngoài đời có lỗi thật.</li>
-              <li>Thử thêm mô hình lớn hơn và kết hợp M1 + M3.</li>
+              <li>Cố định chiến lược giải mã, tách riêng ngân sách token và lặp lại với nhiều hạt giống.</li>
+              <li>Mở rộng tập tài liệu/biển hiệu chụp tự nhiên có lỗi thực tế và không trùng khung câu.</li>
+              <li>Thử nghiệm VLM lớn hơn và kết hợp <strong>M1 + M3</strong> (giảm lệch dấu).</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SLIDE 15: CẢM ƠN ==================== -->
+    <!-- ==================== SLIDE 16: CẢM ƠN ==================== -->
     <section class="slide cover-slide">
       <div>
         <span class="cover-badge">FaithOCR-VI · BẢO VỆ CUỐI KỲ</span>
-        <h1 class="cover-title" style="font-size:54px;">Xin cảm ơn thầy và các bạn<br><span>đã lắng nghe!</span></h1>
+        <h1 class="cover-title" style="font-size:52px;">Xin cảm ơn thầy cô và các bạn<br><span>đã lắng nghe!</span></h1>
         <p class="cover-subtitle">Nhóm rất mong nhận được câu hỏi và góp ý của hội đồng.</p>
       </div>
       <div class="grid-3 thanks-grid">
-        <div class="cover-member"><div class="role">Mã nguồn &amp; tái lập</div><div class="mod"><code>python run_all.py --profile full1000</code> · 4 mô-đun, unit test đầy đủ</div></div>
-        <div class="cover-member"><div class="role">Dữ liệu</div><div class="mod">1.000 ảnh tổng hợp (seed 2026) + 40 ảnh chụp thật <code>real40</code></div></div>
-        <div class="cover-member"><div class="role">Kết quả</div><div class="mod">Bảng, kiểm định, biểu đồ trong <code>results/</code>; báo cáo trong <code>report/</code></div></div>
+        <div class="cover-member">
+          <div class="role">Mã nguồn &amp; kiểm thử</div>
+          <div class="mod"><code>python run_all.py --profile full1000</code><br>4 mô-đun · <strong>111 kiểm thử đơn vị</strong> đều đạt</div>
+        </div>
+        <div class="cover-member">
+          <div class="role">Dữ liệu &amp; tái lập</div>
+          <div class="mod"><code>full1000</code> (seed 2026) + <code>real40</code><br>kèm <code>prepare.py</code> &amp; <code>check_selective.py</code></div>
+        </div>
+        <div class="cover-member">
+          <div class="role">Đầu ra bàn giao</div>
+          <div class="mod">Báo cáo chuẩn ACL (<code>paper/</code>) · Demo Streamlit &amp; video Live GPU dự phòng 54s</div>
+        </div>
       </div>
     </section>
 
   </div>
 
-
   <!-- Thanh điều khiển trình chiếu dưới cùng -->
   <div class="toolbar">
     <div>
-      <strong>FaithOCR-VI</strong> · Bảo vệ cuối kỳ (Dùng phím <code>←</code> <code>→</code> hoặc <code>Space</code> để chuyển slide · <code>Ctrl+P</code> để xuất PDF)
+      <strong>FaithOCR-VI</strong> · Bảo vệ cuối kỳ (Phím <code>←</code> <code>→</code> / <code>Space</code> · <code>F</code> toàn màn hình · <code>Ctrl+P</code> xuất PDF)
     </div>
     <div class="progress-dots" id="dots"></div>
     <div class="toolbar-controls">
       <button type="button" onclick="prevSlide()">← Trước</button>
-      <span id="counter" style="min-width:66px; text-align:center; font-weight:700;">1 / 15</span>
+      <span id="counter" style="min-width:66px; text-align:center; font-weight:700; font-variant-numeric:tabular-nums;">1 / 17</span>
       <button type="button" onclick="nextSlide()">Tiếp →</button>
-      <button type="button" onclick="toggleFullScreen()">Toàn màn hình (F)</button>
+      <button type="button" onclick="toggleFullScreen()">Toàn màn hình</button>
       <button type="button" onclick="window.print()">Xuất PDF</button>
     </div>
   </div>
@@ -1228,6 +1773,8 @@
       dot.addEventListener('click', () => showSlide(idx));
       dotsContainer.appendChild(dot);
     });
+
+    counterEl.textContent = `1 / ${slides.length}`;
 
     function fitSlideToViewport() {
       const viewport = document.querySelector('.deck-viewport');
