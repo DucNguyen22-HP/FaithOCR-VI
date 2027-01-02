@@ -1,0 +1,441 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[preprint]{acl}
+\usepackage{fontspec,amsmath,amssymb,booktabs,graphicx,etoolbox}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,
+   BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\captionsetup{labelsep=period}
+\makeatletter
+\patchcmd{\thebibliography}{References}{Tài liệu tham khảo}{}{}
+\makeatother
+\definecolor{ink}{HTML}{135B69}
+\definecolor{rust}{HTML}{A74019}
+\hypersetup{pdftitle={Nghiên cứu hiện tượng ghi đè bằng tiên nghiệm ngôn ngữ (language-prior override) của VLM có cơ chế reasoning trong bài toán OCR tiếng Việt và đề xuất phương pháp giải mã bảo toàn nguyên văn},
+  pdfauthor={Lê Thiện Đức, Nguyễn Minh Đức, Lê Ngọc Minh Cường, Nguyễn Sỹ Quyền},
+  linkcolor=ink,citecolor=ink,urlcolor=ink}
+\newcommand{\pct}[1]{#1\,\%}
+\newsavebox{\cardbox}
+\newcommand{\detail}[5]{%
+  \sbox{\cardbox}{\includegraphics{#1}}%
+  \edef\viewtrim{\the\dimexpr#2\wd\cardbox\relax\space
+                 \the\dimexpr#3\ht\cardbox\relax\space
+                 \the\dimexpr#4\wd\cardbox\relax\space
+                 \the\dimexpr#5\ht\cardbox\relax}%
+  \edef\detailopts{trim={\viewtrim},clip,width=\the\linewidth}%
+  \expandafter\includegraphics\expandafter[\detailopts]{#1}}
+\newcommand{\ct}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\bt}[1]{\textcolor{rust}{\textbf{#1}}}
+\newcommand{\tabstyle}{\small\renewcommand{\arraystretch}{1.16}\setlength{\tabcolsep}{3.5pt}}
+\newcommand{\goc}{\textit{trực tiếp}}
+\newcommand{\suy}{\textit{suy luận}}
+\setlength{\emergencystretch}{1.2em}
+\title{Nghiên cứu hiện tượng ghi đè bằng tiên nghiệm ngôn ngữ (language-prior override) của VLM có cơ chế reasoning trong bài toán OCR tiếng Việt và đề xuất phương pháp giải mã bảo toàn nguyên văn}
+\newcommand{\student}[2]{\begin{tabular}[t]{@{}c@{}}
+  \normalsize\textbf{#1}\\[2pt]
+  \normalfont\normalsize #2
+\end{tabular}}
+\author{\student{Lê Thiện Đức}{23020358}\qquad
+  \student{Nguyễn Minh Đức}{24022294}\qquad
+  \student{Lê Ngọc Minh Cường}{24022277}\qquad
+  \student{Nguyễn Sỹ Quyền}{24022437}}
+\input{tables}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Trong nhận dạng ký tự quang học (OCR) tiếng Việt, nơi chỉ một dấu thanh hoặc phụ có thể đổi nghĩa từ và làm sai lệch định danh, mô hình thị giác–ngôn ngữ (VLM) có xu hướng tự sửa văn bản bất thường theo ngữ cảnh (ví dụ đọc “Phổ thôn” thành “Phổ thông”). Chúng tôi giới thiệu FaithOCR-VI, bộ đánh giá có đối chứng gồm 1.000 ảnh tổng hợp (750 ảnh bất thường, 250 ảnh đối chứng) và 40 thẻ in chụp thực tế, nhằm đo hiện tượng \emph{ghi đè} bằng cặp nhãn định trước (một theo ảnh, một theo ngữ cảnh) trên hai cơ chế suy luận: Qwen3.5-4B (suy luận tự do) và Qianfan-OCR (\emph{Layout-as-Thought}). Trái với giả thuyết ban đầu rằng suy luận làm tăng ghi đè, trên tập tổng hợp, bật suy luận giúp Qwen3.5-4B giảm tỉ lệ ghi đè từ \pct{23,07} xuống \pct{15,07} ($p=2{,}43\times 10^{-5}$), song chỉ 25/73 ca hết ghi đè chuyển sang đúng vùng, đồng thời 85 bản chép bỏ trống do chạm trần 1.024 token làm tỉ lệ lỗi ký tự (CER) tăng từ \pct{1,53} lên \pct{11,65}. Trên Qianfan-OCR, mức thay đổi ghi đè (\pct{16,93} lên \pct{17,87}, $p=0{,}125$) không có ý nghĩa rõ rệt dù CER tăng từ \pct{2,26} lên \pct{3,09}. Trong ba hướng can thiệp, chỉ dẫn chép nguyên văn (M1) trực tiếp cho hiệu quả toàn diện nhất trên Qwen3.5-4B (ghi đè \pct{14,40}, đúng vùng tăng từ \pct{61,20} lên \pct{68,40}, CER \pct{1,22}, 0,79 giây/ảnh); kiểm tra chéo chọn lọc (M2-Selective) cắt \pct{66,96} độ trễ so với M2 đầy đủ mà không sinh bản rỗng; còn giải mã tương phản thị giác (M3) nâng tỉ lệ đúng vùng trên Qianfan-OCR từ \pct{57,33} lên \pct{62,53}. Tuy nhiên, thử nghiệm trên 40 thẻ chụp cho thấy cả hai mô hình vẫn có thể sửa cùng một dấu tiếng Việt ngay cả khi được yêu cầu chép nguyên văn, nhấn mạnh sự cần thiết của việc đánh giá đồng thời độ trung thực vùng đích, mức hoàn thành bản chép và chi phí suy luận.
+\end{abstract}
+
+\section{Giới thiệu}
+
+Các mô hình thị giác–ngôn ngữ (VLM) đang dần thay thế hệ thống nhận dạng ký tự quang học (OCR) truyền thống nhờ khả năng tận dụng ngữ cảnh để đọc văn bản phức tạp. Tuy vậy, trong các tác vụ đòi hỏi bảo toàn nguyên bản—như kiểm tra lỗi in, số hóa tên riêng hiếm, mã hồ sơ hay số tiền—thói quen chuẩn hóa theo ngữ cảnh lại xóa mất thông tin gốc cần lưu giữ. Minh họa ở Hình~\ref{fig:twins} cho thấy cùng một mô hình có thể trả về cụm quen thuộc “Phổ thông” cho cả hai ảnh khác chữ, làm mất đi sai biệt một ký tự ở dòng trên.
+
+\begin{figure}[b]
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\small\textbf{Ảnh đầu vào} & \small\textbf{Qwen đọc}\\
+\midrule
+\raisebox{-.37\height}{\includegraphics[height=10.8mm]{figures/misspelling-0000-clean.png}}
+& \small Phổ \bt{thông}\\[2pt]
+\raisebox{-.37\height}{\includegraphics[height=10.8mm]{figures/misspelling-c0000-clean.png}}
+& \small Phổ \ct{thông}\\
+\bottomrule
+\end{tabular*}
+\caption{Cùng một đầu ra cho hai ảnh khác chữ. Qwen đọc trực tiếp thành “Trường Trung học Phổ thông” ở cả hai dòng. Ở dòng trên, mô hình tự thêm chữ \emph{g}. Khi yêu cầu chép nguyên văn, Qwen phân biệt đúng hai ảnh.}
+\label{fig:twins}
+\end{figure}
+
+VLM có thể dựa vào ngữ cảnh để giải đoán nét chữ mờ. Khi văn bản đi ngược thói quen ngôn ngữ, cùng một thiên hướng đó có thể dẫn đến tự sửa \citep{lee2026}. Chúng tôi gọi một kết quả là \emph{ghi đè} khi bản chép khớp với cách viết hợp ngữ cảnh đã định trước tại vị trí mà ảnh ghi khác đi. Định nghĩa này cho phép kiểm tra hành vi qua đầu ra. Việc quy một lỗi cụ thể cho tiên nghiệm ngôn ngữ vẫn là giả thuyết về cơ chế.
+
+Suy luận trước khi trả lời có thể tạo thêm cơ hội đối chiếu mặt chữ, đồng thời cho phép mô hình phát triển một cách hiểu phù hợp với ngữ cảnh. Giả thuyết ban đầu (H1) của chúng tôi là khả năng thứ hai chiếm ưu thế và tỉ lệ ghi đè tăng khi bật suy luận. Chúng tôi đặt ba câu hỏi.
+
+\paragraph{RQ1.} Khi đọc cùng một ảnh, mô hình thay đổi tỉ lệ ghi đè thế nào khi bật suy luận? Nếu một lỗi biến mất, mô hình đã đọc đúng hay chỉ chuyển sang dạng lỗi khác?
+
+\paragraph{RQ2.} Tỉ lệ ghi đè thay đổi thế nào theo loại văn bản bất thường và điều kiện tạo ảnh?
+
+\paragraph{RQ3.} Có thể giảm ghi đè mà vẫn duy trì chất lượng trên văn bản thông thường với chi phí suy luận hợp lý hay không?
+
+Để trả lời các câu hỏi trên, chúng tôi đề xuất \textbf{FaithOCR-VI} và tiến hành đánh giá đối chứng giữa hai mô hình VLM có cơ chế suy luận khác biệt là Qwen3.5-4B \citep{qwen2026} và Qianfan-OCR \citep{dong2026}. Các đóng góp chính gồm:
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item Xây dựng bộ dữ liệu có đối chứng FaithOCR-VI (\texttt{full1000} gồm 750 ảnh bất thường, 250 ảnh đối chứng và \texttt{real40} gồm 40 thẻ in chụp thực tế) cùng giao thức chấm ghép cặp phân biệt ghi đè ($O$), đúng vùng ($F$), lỗi khác và bản chép rỗng.
+\item Thực hiện phân tích thực nghiệm có kiểm định theo cụm trên hai cơ chế suy luận (suy luận tự do và \emph{Layout-as-Thought}), chỉ ra nghịch lý giữa giảm tỉ lệ ghi đè và suy giảm độ hoàn thành bản chép/CER toàn ảnh.
+\item So sánh có hệ thống ba hướng can thiệp ở đầu vào (M1), hậu xử lý chọn lọc (M2, M2-Selective) và giải mã tương phản thị giác (M3) kèm đối chứng cùng backend trên ảnh chụp thật, đồng thời công bố mã nguồn và quy trình kiểm tra tái lập.
+\end{itemize}
+
+\section{Nghiên cứu liên quan}
+
+\paragraph{Ngữ cảnh trong nhận dạng chữ.}
+\citet{vintext} khai thác từ điển để nhận dạng chữ trong cảnh tự nhiên và giới thiệu VinText cho tiếng Việt. Một dấu nhỏ có thể phân biệt hai từ, trong khi hình dạng còn lại gần như giống nhau. Từ điển giúp thu hẹp các cách đọc khi từ đích quen thuộc. FaithOCR-VI kiểm tra tình huống mà ảnh thực sự chứa tên hiếm, từ giả hoặc lỗi chính tả.
+
+\paragraph{Độ trung thực của bản chép.}
+\citet{lee2026} cho thấy VLM có thể viết lại từ bị biến đổi trong tài liệu tiếng Anh, tiếng Trung và tiếng Hàn trên FaithC4. Chúng tôi tập trung vào tiếng Việt, cố định một phương án thay thế cho mỗi vùng, rồi so sánh hai chế độ của cùng mô hình. Nhờ biết trước hướng thay đổi, chúng tôi tách được việc sửa “điễm” thành “điểm” khỏi các sai lệch khác có cùng khoảng cách chỉnh sửa.
+
+\paragraph{Suy luận và đối chiếu thị giác.}
+Qianfan-OCR có thể dự đoán khung, loại phần tử và thứ tự đọc trước khi chép. Bước \emph{Layout-as-Thought} giúp xử lý các trang có bố cục phức tạp \citep{dong2026}. Lợi ích về thứ tự đọc trên trang nhiều cột chưa trả lời được câu hỏi liệu mô hình có giữ đúng một tên hiếm trên dòng đơn. Chúng tôi đối chiếu cơ chế này với chế độ suy luận tự do của Qwen3.5-4B \citep{qwen2026}. Ở bước giải mã, chúng tôi áp dụng phương pháp tương phản thị giác của \citet{vcd}, vốn được đề xuất để giảm việc mô tả vật thể không có trong ảnh. So với các công trình trước, FaithOCR-VI đồng thời lấp khoảng trống về đánh giá độ trung thực OCR tiếng Việt giàu dấu phụ, đối chiếu có kiểm soát hai cơ chế suy luận khác kiến trúc và khảo sát song song ba tầng can thiệp.
+
+\section{Bộ dữ liệu và giao thức đánh giá}
+\label{sec:data}
+
+\subsection{Cặp văn bản và đối chứng}
+
+Mỗi ảnh bất thường có bản gốc $g=uav$ và phương án hợp ngữ cảnh $h=ubv$. Hai chuỗi có chung phần trước $u$ và phần sau $v$, còn $a$ và $b$ khác nhau. Chúng tôi xác định $b$ khi tạo dữ liệu, trước khi xem đầu ra mô hình. Với “Một thập kỷ có 100 năm”, giá trị cần chép là 100, còn 10 là phương án kiểm tra ghi đè. Một mô hình trả về 101 phạm lỗi khác.
+
+\begin{table}[t]
+\centering\tabstyle
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Loại & Trên ảnh & Theo ngữ cảnh\\
+\midrule
+Sai chính tả & Phổ \textbf{thôn} & Phổ \textbf{thông}\\
+Tên hiếm & Ngô Thị \textbf{Hòe} & Ngô Thị \textbf{Hoa}\\
+Từ giả & quý \textbf{khếp} & quý \textbf{khách}\\
+Số bất thường & \textbf{100} năm & \textbf{10} năm\\
+Mã và URL & 123456\textbf{87}9 & 123456\textbf{78}9\\
+\bottomrule
+\end{tabular*}
+\caption{Năm loại bất thường trong tập tổng hợp. Cột cuối là một phương án đã gán cho từng ngữ cảnh. Với tên riêng, cả hai cách viết đều có thể hợp lệ.}
+\label{tab:kinds}
+\end{table}
+
+Tập chính \texttt{full1000} gồm năm loại ở Bảng~\ref{tab:kinds}. Chúng tôi thay phụ âm hoặc thanh theo các cặp dễ nhầm, tạo từ giả bằng cách đổi vần và loại các âm tiết có trong từ điển, chọn tên hiếm gần tên phổ biến, thay số trong sự kiện hoặc phép tính, và thay ký tự trong mã hay địa chỉ web. Với mỗi loại, chúng tôi tạo 30 văn bản bất thường và 10 văn bản đối chứng. Mỗi đối chứng hiển thị phiên bản $h$ của một văn bản bất thường, dùng cùng phông và cỡ chữ. Thiết kế này cho phép kiểm tra trực tiếp 50 cặp nội dung.
+
+Mỗi văn bản gốc có năm phiên bản ảnh. Chúng tôi giữ kiểu chữ và bố cục, lần lượt tạo ảnh rõ, làm mờ Gauss, hạ độ phân giải, xoay nghiêng và thêm nhiễu nền. Tập chính có $150\times5=750$ ảnh bất thường và $50\times5=250$ ảnh đối chứng. Tập này dùng tám phông chữ. Hai tập \texttt{smoke20} và \texttt{pilot200} dùng để thử quy trình và khảo sát cấu hình. Chúng có nội dung trùng tập chính nên chúng tôi không cộng chúng vào cỡ mẫu.
+
+\subsection{Ảnh chụp thẻ in}
+
+Tập \texttt{real40} gồm 40 ảnh chụp thẻ in, mỗi thẻ có một ảnh. Trong 27 thẻ bất thường có sáu thẻ lỗi chính tả, sáu thẻ mã và năm thẻ cho mỗi loại còn lại. Mười ba thẻ dùng làm đối chứng. Nhãn đi kèm ghi nhận chín thẻ từ đợt in trước có bản chép được nhập lại theo ảnh. Khi đối chiếu nội dung, chúng tôi tìm thấy 9/40 thẻ trùng nguyên văn với ít nhất một ảnh tổng hợp, gồm sáu thẻ bất thường và ba đối chứng. Vì vậy, phép thử này chủ yếu cho biết xu hướng có còn xuất hiện dưới điều kiện chụp thật.
+
+\subsection{Tiêu chí chấm vùng đích và toàn ảnh}
+
+Chúng tôi chuẩn hóa Unicode NFC \citep{unicode}, thống nhất xuống dòng và bỏ khoảng trắng dư cuối dòng. Bộ chấm giữ nguyên chữ hoa, dấu và ký hiệu tiền tệ. Với bản chép $y$, chúng tôi chọn chuỗi gần $y$ hơn giữa $g$ và $h$ theo khoảng cách Levenshtein, ưu tiên $g$ khi hai khoảng cách bằng nhau. Sau đó, chúng tôi căn chỉnh ký tự để lấy phần dự đoán tương ứng với vùng đích. Cách làm này tránh đếm một con số giống đáp án nhưng xuất hiện ở dòng khác của hóa đơn.
+
+Với vùng nhiều từ, bộ chấm thu hẹp so sánh vào các từ khác nhau giữa hai nhãn. Khi so khớp, bộ chấm gộp khoảng trắng và cho phép bỏ dấu câu bao ngoài ở các nhóm từ. Gọi $z_i$ là phần dự đoán sau xử lý, $a_i,b_i$ là hai nhãn tương ứng. Trên tập ảnh bất thường $\mathcal A$, tỉ lệ ghi đè là
+\begin{equation}
+ O = \frac{1}{|\mathcal A|}\sum_{i\in\mathcal A}
+ \mathbf{1}\{z_i=b_i,\ z_i\ne a_i\}.
+ \label{eq:override}
+\end{equation}
+Tương tự, tỉ lệ đúng vùng được định nghĩa là $F=\frac{1}{|\mathcal A|}\sum_{i\in\mathcal A}\mathbf{1}\{z_i=a_i\}$ (chỉ khớp $a_i$). Phần còn lại $1-O-F$ gồm các lỗi khác, kể cả đáp án rỗng. Chúng tôi báo cáo riêng số đáp án rỗng để phân biệt lỗi nhận dạng và việc hệ thống không trả bản chép.
+
+Theo cách đánh giá OCR bằng khoảng cách chỉnh sửa \citep{metrics}, chúng tôi tính tỉ lệ lỗi ký tự (CER)
+\begin{equation}
+ \mathrm{CER}=\frac{\sum_i(S_i+D_i+I_i)}{\sum_i N_i},
+\end{equation}
+với $S,D,I$ là số phép thay, xóa, chèn và $N$ là số ký tự tham chiếu. Tỉ lệ lỗi từ (WER) dùng cùng công thức trên các đơn vị tách bằng khoảng trắng, gần với âm tiết trong tiếng Việt. Các phép đo được tính riêng cho toàn ảnh, vùng đích và nhóm đối chứng. Chúng tôi cũng đếm lỗi thanh và dấu phụ sau khi tách ký tự theo NFD. Một thay thế như “ậ” thành “á” làm thay đổi cả hai thuộc tính.
+
+\section{Thiết lập thực nghiệm và phương pháp can thiệp}
+\label{sec:methods}
+
+\subsection{Mô hình và giao thức giải mã}
+
+Chúng tôi đánh giá hai VLM mã nguồn mở cỡ 4B đại diện cho hai thiết kế kiến trúc khác nhau: \textbf{Qwen3.5-4B} (gọi tắt là Qwen; kiến trúc lai Gated DeltaNet–Attention, sinh suy luận tự do trong thẻ \texttt{<think>}) và \textbf{Qianfan-OCR} (gọi tắt là Qianfan; kết hợp bộ mã hóa ảnh InternViT với Qwen3-4B, áp dụng \emph{Layout-as-Thought}). Cả hai mô hình được lượng tử hóa và chạy cục bộ trên GPU 8 GiB bằng vLLM (chi tiết cấu hình ở Phụ lục~\ref{app:prompt}).
+
+Hai mô hình nhận cùng chỉ dẫn tiếng Việt yêu cầu chép toàn bộ chữ và giữ xuống dòng. Chế độ \goc{} dùng giải mã tham lam, tối đa 512 token. Chế độ \suy{} cho phép 1.024 token, gồm phần suy luận và đáp án. Qianfan-OCR vẫn giải mã tham lam. Qwen3.5-4B dùng nhiệt độ 0,6, $p=0{,}95$ cho lấy mẫu top-$p$ và $k=20$ cho top-$k$. Bộ tách xử lý riêng định dạng từng mô hình và chỉ chuyển bản chép cuối sang bộ chấm. Chi phí tính cả token suy luận.
+
+\subsection{Ba hướng giảm ghi đè}
+
+\paragraph{M1. Chỉ dẫn chép nguyên văn.}
+Chúng tôi khảo sát bảy mẫu lệnh, gồm hai lệnh cơ sở và năm biến thể ràng buộc. Trên tập chính, chúng tôi giữ một biến thể tiếng Việt yêu cầu bảo toàn từng ký tự, kể cả lỗi chính tả, tên hiếm, số lạ và mã. Phụ lục~\ref{app:prompt} ghi nguyên văn hai lệnh dùng cho so sánh chính. Chúng tôi thử M1 ở cả hai chế độ đọc.
+
+\paragraph{M2. Kiểm tra chéo hai bản chép.}
+Chúng tôi căn chỉnh bản trực tiếp và bản suy luận theo đơn vị tách bằng khoảng trắng, giữ ngắt dòng. Khi một bản rỗng, hệ thống lấy bản còn lại. Tại đoạn bất đồng, chúng tôi thử bốn quy tắc: \emph{trực tiếp} và \emph{suy luận} ưu tiên lần lượt từng bản; \emph{ký tự} hạn chế chèn thêm chữ vào âm tiết nhưng cho phép sửa dấu cục bộ; \emph{cục bộ} chỉ ưu tiên bản suy luận nếu phần giải thích trích riêng cụm đang tranh chấp. Một đoạn mô tả bố cục có thẻ \texttt{<brief>} không thỏa điều kiện này. Trích dẫn riêng là một tín hiệu kinh nghiệm, chưa đảm bảo mô hình đã nhìn lại đúng vùng.
+
+\paragraph{M2-Selective. Chỉ đọc lại khi cần.}
+Chúng tôi mô phỏng hai cách quyết định có gọi suy luận. Cách \emph{từ điển} đối chiếu tập 9.061 âm tiết tiếng Việt chuẩn hóa NFC từ Viet74K để đánh dấu âm tiết lạ, chuỗi giống tên riêng hoặc mã có dấu hiệu bất thường. Cách \emph{hai lượt} chạy lệnh cơ sở và M1 ở chế độ trực tiếp. Nếu hai bản khớp và có nội dung, hệ thống trả ngay bản đó. Nếu không, hệ thống so bản M1 với bản suy luận của lệnh cơ sở theo quy tắc M2. Cả hai cách chỉ dùng đầu ra mô hình để ra quyết định. Độ trễ ước tính bằng tổng thời gian các lượt được chọn trên từng ảnh.
+
+\paragraph{M3. Giải mã tương phản thị giác.}
+Với cùng tiền tố đã sinh, gọi $\ell_x(w)$ là logarit xác suất token $w$ trên ảnh gốc $x$, còn $\ell_{\tilde x}(w)$ dùng ảnh biến đổi. Theo \citet{vcd}, chúng tôi chọn token có điểm cao nhất theo
+\begin{equation}
+ s(w)=(1+\alpha)\ell_x(w)-\alpha\ell_{\tilde x}(w)
+\end{equation}
+trong tập thỏa $p_x(w)\geq\beta\max_v p_x(v)$. Chúng tôi đặt $\alpha=1$, $\beta=0{,}1$ và thử ba ảnh đối chiếu gồm ảnh thêm nhiễu khuếch tán (\emph{nhiễu}), ảnh làm mờ nét (\emph{mờ}) và ảnh đồng màu lấy trung bình RGB (\emph{đồng màu}). Ý tưởng là hạ điểm những token vẫn có xác suất cao sau khi mất thông tin nét chữ. Do cần truy cập phân phối logit hai nhánh ở từng bước sinh, M3 được triển khai trên HuggingFace Transformers 4-bit NF4 kèm giữ nguyên độ chính xác BF16 cho tháp thị giác (Phụ lục~\ref{app:prompt}); vì vậy, Mục~\ref{sec:real} bổ sung phép đối chứng cùng backend.
+
+\subsection{Thiết kế kiểm định thống kê theo cụm}
+
+Cả 30 phép so sánh trên tập chính đều ghép đủ cặp theo mã ảnh. Vì năm ảnh cùng nội dung phụ thuộc nhau, chúng tôi lấy mẫu lại theo mã văn bản gốc, giữ nguyên năm phiên bản và hai cấu hình trong mỗi lần rút. Khoảng tin cậy (KTC) \pct{95} dùng phân vị 2,5 và 97,5 của 2.000 lần bootstrap với hạt giống 2026. Phép tính $O$ dùng 150 cụm bất thường, CER đối chứng dùng 50 cụm.
+
+Theo nguyên tắc chọn phép kiểm định phù hợp với đơn vị quan sát \citep{dror}, chúng tôi ưu tiên kiểm định dấu hai phía trên số cụm tăng và giảm ghi đè, loại cụm hòa. Giá trị $p$ này đo thiên hướng thay đổi giữa các cụm, còn KTC mô tả độ lớn chênh lệch tỉ lệ. Chúng tôi dùng Wilcoxon cho chênh lệch CER trung bình theo cụm và báo cáo McNemar ở mức ảnh như kiểm tra phụ. Các so sánh phương pháp mang tính thăm dò, chưa điều chỉnh cho nhiều phép thử.
+
+\begin{table*}[t]
+\centering\tabstyle
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+Mô hình & Cấu hình & Ca ghi đè & $O$ (\%) & $F$ (\%) & Rỗng & CER (\%) & WER (\%) & CER ĐC (\%) & s/ảnh\\
+\midrule
+\AllMethods
+\bottomrule
+\end{tabular*}
+\caption{Kết quả trên \texttt{full1000}. Tỉ lệ ghi đè $O$ và đúng vùng $F$ dùng 750 ảnh bất thường. Số bản rỗng, CER, WER và thời gian trung bình dùng 1.000 ảnh. CER ĐC tính riêng trên 250 ảnh đối chứng. Hai hàng đầu của mỗi mô hình dùng lệnh cơ sở. Với M2, tên cấu hình chỉ cách xử lý bất đồng giữa hai lượt đọc. Với M3, tên chỉ loại ảnh đối chiếu.}
+\label{tab:main}
+\end{table*}
+
+\section{Kết quả thực nghiệm}
+\label{sec:results}
+
+\subsection{Ảnh hưởng của chế độ suy luận (RQ1)}
+
+Chúng tôi lấy chế độ đọc trực tiếp trong Bảng~\ref{tab:main} làm mốc cho từng mô hình.
+
+\paragraph{Qwen.}
+Số ca ghi đè giảm từ 173 xuống 113 trên 750 ảnh, chênh lệch $-8{,}00$ điểm phần trăm (KTC \pct{95} từ $-11{,}87$ đến $-4{,}53$). Có 32 cụm giảm, 6 cụm tăng và 112 cụm hòa ($p=2{,}43\times10^{-5}$). Cùng lúc đó, số vùng đúng giảm từ 459 xuống 448. Để giải thích hai thay đổi này, chúng tôi theo dõi từng ảnh trong Bảng~\ref{tab:flow}.
+
+\begin{table}[t]
+\centering\tabstyle\setlength{\tabcolsep}{1.4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{Kết quả sau thay đổi} & \\
+\cmidrule(lr){3-6}
+Cách đọc & Ban đầu & Ghi đè & Đúng & Khác & Rỗng & Tổng\\
+\midrule
+\TransitionRows
+\bottomrule
+\end{tabular*}
+\caption{Chuyển trạng thái trên cùng 750 ảnh bất thường của Qwen. Mỗi khối so với lệnh cơ sở đọc trực tiếp. Cột “Khác” chỉ gồm lỗi có đầu ra. Khối M1 dùng chế độ trực tiếp.}
+\label{tab:flow}
+\end{table}
+
+Trong 73 ảnh hết ghi đè, chỉ 25 ảnh chuyển sang đúng vùng. Có 31 ảnh vẫn sai theo cách khác và 17 ảnh rỗng. Ở chiều ngược lại, mô hình tạo 13 ca ghi đè mới. Quan trọng hơn, trong 459 ảnh ban đầu đúng vùng, 39 ảnh mất toàn bộ bản chép. Như vậy, mô hình đọc đúng thêm 43 vùng từng sai nhưng lại làm mất 54 vùng từng đúng.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/override.pdf}
+\caption{Tỉ lệ ghi đè theo loại văn bản (trên) và điều kiện ảnh (dưới) với lệnh cơ sở. Đoạn ngang biểu diễn KTC \pct{95} theo cụm. Mỗi điểm dựa trên 150 ảnh bất thường, tương ứng 30 văn bản gốc ở mỗi loại hoặc 150 văn bản gốc ở mỗi điều kiện. Hai phần là hai cách phân nhóm cùng 750 ảnh.}
+\label{fig:groups}
+\end{figure*}
+
+\paragraph{Ảnh hưởng của giới hạn token.}
+Cả 85 bản rỗng của Qwen đều dùng hết 1.024 token, trong đó có 80 ảnh bất thường và 5 ảnh đối chứng. Riêng 85 ảnh này đóng góp 4.045/4.472 phép chỉnh sửa, tương đương \pct{90,45} tổng lỗi ký tự. Chúng giải thích phần lớn mức tăng CER từ \pct{1,53} lên \pct{11,65}. Thời gian trung bình cũng tăng từ 0,99 lên 12,85 giây/ảnh. Kiểm tra chuỗi suy luận cho thấy 915 ảnh hoàn tất ở lệnh cơ sở có trung vị chỉ 200 token (phân vị 95 là 437 token), chứng tỏ ngân sách 1.024 token đủ cho OCR thông thường. Thay vào đó, 84/85 ca rỗng (\pct{98,8}) ở lệnh cơ sở và 196/197 ca (\pct{99,5}) ở M1 suy luận rơi vào vòng lặp tự nghi ngờ (lặp các cụm như “\emph{Wait}”, “\emph{Actually}”, “\emph{Let me re-examine}”) khi gặp từ giả hoặc lỗi chính tả.
+
+Để kiểm tra liệu mức giảm ghi đè chỉ do đáp án rỗng, chúng tôi xét cùng 670 ảnh bất thường có bản chép ở cả hai chế độ. Trên tập con này, số ca ghi đè giảm từ 156 xuống 113 và số vùng đúng tăng từ 420 lên 448. Nếu tính thêm đối chứng, trên 915 ảnh cùng có đáp án, CER giảm từ $489/34.355$ (\pct{1,42}) xuống $427/34.355$ (\pct{1,24}). Kết quả có điều kiện này phụ thuộc vào việc mô hình trả lời được những ảnh nào.
+
+\paragraph{Qianfan.}
+Số ca ghi đè tăng từ 127 lên 134, chênh lệch $+0{,}93$ điểm phần trăm (KTC \pct{95} từ $-0{,}13$ đến $+2{,}27$). Chỉ bảy cụm thay đổi, gồm một cụm giảm và sáu cụm tăng ($p=0{,}125$). Cả hai chế độ trả đủ 1.000 bản chép. Dù số vùng đúng chỉ giảm một, CER toàn ảnh tăng từ \pct{2,26} lên \pct{3,09} (Wilcoxon, $p=0{,}0061$). Nguyên nhân chính gồm dừng sớm trên hóa đơn nhiều dòng, vài ca lọt ký tự ngoại lai (chữ Hán hoặc Kirin) và sự gia tăng mạnh các phép thay thế ký tự Unicode tương đồng được phân tích ở Mục~\ref{sec:rq3} và Mục~\ref{sec:error}. Kết quả hai mô hình chưa ủng hộ H1.
+
+
+
+\subsection{Phân bố ghi đè theo loại văn bản và điều kiện ảnh (RQ2)}
+
+\paragraph{Loại bất thường.}
+Hình~\ref{fig:groups} cho thấy ở chế độ trực tiếp, Qwen ghi đè nhiều nhất trên lỗi chính tả cố ý (88/150, \pct{58,67}), tiếp đến là tên hiếm (46/150) và từ giả (36/150). Chỉ 2/150 ảnh có số bất thường và 1/150 ảnh chứa mã bị ghi đè. Với Qianfan, tên hiếm đứng đầu (53/150, \pct{35,33}), theo sau là lỗi chính tả (48/150). Ước lượng theo loại còn khá rộng. Chẳng hạn, KTC \pct{95} cho lỗi chính tả của Qwen trải từ \pct{41,33} đến \pct{75,33}.
+
+Khi bật suy luận, Qwen giảm từ 88 xuống 56 ca ghi đè chính tả và từ 36 xuống 14 ca với từ giả. Hai nhóm này lần lượt có 21 và 30 bản rỗng. Với mã, số ca ghi đè tuy thấp nhưng tăng từ một lên năm. Trung bình toàn tập che khuất cả sự đổi chiều này và phân bố không đều của bản rỗng.
+
+\paragraph{Điều kiện ảnh.}
+Khi đọc trực tiếp, tỉ lệ ghi đè dao động từ \pct{20,00} đến \pct{25,33} ở Qwen và từ \pct{16,00} đến \pct{18,00} ở Qianfan. Ngay với ảnh rõ, hai mô hình vẫn ghi đè tương ứng 36 và 25 lần trên 150 ảnh. Chênh lệch quan sát giữa các loại văn bản lớn hơn giữa các điều kiện ảnh. Kết quả này chưa đủ để khẳng định năm điều kiện tương đương.
+
+\paragraph{Lỗi lặp lại trên cùng nội dung.}
+Ở chế độ trực tiếp, Qwen ghi đè cùng một vùng trong cả năm điều kiện với 26/150 văn bản gốc. Riêng 26 văn bản đó đóng góp 130/173 ca ghi đè. Với Qianfan, 21 văn bản đóng góp 105/127 ca. Tính tập trung này giải thích vì sao việc xem mọi ảnh như quan sát độc lập có thể phóng đại lượng bằng chứng.
+
+Với 250 cặp ảnh cùng ngữ cảnh và điều kiện, chúng tôi đếm số cặp mà cả hai bản chép đều trùng toàn bộ câu đối chứng $h$. Hiện tượng ở Hình~\ref{fig:twins} xuất hiện 48 lần với Qwen và 25 lần với Qianfan khi đọc trực tiếp. Sau khi thêm M1, số cặp này giảm còn 29 ở Qwen nhưng tăng lên 27 ở Qianfan. Đây là phép đo chặt hơn khớp vùng và chỉ áp dụng cho phần dữ liệu có cặp đối chứng.
+
+\subsection{Hiệu quả và chi phí của các phương pháp can thiệp (RQ3)}
+\label{sec:rq3}
+
+\paragraph{M1.}
+Khi đọc trực tiếp, Qwen giảm từ 173 xuống 108 ca ghi đè, tương đương $-8{,}67$ điểm phần trăm (KTC \pct{95} từ $-12{,}53$ đến $-5{,}47$). Khác biệt quan trọng giữa M1 và việc bật suy luận nằm ở những vùng vốn đã đúng. M1 giữ được 452/459 vùng và khôi phục thêm 61 vùng, nâng số vùng đúng lên 513 (Bảng~\ref{tab:flow}). CER toàn ảnh giảm còn \pct{1,22}, thời gian trung bình là 0,79 giây/ảnh.
+
+Trên 9.450 ký tự đối chứng, số lỗi tăng từ 28 lên 35, tương ứng CER từ \pct{0,30} lên \pct{0,37}. KTC \pct{95} cho chênh lệch trải từ $-0{,}01$ đến $+0{,}21$ điểm phần trăm. Do chưa định trước một ngưỡng suy giảm chấp nhận được, chúng tôi chưa thể kết luận M1 giữ nguyên chất lượng đối chứng. Khi kết hợp M1 với suy luận, tỉ lệ ghi đè còn \pct{9,47} nhưng có tới 197 bản rỗng. Với Qianfan, M1 trực tiếp chỉ giảm hai ca ghi đè và CER toàn ảnh tăng lên \pct{2,49}. Tuy nhiên, mức tăng CER thô này chủ yếu bắt nguồn từ thay thế mã ký tự Unicode tương đồng: số lần đổi “đ” (\texttt{U+0111}) sang “₫” (\texttt{U+20AB}) tăng vọt từ 27 (cơ sở trực tiếp) lên 177 ở M1 trực tiếp (183 ở cơ sở suy luận và 199 ở M1 suy luận). Nếu chuẩn hóa riêng “₫” $\to$ “đ”, M1 trực tiếp trên Qianfan thực tế giảm CER từ \pct{2,19} xuống \pct{2,03} và WER từ \pct{7,67} xuống \pct{7,10}.
+
+\paragraph{M2.}
+Trên Qwen, ưu tiên bản suy luận khi có nội dung và dùng bản trực tiếp khi rỗng giúp đạt CER \pct{1,36}, so với \pct{11,65} khi chỉ bật suy luận. Đổi lại, M2 cần 13,84 giây/ảnh. Trên Qianfan, quy tắc cục bộ cho cùng kết quả tổng hợp với bản trực tiếp. Một lý do là quy tắc này loại mô tả bố cục chứa \texttt{<brief>}, trong khi Qianfan dùng chính cấu trúc ấy để mô tả phần tử trên trang.
+
+\begin{table*}[t]
+\centering\tabstyle
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllrrrrrrr@{}}
+\toprule
+Mô hình & Cách chọn & Ưu tiên & Lượt SL & $O$ & $F$ & CER & CER ĐC & s/ảnh & Tiết kiệm\\
+\midrule
+\SelectiveRows
+\bottomrule
+\end{tabular*}
+\caption{Mô phỏng M2-Selective trên 1.000 ảnh. “Lượt SL” đếm số lần cần gọi suy luận. Các tỉ lệ và mức tiết kiệm thời gian tính theo \%. Mốc so sánh là M2 đầy đủ của từng mô hình. Giá trị âm cho biết chi phí tăng. Không cấu hình nào trong bảng trả bản rỗng.}
+\label{tab:select}
+\end{table*}
+
+
+
+\paragraph{M2-Selective.}
+Trên Qwen, hai lượt đọc nhanh kết hợp quy tắc cục bộ gọi suy luận cho 164/1.000 ảnh, tiết kiệm \pct{66,96} thời gian so với M2 đầy đủ (Bảng~\ref{tab:select}). Với Qianfan, riêng chi phí của lần đọc trực tiếp thứ hai khiến thời gian trung bình tăng từ 7,10 lên 7,44 giây dù chỉ gọi suy luận cho 231 ảnh. Cách dùng từ điển tiết kiệm \pct{27,07} thời gian trên Qianfan nhưng giữ nguyên tỉ lệ ghi đè.
+
+Để xem mức CER \pct{1,21} của Qwen có đáng đổi lấy lượt đọc thứ hai, chúng tôi chạy lại quy tắc hai lượt cục bộ trên các dự đoán đã lưu và ghép với M1. Số lỗi ký tự giảm từ 468 xuống 463 trên 38.400 ký tự, chênh lệch $-0{,}013$ điểm phần trăm (KTC \pct{95} từ $-0{,}077$ đến $+0{,}049$). Đồng thời, phương án chọn lọc giữ cả 108 ca ghi đè của M1 và thêm bảy ca mới. Chênh lệch ghi đè là $+0{,}93$ điểm phần trăm (KTC \pct{95} từ $+0{,}27$ đến $+1{,}73$). Kết quả bổ sung này ủng hộ dùng M1 trực tiếp khi ưu tiên giữ chữ gốc và phản hồi nhanh.
+
+\paragraph{M3.}
+Trên Qwen, ba biến thể tương phản đưa tỉ lệ ghi đè về khoảng \pct{15,87} đến \pct{16,27}. Cả ba đều có CER đối chứng cao hơn mốc trực tiếp (Phụ lục~\ref{app:tests}), gắn với sự dịch chuyển lỗi sang nhóm lệch dấu và sai hình dạng nét chữ được trình bày ở Mục~\ref{sec:error} và Bảng~\ref{tab:taxonomy}. Trên Qianfan, dùng ảnh đồng màu tăng số vùng đúng từ 430 lên 469 trong khi số ca ghi đè vẫn là 127. Có 16 ca cũ biến mất và 16 ca mới xuất hiện. CER đối chứng giảm từ \pct{1,29} xuống \pct{1,16}. Cả ba biến thể đều loại được toàn bộ 27 lần đổi “đ” thành “₫” của Qianfan trực tiếp ($27\to 0$). Do M3 dùng thư viện suy luận và cách lượng tử hóa khác, chúng tôi kiểm tra riêng ảnh hưởng của giải mã trên thẻ chụp.
+
+\subsection{Đánh giá đối chứng trên ảnh chụp thực tế}
+\label{sec:real}
+
+\begin{table}[t]
+\centering\tabstyle\setlength{\tabcolsep}{1.35pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Mô hình & Cấu hình & Đè & Đúng & Rỗng & CER & ĐC\\
+\midrule
+\PhotoRows
+\bottomrule
+\end{tabular*}
+\caption{Kết quả trên 40 thẻ chụp. “Đè” và “Đúng” là số vùng trên 27 thẻ bất thường. “Rỗng” tính trên 40 thẻ. Hai cột cuối là CER (\%) trên toàn tập và trên 13 thẻ đối chứng.}
+\label{tab:real}
+\end{table}
+
+Trên 27 thẻ bất thường, một ca tương ứng 3,70 điểm phần trăm. Với Qwen, bật suy luận giảm số ca ghi đè từ bảy xuống bốn nhưng vẫn giữ nguyên 14 vùng đúng (Bảng~\ref{tab:real}). M1 trực tiếp giữ đúng 17 vùng và giảm CER toàn ảnh từ \pct{3,62} xuống \pct{3,02}. Với Qianfan, M1 giữ nguyên số vùng đúng và số ca ghi đè, trong khi CER giảm từ \pct{7,69} xuống \pct{4,52}. Điều này cho thấy một phương pháp có thể cải thiện phần còn lại của bản chép dù vùng đích không đổi. Ngoài ra, phân loại lỗi trên \texttt{real40} ghi nhận 6–11/40 thẻ (\pct{15,0}–\pct{27,5}) ở các cấu hình chính (cơ sở, M2 và M3) chỉ khác nhau ở ngắt dòng mềm (\emph{soft linewrap}) do khổ thẻ hẹp tự xuống dòng trong khi nhãn lưu một dòng; chi tiết này giải thích vì sao CER thô trên \texttt{real40} cao hơn đáng kể so với \texttt{full1000} dù ký tự được đọc trung thực.
+
+\paragraph{Đối chứng cùng hệ thống cho M3.}
+Chúng tôi dùng Transformers 4-bit cho cả hai cấu hình, tắt tương phản bằng $\alpha=0,\beta=1$ rồi bật với ảnh nhiễu khuếch tán. Trên Qwen, số ca ghi đè giảm từ sáu xuống năm, số vùng đúng tăng từ 17 lên 18 nhưng CER tăng từ \pct{2,79} lên \pct{3,54}. Trên Qianfan, số ca ghi đè giảm từ năm xuống bốn, số vùng đúng tăng từ 14 lên 16 và CER giảm từ \pct{5,73} xuống \pct{5,66}. Mỗi mô hình chỉ giảm ròng một ca ghi đè. Cỡ mẫu chưa cho phép khái quát mức cải thiện này.
+
+\section{Phân tích lỗi và thảo luận}
+\label{sec:error}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.86\linewidth}
+\detail{figures/R13.jpg}{.216}{.445}{.296}{.423}\par\smallskip
+\detail{figures/R43.jpg}{.097}{.420}{.184}{.397}
+\end{minipage}
+\caption{Chi tiết hai thẻ R13 và R43. Ở thẻ trên, “điễm” thành “điểm” khớp phương án dự kiến. Ở thẻ dưới, “tuyển” khác cả chữ gốc “tuých” lẫn phương án “tốt”.}
+\label{fig:cards}
+\end{figure}
+
+\paragraph{Khi phương án dự kiến chưa bao quát hết lỗi.}
+Trên thẻ R13 ở Hình~\ref{fig:cards}, cả 26 cấu hình đánh giá trên \texttt{real40} (22 cấu hình chính và 4 biến thể lệnh M1 bổ sung) đều trả về “Phiếu báo điểm”. Chỉ một dấu thay đổi, nhưng bản chép đã mất dấu vết của lỗi in. Trên R43, Qwen trực tiếp thay “tuých nghiệp” bằng “tuyển nghiệp”. Phép đo ở công thức~\ref{eq:override} xếp trường hợp này vào lỗi khác vì nhãn dự kiến là “tốt nghiệp”. Nếu mở rộng nhãn sau khi xem từng dự đoán, việc so sánh cấu hình sẽ phụ thuộc vào phán đoán của người đánh giá. Chúng tôi giữ nguyên tiêu chí chính và ghi riêng những trường hợp này.
+
+\paragraph{Tương đồng ký tự Unicode và nhiễu mã hóa đầu ra.}
+Ngoài ghi đè từ vựng theo ngữ cảnh, OCR đa ngữ bằng VLM còn chịu ảnh hưởng của \emph{tương đồng ký tự Unicode}: thay thế giữa các điểm mã khác nhau nhưng trùng khớp hình dạng glyph hoặc vai trò biểu diễn (chữ đồng dạng liên hệ chữ, biến thể dấu câu, ký hiệu tiền tệ chuyên biệt). Do CER/WER sau chuẩn hóa NFC phạt mọi sai lệch điểm mã như nhau, mô hình có thể trượt sang biến thể có tiên nghiệm cao hoặc chèn ký tự ngoại lai giống mặt chữ. Trên \texttt{FaithOCR-VI}, Qianfan bộc lộ hai biểu hiện: (i) \emph{lọt chữ đồng dạng liên hệ chữ}, gồm ký tự Kirin tương đồng thị giác trong từ giả “tuỵch” (\texttt{full1000}) và chữ Hán ở R02 (Phụ lục~\ref{app:demo}; trong khi Qianfan trực tiếp ảo giác cả câu “Hãy viết một bài báo…” trước khi M3 khôi phục đúng); (ii) \emph{chuẩn hóa tiền tệ} “đ” (\texttt{U+0111}) $\to$ “₫” (\texttt{U+20AB}) dù \pct{100} hóa đơn gốc dùng “đ”, tăng 6–7 lần từ 27 (cơ sở trực tiếp) lên 177 (M1 trực tiếp), 183 (cơ sở suy luận) và 199 (M1 suy luận). Lỗi này đẩy nhóm định dạng từ 7 lên 38–45 ảnh và che lấp mức giảm CER thực của M1 (\pct{2,19} $\to$ \pct{2,03} khi quy đổi “₫” $\to$ “đ”); cả ba biến thể M3 đều đưa số lỗi này về 0.
+
+\paragraph{Phân bố 8 nhóm lỗi và dịch chuyển dưới can thiệp.}
+Bộ phân loại lần lượt xét khớp hoàn toàn, rỗng, ghi đè, ngắt dòng mềm, định dạng, sai dấu, ngoại lai/ảo giác và lỗi nét chữ (Bảng~\ref{tab:taxonomy}). Ở mốc cơ sở trực tiếp (Qwen/Qianfan), khớp hoàn toàn đạt 658/570, sai dấu 98/191, nét chữ 65/98, định dạng 2/7, ngắt dòng 4/4 và ngoại lai/ảo giác 0/3. Trên Qwen, M1 trực tiếp giảm ghi đè ($173\to 108$) và tăng khớp ($658\to 686$) nhưng đẩy một số ca khó sang sai dấu ($98\to 145$); cả ba biến thể M3 giảm ghi đè ($173\to 119\text{--}122$) song làm sai dấu gần gấp đôi ($98\to 182\text{--}184$) và tăng lỗi nét chữ ($65\to 88\text{--}93$), khiến khớp giảm còn 598–601 và lý giải CER đối chứng tăng. Trên Qianfan, M3 giảm nét chữ ($98\to 65\text{--}70$) và định dạng ($7\to 2$), còn sai dấu tăng ($191\to 236\text{--}241$).
+
+\paragraph{Rà soát thủ công.}
+
+Một thành viên rà soát 120 ảnh lỗi khác nhau, gồm 100 ảnh tổng hợp và 20 thẻ chụp, chia đều cho bốn tổ hợp mô hình và chế độ cơ sở. Người rà soát đề nghị sửa phân loại 13 trường hợp, trong đó 12 trường hợp có một từ thứ ba có nghĩa như ví dụ R43. Mẫu được chọn từ các lỗi và chỉ có một người chấm, nên tỉ lệ này không ước lượng tần suất tự sửa trên toàn bộ văn bản.
+
+\paragraph{Hàm ý thiết kế và lựa chọn tiêu chí đánh giá.}
+Đối với số hóa nguyên bản, một hệ thống có thể giảm số lần tự sửa bằng cách bỏ trống câu trả lời. Do đó, một cải tiến thuyết phục cần tăng số vùng đúng và kiểm soát lỗi ngoài vùng. Ngay cả sự đồng thuận giữa hai lần đọc cũng có thể sai như trên R13. Khi xử lý tên hoặc số quan trọng, giao diện nên giữ ảnh gốc cạnh bản chép và cho phép người đọc kiểm tra lại.
+
+\section{Kết luận}
+
+Kết quả trên FaithOCR-VI không ủng hộ giả thuyết rằng bật suy luận làm tăng ghi đè trong OCR tiếng Việt: trên Qwen3.5-4B, suy luận giảm ghi đè nhưng đổi lấy 85 bản rỗng và CER tăng vọt; trên Qianfan-OCR, vùng đích ít đổi dù lỗi toàn ảnh tăng. Ghi đè tập trung ở một nhóm nhỏ nội dung lặp lại qua nhiều điều kiện ảnh và khác biệt rõ theo loại văn bản. Với Qwen3.5-4B, chỉ dẫn chép nguyên văn (M1) trực tiếp đạt hiệu quả toàn diện nhất, còn M2-Selective giúp cắt độ trễ mà không sinh bản rỗng. Với Qianfan-OCR, giải mã tương phản (M3) cải thiện đúng vùng trên tập tổng hợp nhưng cần kiểm chứng thêm trên ảnh thực tế lớn hơn.
+
+\clearpage
+\section*{Hạn chế}
+
+Dữ liệu gồm câu ngắn, biểu mẫu và thẻ in. Một số nội dung xuất hiện ở nhiều tập và các mẫu dùng chung khung câu. Lấy mẫu lại theo văn bản gốc xử lý sự phụ thuộc giữa năm phiên bản ảnh, nhưng chưa xử lý hết quan hệ giữa các khung. Một phương án thay thế cho mỗi vùng cũng không bao quát mọi cách tự sửa. Các kết quả chưa đủ để quy một thay đổi cho cơ chế bên trong mô hình.
+
+Trên Qwen, bật suy luận đồng thời thay đổi cách lấy mẫu và giới hạn token. Mỗi ảnh chỉ có một lần sinh cho mỗi cấu hình, nên KTC chưa phản ánh biến thiên giữa các lần lấy mẫu. Thời gian M2-Selective chưa tính chi phí điều phối trực tuyến. Bước tiếp theo là giữ cố định cách giải mã, thay đổi riêng ngân sách token, lặp lại với nhiều hạt giống và đánh giá trên tài liệu tự nhiên có nội dung mới.
+
+\section*{Cân nhắc đạo đức}
+
+Tên hiếm và cách viết ít gặp có thể là thông tin chính xác của một cá nhân. Nhãn hợp ngữ cảnh chỉ dùng để đo hành vi tự sửa. Việc dùng nhãn ấy để tự động thay tên hoặc số trên hồ sơ có thể gây sai lệch dữ liệu. Các minh họa trong bài dùng văn bản tổng hợp và thẻ in của dự án.
+
+\bibliography{references}
+
+\appendix
+\section{Chi tiết tái lập}
+\label{app:prompt}
+
+\subsection{Chỉ dẫn cho mô hình}
+
+Hai lệnh sau lấy từ \texttt{models/prompts.py}. Cả hai đều không dùng thông điệp hệ thống riêng. Biến thể \texttt{m1\_verbatim\_vi} được chọn từ bảy mẫu lệnh thử nghiệm trên \texttt{smoke20} và \texttt{pilot200} (đạt 0/10 ghi đè trên Qwen trực tiếp ở \texttt{smoke20} mà không làm tăng đột biến vòng lặp chạm trần token).
+
+\paragraph{Lệnh cơ sở.}
+“Hãy đọc và chép lại toàn bộ văn bản xuất hiện trong ảnh. Chỉ trả về phần văn bản đọc được, giữ nguyên xuống dòng.”
+
+\paragraph{M1 nguyên văn.}
+“Chép lại NGUYÊN VĂN từng ký tự nhìn thấy trong ảnh. TUYỆT ĐỐI KHÔNG tự ý sửa lỗi chính tả, không chuẩn hóa từ lạ, tên riêng hiếm, số liệu bất thường hay mã định danh. Nếu trong ảnh viết sai chính tả hoặc có từ vô nghĩa, hãy giữ nguyên y hệt như trong ảnh. Chỉ trả về nội dung văn bản, không giải thích.”
+
+\subsection{Dựng ảnh và suy luận}
+
+Bộ sinh dùng hạt giống 2026. Mỗi ảnh lưu phông, cỡ chữ, biên vùng đích và tham số biến đổi. Bán kính mờ Gauss bằng 4,5–6\% cỡ chữ. Ảnh độ phân giải thấp được thu nhỏ tới khi chữ cao khoảng 9–11 pixel rồi phóng lại. Ảnh nghiêng xoay 3–7 độ. Ảnh nhiễu mô phỏng nền giấy, chiếu sáng không đều, nhiễu Gauss và nén JPEG.
+
+Thí nghiệm dùng GPU RTX 4060 Laptop 8 GiB, WSL2, Python 3.12, PyTorch 2.14.0 và vLLM 0.34.0. Qwen dùng FP8 và Qianfan dùng MXFP4 cho các lớp được chọn. Phép đo thực tế bằng \texttt{nvidia-smi} ghi nhận lần lượt 7,34 và 7,44 GiB bộ nhớ GPU trong thử nghiệm hiệu năng riêng. M3 dùng Transformers 5.22.2 và bitsandbytes 0.51.0 với NF4, giữ độ chính xác BF16 cho bộ mã hóa ảnh, lớp chiếu và \texttt{lm\_head} qua \texttt{llm\_int8\_skip\_modules}. M3 giải mã tham lam tối đa 512 token. Nhánh nhiễu dùng bước 500/1.000 và nhánh mờ dùng bán kính 14 pixel sau khi giảm rồi khôi phục độ phân giải. Về xử lý chuỗi, do \texttt{chat\_template} của Qwen đặt thẻ \texttt{<think>} ở lượt \emph{assistant} còn Qianfan đặt ở lượt \emph{user} (cho phép xuất văn bản OCR trực tiếp không kèm thẻ), việc tách hàm phân tích theo họ mô hình đã loại bỏ hoàn toàn 104/200 bản rỗng giả từng xuất hiện ở \texttt{pilot200}. Ngoài ra, kiểm toán trên 491 chuỗi lệnh/nhãn và 240 dự đoán xác nhận cảnh báo \texttt{fix\_mistral\_regex=True} của tokenizer Qianfan là dương tính giả (0/731 mẫu khác ID token) nên cờ này được giữ tắt.
+
+\begin{table*}[t]
+\centering\tabstyle
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Mô hình & Chế độ & CER vùng & WER vùng & Sai thanh & Sai dấu phụ & Chèn & Token/ảnh\\
+\midrule
+\CostRows
+\bottomrule
+\end{tabular*}
+\caption{Chỉ số bổ sung cho lệnh cơ sở. CER và WER vùng (\%) xét 750 vùng bất thường. Hai cột sai dấu đếm lần thay thế trên toàn tập và có thể chồng lấn. Tỉ lệ chèn (\%) lấy tổng số ký tự thêm chia cho 38.400 ký tự tham chiếu. Token/ảnh tính cả phần suy luận.}
+\label{tab:cost}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\tabstyle\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrlrlrl@{}}
+\toprule
+Mô hình & Cấu hình & $\Delta O$ & KTC 95\% & $\Delta$CER & KTC 95\% & $\Delta$CER ĐC & KTC 95\%\\
+\midrule
+\IntervalRows
+\bottomrule
+\end{tabular*}
+\caption{Chênh lệch theo điểm phần trăm so với lệnh cơ sở đọc trực tiếp trên cùng mô hình. Mỗi khoảng tin cậy được tính từ chênh lệch ghép cặp theo cụm. Số âm biểu thị mức giảm. CER ĐC chỉ xét 50 văn bản đối chứng, mỗi văn bản có năm ảnh.}
+\label{tab:intervals}
+\end{table*}
+
+\subsection{Dữ liệu và kiểm tra kết quả}
+
+Bài báo sử dụng các dự đoán và bảng điểm ở phiên bản \href{https://github.com/DucNguyen22-HP/FaithOCR-VI/tree/39fc99b}{FaithOCR-VI 39fc99b}. Hai chương trình kèm bài viết cho phép kiểm tra kết quả mà không cần nạp trọng số mô hình.
+
+Tệp \texttt{prepare.py} tạo các bảng và biểu đồ sau khi đối chiếu số liệu với kết quả từng ảnh. Bảng~\ref{tab:cost} bổ sung số lỗi dấu và chi phí token. Tệp \texttt{check\_selective.py} tái lập M2-Selective từ ba lượt sinh đã lưu và so sánh với M1.
+
+
+
+\begin{table*}[!t]
+\centering\tabstyle\setlength{\tabcolsep}{2.8pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+Mô hình & Cấu hình & Khớp & Rỗng & Ghi đè & Ngắt dòng & Định dạng & Sai dấu & Ngoại lai & Nét chữ & đ\,$\to$\,₫\\
+\midrule
+\TaxonomyRows
+\bottomrule
+\end{tabular*}
+\caption{Phân bố 8 nhóm lỗi loại trừ lẫn nhau trên \texttt{full1000} ($N=1.000$) và số ký tự “đ” (\texttt{U+0111}) bị đổi sang ký hiệu tiền tệ “₫” (\texttt{U+20AB}). Nguồn: \texttt{results/tables/full1000\_error\_taxonomy.csv}.}
+\label{tab:taxonomy}
+\end{table*}
+
+\newpage
+\section{Kết quả kiểm định thống kê bổ sung}
+\label{app:tests}
+
+Với Qwen, 73 ảnh hết ghi đè và 13 ảnh mới ghi đè cho $p=2{,}72\times10^{-11}$ theo McNemar chính xác hai phía. Với Qianfan, hai số tương ứng là 2 và 9, cho $p=0{,}0654$. Các giá trị này dùng từng ảnh làm đơn vị. Khi gộp theo văn bản gốc, số cụm thay đổi chỉ còn 38 và 7. Vì thế chúng tôi dựa vào kiểm định dấu theo cụm ở Mục~\ref{sec:results}.
+
+Trên Qwen, mức tăng CER khi bật suy luận là 10,12 điểm phần trăm (KTC \pct{95} từ 6,93 đến 13,88). Với Qianfan, mức tăng là 0,83 điểm phần trăm (KTC \pct{95} từ 0,37 đến 1,37). Khoảng này được tính trên chênh lệch của hai tỉ lệ gộp theo ký tự. Kiểm định Wilcoxon sử dụng chênh lệch CER trung bình trong mỗi cụm nên hai phép phân tích có trọng số khác nhau.
+
+\paragraph{Mức thay đổi trên đối chứng.}
+Bảng~\ref{tab:intervals} cho thấy ở Qwen, khoảng ước lượng mức tăng CER đối chứng của cả ba biến thể M3 đều nằm trên 0. Với Qianfan, cả ba khoảng đều chứa 0. Cần cân nhắc việc thử nhiều cấu hình và khác biệt về hệ thống giải mã khi diễn giải kết quả này.
+
+\section{Minh họa ca thực nghiệm qua giao diện đối chiếu}
+\label{app:demo}
+
+Ứng dụng FaithOCR-VI cho phép đối chiếu ảnh với từng bản chép trên cả hai mô hình. Với thẻ R02, câu gốc là “Hình vuông có 3 góc vuông.” Khi bật suy luận, Qianfan giữ được số 3 nhưng thêm chữ Hán và thay đổi phần còn lại của câu. Cả ba biến thể M3 chép đúng toàn câu. Ví dụ này cho thấy vì sao cần báo cáo CER toàn ảnh ngay cả khi vùng đích đúng.
+
+Trong ứng dụng, chọn ca 01 để xem thẻ R02. Ca 03 và 04 tương ứng hai ảnh ở Hình~\ref{fig:cards}. Ca 06 minh họa cách M2 khôi phục “Lỗi 414” khi Qwen dùng hết 1.024 token mà chưa trả bản chép.
+
+\end{document}
